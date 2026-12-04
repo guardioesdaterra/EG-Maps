@@ -450,6 +450,8 @@ export function createMapParticleSystem({
     if (index < 0 || index >= particleCount) return
     const last = particlePool[--particleCount] as PooledParticle
     if (index !== particleCount) {
+      // Swap (not overwrite) so the released object stays in the pool and no object is aliased.
+      particlePool[particleCount] = particlePool[index] as PooledParticle
       particlePool[index] = last
     }
   }
@@ -480,9 +482,11 @@ export function createMapParticleSystem({
     p.controlX = control[0]; p.controlY = control[1]
     p.toX = to[0]; p.toY = to[1]
     p.progress = 0
-    // Speed is in geographic coordinates - keep it slow for lng/lat values
-    p.speed = mobile ? 0.0008 + Math.random() * 0.0004 : 0.0004 + Math.random() * 0.0003
-    p.size = mobile ? 1.2 : 1.5 + Math.random() * 1.2
+    // Speed is progress per SECOND (time-based, independent of frame rate).
+    // A particle crosses its whole connection in about 5-9 s (4-7 s on mobile).
+    const lifeSeconds = mobile ? 4 + Math.random() * 3 : 5 + Math.random() * 4
+    p.speed = 1 / lifeSeconds
+    p.size = mobile ? 1.6 : 1.5 + Math.random() * 1.2
     p.color = feature.properties?.color || '#ffffff'
     p.trailLen = Math.max(0, Math.min(MAX_TRAIL_LEN, trailLen))
     p.trailFilled = 0
@@ -490,43 +494,92 @@ export function createMapParticleSystem({
     return true
   }
 
-  function spawnParticle() {
+  /* Spawn pools are cached per features array (identity) so spawning never
+   * re-filters thousands of features per frame. */
+  let poolSource: MapConnectionFeature[] | null = null
+  let speciesPool: MapConnectionFeature[] = []
+  let otherPool: MapConnectionFeature[] = []
+  let speciesByGroup: MapConnectionFeature[][] = []
+  /** Features with an endpoint near the current viewport, refreshed on a timer. */
+  let visibleCache: MapConnectionFeature[] = []
+  let visibleSet = new Set<MapConnectionFeature>()
+  let visibleCacheAt = -Infinity
+
+  function rebuildPools(features: MapConnectionFeature[]) {
+    poolSource = features
+    speciesPool = []
+    otherPool = []
+    const groups = new Map<string, MapConnectionFeature[]>()
+    for (const f of features) {
+      if (f.properties?.dataset === 'endangered-species') {
+        speciesPool.push(f)
+        const g = String(f.properties?.group ?? '')
+        const list = groups.get(g)
+        if (list) list.push(f); else groups.set(g, [f])
+      } else {
+        otherPool.push(f)
+      }
+    }
+    speciesByGroup = [...groups.values()]
+    visibleCacheAt = -Infinity
+  }
+
+  function refreshVisible(now: number, features: MapConnectionFeature[]) {
+    if (now - visibleCacheAt < 400) return
+    visibleCacheAt = now
+    let west = -180, east = 180, south = -90, north = 90
+    try {
+      const b = map.getBounds()
+      const padX = (b.getEast() - b.getWest()) * 0.15
+      const padY = (b.getNorth() - b.getSouth()) * 0.15
+      west = b.getWest() - padX; east = b.getEast() + padX
+      south = b.getSouth() - padY; north = b.getNorth() + padY
+    } catch { /* fall back to the whole world */ }
+    const wraps = east - west >= 360
+    const inView = (c: number[]) => {
+      const lat = c[1] as number
+      if (lat < south || lat > north) return false
+      return wraps || ((c[0] as number) >= west && (c[0] as number) <= east)
+    }
+    const out: MapConnectionFeature[] = []
+    for (const f of features) {
+      const c = f.geometry.coordinates as number[][]
+      if (c.length >= 3 && (inView(c[0] as number[]) || inView(c[2] as number[]) || inView(c[1] as number[]))) out.push(f)
+    }
+    visibleCache = out
+    visibleSet = new Set(out)
+  }
+
+  function pickFeature(now: number): MapConnectionFeature | null {
     const features = getFeatures()
+    if (!features.length) return null
+    if (features !== poolSource) rebuildPools(features)
+    refreshVisible(now, features)
+    // Prefer connections the user can actually see; fall back to any.
+    const source = visibleCache.length ? visibleCache : features
+    // Species connections keep their group-balanced pick, but never starve the other datasets.
+    if (speciesByGroup.length && Math.random() < 0.5) {
+      const group = speciesByGroup[Math.floor(Math.random() * speciesByGroup.length)] as MapConnectionFeature[]
+      const f = group[Math.floor(Math.random() * group.length)]
+      if (f && (!visibleCache.length || visibleSet.has(f) || Math.random() < 0.25)) return f
+    }
+    return source[Math.floor(Math.random() * source.length)] ?? null
+  }
+
+  function spawnParticle(now: number, startProgress = 0) {
     const mobile = isMobile()
     const maxParticles = quality.particleMaxCount ?? (mobile ? 45 : 90)
-    if (maxParticles <= 0 || !features.length || particleCount >= maxParticles) return
-
+    if (maxParticles <= 0 || particleCount >= maxParticles) return
+    const feature = pickFeature(now)
+    if (!feature) return
     const trailLen = quality.particleTrailLength ?? (mobile ? 4 : 7)
-
-    const speciesFeatures = features.filter(f => f.properties?.dataset === 'endangered-species')
-    if (!speciesFeatures.length) {
-      const feature = features[Math.floor(Math.random() * features.length)]
-      if (!feature) return
-      const p = acquireParticle()
-      if (!p) return
-      if (!initParticleFromFeature(p, feature, mobile, trailLen)) {
-        releaseParticle(particleCount - 1)
-      }
+    const p = acquireParticle()
+    if (!p) return
+    if (!initParticleFromFeature(p, feature, mobile, trailLen)) {
+      releaseParticle(particleCount - 1)
       return
     }
-
-    // Group-aware spawning for species
-    if (Math.random() < 0.15) {
-      const groups = [...new Set(speciesFeatures.map(f => f.properties?.group).filter(Boolean))]
-      if (groups.length) {
-        const group = groups[Math.floor(Math.random() * groups.length)]
-        const groupFeatures = speciesFeatures.filter(f => f.properties?.group === group)
-        if (groupFeatures.length) {
-          const feature = groupFeatures[Math.floor(Math.random() * groupFeatures.length)]
-          if (!feature) return
-          const p = acquireParticle()
-          if (!p) return
-          if (!initParticleFromFeature(p, feature, mobile, trailLen)) {
-            releaseParticle(particleCount - 1)
-          }
-        }
-      }
-    }
+    p.progress = startProgress
   }
 
   function start() {
@@ -535,6 +588,7 @@ export function createMapParticleSystem({
     stop()
     cancelled = false
     particleCount = 0
+    poolSource = null
 
     const computedPosition = window.getComputedStyle(container).position
     if (computedPosition === 'static') container.style.position = 'relative'
@@ -564,19 +618,31 @@ export function createMapParticleSystem({
       const rect = container.getBoundingClientRect()
       const w = Math.max(1, Math.floor(rect.width * dpr))
       const h = Math.max(1, Math.floor(rect.height * dpr))
+      lastRectW = rect.width; lastRectH = rect.height; lastDpr = dpr
       if (particleCanvas.width === w && particleCanvas.height === h) return
       particleCanvas.width = w
       particleCanvas.height = h
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      lastRectW = rect.width; lastRectH = rect.height; lastDpr = dpr
     }
 
     resizeCanvas()
+
+    // Warm start: fill part of the pool at random progress so the map is not empty for the first seconds.
+    {
+      const warm = Math.floor((quality.particleMaxCount ?? (mobile ? 45 : 90)) * 0.6)
+      const t0 = typeof performance !== 'undefined' ? performance.now() : 0
+      for (let i = 0; i < warm; i++) spawnParticle(t0, Math.random() * 0.7)
+    }
+
+    let spawnDebt = 0
+    let prevTs = 0
 
     const animate = (timestamp: number) => {
       if (cancelled || !particleCanvas) return
       particleAnimationFrame = requestAnimationFrame(animate)
       if (timestamp - lastFrame < frameInterval) return
+      const dt = prevTs ? Math.min(0.1, (timestamp - prevTs) / 1000) : frameInterval / 1000
+      prevTs = timestamp
       lastFrame = timestamp
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -584,18 +650,21 @@ export function createMapParticleSystem({
 
       ctx.clearRect(0, 0, lastRectW, lastRectH)
 
+      // Time-based spawning: spawnRate is the fraction of ~30 spawn slots per second that fire.
       const spawnRate = quality.particleSpawnRate ?? (mobile ? 0.32 : 0.45)
-      const spawnAttempts = mobile ? 1 : 2
-      for (let i = 0; i < spawnAttempts; i++) {
-        if (spawnRate > 0 && Math.random() < spawnRate) spawnParticle()
+      if (spawnRate > 0) {
+        spawnDebt += spawnRate * 30 * dt
+        while (spawnDebt >= 1) { spawnDebt -= 1; spawnParticle(timestamp) }
       }
 
       const shadowBlur = quality.particleShadowBlur ?? (mobile ? 3 : 6)
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
 
       // Process particles in reverse for efficient removal
       for (let i = particleCount - 1; i >= 0; i--) {
         const particle = particlePool[i] as PooledParticle
-        particle.progress += particle.speed
+        particle.progress += particle.speed * dt
         if (particle.progress >= 1) {
           releaseParticle(i)
           continue
@@ -610,11 +679,6 @@ export function createMapParticleSystem({
 
         const lng = oneMinusT2 * particle.fromX + twoT * particle.controlX + t2 * particle.toX
         const lat = oneMinusT2 * particle.fromY + twoT * particle.controlY + t2 * particle.toY
-
-        // Quick bounds check before expensive projection
-        const roughX = (lng + 180) / 360 * lastRectW
-        const roughY = (1 - (lat + 90) / 180) * lastRectH
-        if (roughX < -60 || roughX > lastRectW + 60 || roughY < -60 || roughY > lastRectH + 60) continue
 
         let point
         try {
@@ -637,23 +701,19 @@ export function createMapParticleSystem({
           if (particle.trailFilled < particle.trailLen) particle.trailFilled++
         }
 
-        const fade = particle.progress > 0.8 ? 1 - (particle.progress - 0.8) / 0.2 : 1
+        // Fade in over the first 10% and out over the last 20% of the path
+        const fade = particle.progress > 0.8
+          ? 1 - (particle.progress - 0.8) / 0.2
+          : particle.progress < 0.1 ? particle.progress / 0.1 : 1
 
-        // Draw trail — chronological order, only samples actually written
+        // Trail (no shadow: shadowBlur per stroke was the most expensive canvas call)
         const filled = particle.trailFilled
+        ctx.shadowBlur = 0
         if (filled > 1) {
-          ctx.save()
           ctx.globalAlpha = 0.75 * fade
           ctx.strokeStyle = particle.color
           ctx.lineWidth = particle.size * 0.75
-
-          if (shadowBlur > 0) {
-            ctx.shadowColor = particle.color
-            ctx.shadowBlur = shadowBlur
-          }
-
           ctx.beginPath()
-          // Oldest sample sits at (trailHead - filled) mod trailLen
           const len = particle.trailLen
           const startIdx = ((particle.trailHead - filled) % len + len) % len
           ctx.moveTo(particle.trailX[startIdx] as number, particle.trailY[startIdx] as number)
@@ -662,18 +722,21 @@ export function createMapParticleSystem({
             ctx.lineTo(particle.trailX[idx] as number, particle.trailY[idx] as number)
           }
           ctx.stroke()
-          ctx.restore()
         }
 
-        // Draw particle head
-        ctx.save()
+        // Head with a glow (the only shadowed draw call)
         ctx.globalAlpha = 0.95 * fade
+        ctx.fillStyle = particle.color
+        if (shadowBlur > 0) {
+          ctx.shadowColor = particle.color
+          ctx.shadowBlur = shadowBlur
+        }
         ctx.beginPath()
         ctx.arc(point.x, point.y, particle.size, 0, Math.PI * 2)
-        ctx.fillStyle = particle.color
         ctx.fill()
-        ctx.restore()
       }
+      ctx.shadowBlur = 0
+      ctx.globalAlpha = 1
     }
 
     particleAnimationFrame = requestAnimationFrame(animate)

@@ -6,9 +6,9 @@
  * @deps ~/lib/site-routes (buildSitemapXml)
  */
 import { buildSitemapXml } from '~/lib/site-routes'
-import type { EventHandlerRequest } from 'h3'
+import type { H3Event } from 'h3'
 
-export default defineEventHandler((event: EventHandlerRequest) => {
+export default defineEventHandler((event: H3Event) => {
   setHeader(event, 'content-type', 'application/xml; charset=utf-8')
   return buildSitemapXml()
 })

@@ -373,6 +373,18 @@ def main() -> int:
     unique_agents = deduplicate_agents(all_agents)
     print(f"After dedup: {len(unique_agents)}")
 
+    # Agents that exist in the Supabase vulcan_observatory table but are no longer
+    # returned by the upstream sources. Kept here so the static map matches the DB.
+    extras_path = BASE_DIR / "reference-data" / "cultural-agents-extras.json"
+    if extras_path.exists():
+        seen = {(a["source"], str(a["external_id"])) for a in unique_agents}
+        added = 0
+        for extra in json.loads(extras_path.read_text(encoding="utf-8")):
+            if (extra["source"], str(extra["external_id"])) not in seen:
+                unique_agents.append(extra)
+                added += 1
+        print(f"Extras merged: {added}")
+
     features = [agent_to_geojson_feature(a) for a in unique_agents]
     geojson = build_geojson(features)
 

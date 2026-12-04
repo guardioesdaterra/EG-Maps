@@ -2073,6 +2073,22 @@ def _relative_ok(blob: str, m) -> bool:
 
 
 def extract_deadline(text):
+    """Validated wrapper: only a real ISO calendar date is ever returned.
+    (A raw branch returned "EIN" for "EIN 84-2151545" on a funder page and
+    that string was stored as a deadline.)"""
+    raw = _extract_deadline_raw(text)
+    if not raw:
+        return ""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(raw)):
+        return ""
+    try:
+        datetime.strptime(raw, "%Y-%m-%d")
+    except ValueError:
+        return ""
+    return raw
+
+
+def _extract_deadline_raw(text):
     """Extract deadline from text. Supports absolute dates and relative expressions in 10+ languages."""
     if not text:
         return ""
@@ -4731,6 +4747,130 @@ async def fetch_asia(session):
 #  ── ADDITIONAL FOUNDATIONS ─────────────────────────────────
 # ══════════════════════════════════════════════════════════════
 
+# Curated international calls verified 3 Dec 2026 on the funder's own page.
+# Each row: title, funder, grant_link, source_link, deadline (ISO or ""),
+# amount_min, amount_max, currency, country, categories, status, description.
+_INTL_2026_ROWS = [
+ ("IKI Small Grants 8th Call — Nature-based Solutions for Local Organisations (up to €200,000)",
+  "International Climate Initiative (IKI), German Federal Government",
+  "https://www.international-climate-initiative.com/en/iki-media/news/iki-small-grants-8th-call-for-proposals-open/",
+  "", "2027-01-08", "", "€200,000", "EUR", "GLOBAL", ["climate", "nature-based solutions", "biodiversity", "local organisations"], "open",
+  "8th IKI Small Grants call for local organisations in ODA-eligible countries working on nature-based solutions and climate action. Grants up to EUR 200,000. Applicants need an annual turnover of roughly EUR 60,000 to 500,000."),
+ ("IKI Medium Grants 2026 — Climate and Biodiversity Projects (€300,000–€800,000)",
+  "International Climate Initiative (IKI), German Federal Government",
+  "https://www.international-climate-initiative.com/en/find-funding/medium-grants/medium-grants-2026/",
+  "", "2027-01-12", "€300,000", "€800,000", "EUR", "GLOBAL", ["climate", "biodiversity", "civil society", "universities"], "open",
+  "IKI Medium Grants 2026 fund 2 to 3 year climate and biodiversity projects between EUR 300,000 and 800,000. Open to Germany-based civil society organisations, universities and non-profits. Deadline 12 Jan 2027, 11:59 pm CET."),
+ ("IKI Large Grants 2026 — Ideas Competition (€7–15 million per project)",
+  "International Climate Initiative (IKI), German Federal Government",
+  "https://www.international-climate-initiative.com/en/find-funding/large-grants/large-grants-2026/",
+  "", "2027-02-09", "€7,000,000", "€15,000,000", "EUR", "GLOBAL", ["climate", "biodiversity", "large grants"], "open",
+  "IKI Large Grants 2026 ideas competition. Outline proposals due 9 Feb 2027, 14:00 CET. Projects of EUR 7 to 15 million across nine thematic and country priorities."),
+ ("Groundwork Youth Environmental Action Fund — £500–£1,000 for Young People (UK)",
+  "Groundwork UK / The National Lottery Community Fund",
+  "https://www.actiontogether.org.uk/youth-environmental-action-fund", "https://www.groundwork.org.uk/news-yeaf/", "2027-01-15", "£500", "£1,000", "GBP", "GB", ["youth", "environment", "climate action", "small grants"], "open",
+  "Small grants of GBP 500 to 1,000 for young people aged 14 to 18 in London, Manchester and the North East of England to run environmental action projects. GBP 195,000 in total, funded by the National Lottery Community Fund."),
+ ("PADI Foundation Grants 2027 — Aquatic Research and Marine Conservation (up to US$15,000)",
+  "PADI Foundation", "http://www.padifoundation.org/guides-deadlines.html", "", "2027-01-15", "", "$15,000", "USD", "GLOBAL",
+  ["marine conservation", "ocean", "research", "diving"], "open",
+  "PADI Foundation funds worldwide aquatic environment research and marine conservation. Proposals up to US$15,000, most awards US$5,000 to 10,000. Submission window 1 Nov 2026 to 15 Jan 2027."),
+ ("Africa Youth Climate Fund 2027 — Grants of $5,000, $10,000 and $20,000 for Youth-led Groups",
+  "Africa Youth Climate Fund (hosted by Green Africa Youth Organization)",
+  "https://www.aycf.org/funding/6cf80744-a907-406f-92e3-5e94ba46d008", "https://afcia-community.org/news/13560777",
+  "2027-01-15", "$5,000", "$20,000", "USD", "AFRICA", ["youth", "climate", "africa", "participatory grantmaking"], "open",
+  "First call of the youth-led Africa Youth Climate Fund. Three grant tiers of USD 5,000, 10,000 and 20,000 for youth-led climate groups in Africa. Panel is made up of young people. Call opened 10 Nov 2026 at COP31."),
+ ("Sanofi Foundation Climate-Health Resilience for Youth Challenge (US$325,000 prize pool)",
+  "MIT Solve / Sanofi Foundation", "https://solve.mit.edu/challenges/climate-health-resilience-for-youth", "",
+  "2027-01-20", "", "$325,000", "USD", "GLOBAL", ["youth", "climate", "health", "innovation challenge", "brazil"], "open",
+  "MIT Solve challenge funded by the Sanofi Foundation. USD 325,000 prize pool across up to 6 winners (3 in Brazil, 3 in India) for youth-focused climate-health resilience solutions. Closes 20 Jan 2027, 12:00 EST."),
+ ("Generation Regen Challenge 2027 — US$200,000 for Regenerative Agriculture (Canada and US)",
+  "One Young World / BMO", "https://www.oneyoungworld.com/scholarship/generation-regen-challenge-2027-presented-bmo", "",
+  "2027-02-24", "$20,000", "$60,000", "USD", "US", ["regenerative agriculture", "youth", "food systems", "challenge"], "open",
+  "One Young World and BMO prize challenge: two awards of USD 60,000 and four of USD 20,000 (USD 200,000 total) for regenerative agriculture. Canada and US organisations only."),
+ ("CORDAP High-Reward Call — up to US$600,000 for Coral Reef Research and Innovation",
+  "CORDAP (G20 Coral Research & Development Accelerator Platform)", "https://cordap.org/our-work/high-reward-call/", "",
+  "2027-02-01", "", "$600,000", "USD", "GLOBAL", ["coral reefs", "marine conservation", "research", "innovation"], "open",
+  "High-Reward Call for proposals: funding for coral reef and deep-water coral research and innovation to protect oceans and marine biodiversity from climate change. Grants of 12 to 18 months and up to USD 600,000. Closes 1 Feb 2027, 18:00 UTC."),
+ ("MSC Ocean Stewardship Fund — Student Research Grants 2026-27 (£5,000–£10,000)",
+  "Marine Stewardship Council", "https://www.msc.org/what-we-are-doing/science-and-research/student-research-grant", "",
+  "2027-02-28", "£5,000", "£10,000", "GBP", "GLOBAL", ["fisheries", "student research", "ocean", "sustainability"], "open",
+  "Research grants of GBP 5,000 to 10,000 for Master's and PhD students working on sustainable fisheries."),
+ ("IWT Challenge Fund Round 12 — Evidence Applications (£20,000–£150,000)",
+  "UK Government IWT Challenge Fund", "https://iwt.challengefund.org.uk/how-to-apply/evidence-applications/", "",
+  "2027-02-15", "£20,000", "£150,000", "GBP", "GLOBAL", ["illegal wildlife trade", "wildlife", "environmental crime", "evidence"], "open",
+  "Round 12 Evidence applications (grant funding) for biodiversity and conservation projects that build the evidence base on illegal wildlife trade and environmental crime, GBP 20,000 to 150,000."),
+ ("30x30 Southeast Asia Ocean Fund — Marine Conservation Grants up to US$250,000 (rolling)",
+  "Asia Community Foundation", "https://www.terravivagrants.org/southeast-asia-ocean-fund/",
+  "https://fundingtheocean.org/2026/11/30x30-southeast-asia-ocean-fund-grants-of-up-to-us250000-for-marine-conservation-rolling-applications/",
+  "", "", "$250,000", "USD", "SOUTHEAST ASIA", ["marine conservation", "protected areas", "ocean", "30x30"], "unknown",
+  "Rolling applications with decisions in March, July and November. Grants up to USD 250,000 for NGOs, research institutions and civil society in marine conservation. Priority: Thailand, Vietnam, the Philippines and Malaysia. Primary page is the Terra Viva listing; the fund's own site was not reachable."),
+ ("Rainforest Trust — Protected Area Creation and Feasibility Awards (rainforest conservation grants)",
+  "Rainforest Trust", "https://www.rainforesttrust.org/get-involved/apply-for-funding/", "", "2027-03-01", "$250,000", "", "USD", "GLOBAL",
+  ["rainforest", "land protection", "conservation", "biodiversity"], "open",
+  "Grant awards of USD 250,000 and above to create protected or conserved areas for rainforest and biodiversity conservation. Deadlines 1 March, 1 July and 1 October each year, next 1 Mar 2027. The same page lists rolling feasibility awards and smaller creation awards under USD 250,000."),
+ ("SGP8 Landscape-Level NGO Hub Grant — Catanduanes, Philippines (up to US$150,000)",
+  "Forest Foundation Philippines / GEF Small Grants Programme (SGP8)",
+  "https://www.forestfoundation.ph/news/forging-new-partnerships-to-foster-empowered-communities-the-gef-small-grants-program-sgp8-launches-the-project-in-the-province-of-catanduanes/",
+  "https://www.developmentaid.org/grants/view/1755956/request-for-proposals-landscape-level-ngo-hub-grant-for-catanduanes-philippines",
+  "", "", "$150,000", "USD", "PH", ["community", "landscape", "biodiversity", "NGO", "GEF"], "unknown",
+  "Request for proposals for an NGO hub grant of up to USD 150,000 under the GEF Small Grants Programme (SGP8) for landscape-level conservation and community resilience in Catanduanes province, Philippines. Deadline not stated on the pages reached, check the funder page."),
+ ("Idea Wild — Equipment Grants for Conservation (up to US$1,500, rolling)",
+  "Idea Wild", "https://ideawild.org/application-guidelines/", "", "", "", "$1,500", "USD", "GLOBAL",
+  ["equipment", "conservation", "biodiversity", "individuals"], "unknown",
+  "Idea Wild funds equipment (cameras, GPS, field gear, laptops) worth up to USD 1,500 for individuals and small organisations doing biodiversity conservation in any country."),
+ ("Climate Emergency Fund — Grants for Climate Activism ($25,000–$85,000)",
+  "Climate Emergency Fund", "https://www.climateemergencyfund.org/apply", "", "", "$25,000", "$85,000", "USD", "GLOBAL",
+  ["climate activism", "civil resistance", "movement building"], "unknown",
+  "Typical grants of USD 25,000 to 85,000 for disruptive, nonviolent climate activism. No stated deadline on the funder page. Does not fund conservation, art or litigation."),
+ ("Monaco Ocean Protection Challenge 2027 — Funding for Ocean Entrepreneurs",
+  "Prince Albert II of Monaco Foundation", "https://www.fpa2.org/en/news/applications-open-for-the-2027-monaco-ocean-protection-challenge-08572",
+  "https://fundingtheocean.org/2026/11/applications-open-for-the-2027-monaco-ocean-protection-challenge/",
+  "2027-01-31", "", "", "EUR", "GLOBAL", ["ocean", "entrepreneurship", "innovation", "students"], "open",
+  "Tenth edition of the MOPC, a prize and funding competition for ocean protection, marine conservation and climate innovation, open to students, graduates and early-stage ocean entrepreneurs. Applications close 31 Jan 2027, 23:59 Monaco time. Grand Final 10 Jun 2027. Prize amounts were not found on the sources reached."),
+ ("Global Food System Challenge 2027 — Seed $25,000, Growth $100,000, Grand Prize $250,000",
+  "Seeding the Future Foundation / Welthungerhilfe", "https://www.welthungerhilfe.org/news/press-releases/global-food-system-challenge-2027-announced", "",
+  "2027-02-15", "$25,000", "$250,000", "USD", "GLOBAL", ["food systems", "innovation", "agriculture", "hunger"], "open",
+  "Global Food System Challenge 2027. Applications open 1 Jan 2027 and close 15 Feb 2027. Eight Seed awards of USD 25,000, three Growth awards of USD 100,000 and two Grand Prizes of USD 250,000."),
+ ("Pulitzer Center Rainforest Reporting Grant — Journalism in the Amazon, Central Africa and Southeast Asia (rolling)",
+  "Pulitzer Center", "https://pulitzercenter.org/grants-fellowships/opportunities-journalists/rainforest-reporting-grant", "",
+  "", "", "", "USD", "GLOBAL", ["journalism", "rainforest", "deforestation", "indigenous rights"], "unknown",
+  "Short-term project funding for journalists reporting on tropical rainforests in the Amazon, Central Africa and Southeast Asia. Proposals accepted on a rolling basis, usually answered within two weeks. Amount not stated on the page."),
+ ("Blue Planet Awareness Contest 2027 — Cash Awards for Student Ocean and Climate Art (Bow Seat)",
+  "Bow Seat Creative Action for Conservation", "https://bowseat.org/programs/blue-planet-awareness-contest/rules-eligibility/",
+  "https://bowseat.org/programs/blue-planet-awareness-contest/awards/", "2027-06-07", "$50", "$1,000", "USD", "GLOBAL",
+  ["students", "ocean", "climate", "art contest", "youth"], "open",
+  "International contest for students aged 11 to 18 on the 2027 theme Nature of Truth: environmentalism in an age of disinformation. Cash awards from USD 50 to 1,000 per category plus the We All Rise Prize. Deadline 7 Jun 2027, 11:59 pm ET."),
+]
+
+
+async def fetch_intl_curated_2026(session):
+    """Curated international calls (IKI, PADI, CORDAP, MSC, IWT, Rainforest
+    Trust, AYCF, ...). Static, source-verified fields, plus a live check of
+    each funder page: a page that now reads closed/expired demotes the row,
+    and a different live date is logged for review. v2.7."""
+    grants = []
+    for (title, funder, link, src, dl, amin, amax, cur, country, cats,
+         status, desc) in _INTL_2026_ROWS:
+        live_dl = None
+        html = await fetch(session, link)
+        if html:
+            text = extract_body_text(BeautifulSoup(html, "lxml")) or ""
+            live_dl, closed = analyze_detail_text(text)
+            if closed:
+                status = "closed"
+            elif live_dl and dl and live_dl != dl:
+                logging.warning(f"intl_curated: {title[:50]} deadline "
+                                f"static={dl} live={live_dl}")
+        grants.append(make_grant(
+            title=title, source_name="intl-curated", url=link,
+            description=desc, funder=funder, deadline=dl,
+            amount_min=amin, amount_max=amax, currency=cur,
+            country=country, language="en", status=status,
+            categories=cats, grant_link=link, source_link=src or link))
+    console.print(f"  [cyan]intl-curated[/] → {len(grants)}")
+    return grants
+
+
 async def fetch_pollination_project(session):
     """The Pollination Project — reference entry."""
     grants = []
@@ -5329,6 +5469,7 @@ ALL_SOURCES = {
     "globalenv":      fetch_global_env,
     # New foundations
     "pollination":    fetch_pollination_project,
+    "intl_curated":   fetch_intl_curated_2026,
     "globalgiving":   fetch_globalgiving,
     "nordic":         fetch_nordic_funding,
     "oceania":        fetch_oceania,

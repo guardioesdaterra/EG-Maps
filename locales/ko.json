@@ -289,7 +289,27 @@
     "about": "정보",
     "ecosystem": "생태계",
     "actions": "조치",
-    "iucnProfile": "IUCN 프로필"
+    "iucnProfile": "IUCN 프로필",
+    "habitats": {
+      "Forest": "Forest",
+      "Island": "Island",
+      "Mountain": "Mountain",
+      "Desert": "Desert",
+      "Wetland": "Wetland",
+      "Freshwater": "Freshwater",
+      "Grassland": "Grassland",
+      "Marine": "Marine",
+      "Alpine": "Alpine"
+    },
+    "threats": {
+      "Climate change": "Climate change",
+      "Poaching": "Poaching",
+      "Invasive species": "Invasive species",
+      "Pollution": "Pollution",
+      "Disease": "Disease",
+      "Habitat loss": "Habitat loss",
+      "Bycatch": "Bycatch"
+    }
   },
   "crews": {
     "activeCrews": "활성 크루",

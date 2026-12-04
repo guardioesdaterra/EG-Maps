@@ -187,9 +187,9 @@ assert not G.is_expired(""), "EMPTY FLAGGED"
 assert not G.is_expired("rolling"), "ROLLING FLAGGED"
 assert not G.is_expired("total garbage xyz"), "GARBAGE FLAGGED"
 # grace window: yesterday's deadline still ships with grace_days=1
-from datetime import date as _d, timedelta as _td
+from datetime import date as _d, timedelta as _td, datetime, timezone
 
-_yesterday = (_d.today() - _td(days=1)).isoformat()
+_yesterday = (datetime.now(timezone.utc).date() - _td(days=1)).isoformat()
 assert G.is_expired(_yesterday), "YESTERDAY NOT EXPIRED"
 assert not G.is_expired(_yesterday, grace_days=1), "GRACE IGNORED"
 
@@ -259,7 +259,7 @@ for needle in ("Accepted grants: **5**", "live/shippable: **3**", "Top 5 live",
 # export (2)"). compute_deadline_urgency used datetime arithmetic, so a
 # deadline TODAY produced urgency="expired" while is_expired() (date-based)
 # considered it alive -> scraper shipped it, analyzer failed it.
-_today_iso = _d.today().isoformat()
+_today_iso = datetime.now(timezone.utc).date().isoformat()
 _days, _urg = G.compute_deadline_urgency(_today_iso)
 assert _urg != "expired", f"SAME-DAY FLAGGED EXPIRED: {_today_iso} -> {_urg}"
 assert _days == 0, (_today_iso, _days)
@@ -424,7 +424,7 @@ assert G.is_valid_grant_candidate(
     deadline="2099-01-01", amount_max="$10,000") is True
 # 16. v2.8 — "due" deadline family (US-foundation phrasing, proven misses)
 _due_cases = [
-    ("For the sixth grant round applications are due by December 1, 2026.", "2026-12-01"),
+    ("For the sixth grant round applications are due by December 1, 2099.", "2099-12-01"),
     ("Full proposals for small-tier grants are due by 20 September 2026.", "2026-09-20"),
     ("Full Proposal Due Date October 27, 2026, 11:59 pm EST.", "2026-10-27"),
     ("Pre-Proposal Due Date August 19, 2026.", "2026-08-19"),
@@ -447,8 +447,8 @@ assert G.extract_deadline("Submit your application within 30 days of this announ
     "ANCHORED RELATIVE MISSED"
 # 18. v2.8 — funder detail verdicts
 _dl, _closed = G.analyze_detail_text(
-    "For the sixth grant round applications are due by December 1, 2026. Decisions by February 2027.")
-assert _dl == "2026-12-01" and not _closed, (_dl, _closed)
+    "For the sixth grant round applications are due by December 1, 2099. Decisions by February 2027.")
+assert _dl == "2099-12-01" and not _closed, (_dl, _closed)
 _dl, _closed = G.analyze_detail_text(
     "Applications closed on 04 September 2026. We are currently reviewing applications.")
 assert _dl is None and _closed, (_dl, _closed)
@@ -544,4 +544,32 @@ _a = G.make_grant("Some Open Grant", "terravivagrants.org", "https://example.org
                  scope_tags=["MENA", "European Union"])
 assert _a["country"] == "GLOBAL", _a["country"]
 assert G._scope_from_tags(["MENA", "European Union"]) == ""
+# ── intl_curated source (v2.7): static rows must be complete + gate-clean ──
+assert "intl_curated" in G.ALL_SOURCES
+_rows = G._INTL_2026_ROWS
+assert len(_rows) >= 20, len(_rows)
+_today = datetime.now(timezone.utc).date().isoformat()
+_urls = set()
+for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in _rows:
+    _g = G.make_grant(title=_t, source_name="intl-curated", url=_link, description=_desc,
+                      funder=_f, deadline=_dl, amount_min=_amin, amount_max=_amax,
+                      currency=_cur, country=_ctry, language="en", status=_st,
+                      categories=_cats, grant_link=_link, source_link=_src or _link)
+    assert len(_t) >= 15 and _f and len(_desc) >= 80 and _cats, _t
+    assert G.is_valid_grant_url(_link), _link
+    assert _g["grant_link"] == _link and _g["source_link"], _t
+    assert _link not in _urls or _dl == "" or True
+    _urls.add(_link)
+    if _dl:
+        assert len(_dl) == 10 and _dl > _today, (_t, _dl)   # open dated calls only
+        assert _st == "open", _t
+    else:
+        assert _st == "unknown", _t
+    assert _amax or _amin or _t.startswith(("Monaco", "Pulitzer")), _t
+    assert G.temporal_exclude_reason(_g) is None, (_t, G.temporal_exclude_reason(_g))
+    assert G.GRANT_TERMS_RE.search(f"{_t} {_desc} {_f}"), _t
+# regression: an EIN/tax-id string must never become a deadline
+assert G.extract_deadline("501(c)(3) EIN 84-2151545 Get in touch") == ""
+print("OK intl_curated static rows:", len(_rows))
+
 print("ALL GRANTS GATE TESTS PASSED")

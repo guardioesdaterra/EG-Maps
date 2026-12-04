@@ -247,7 +247,7 @@ pages/endangered-species/index.vue
 ```
 MapLibre style
 ├── MapTiler basemap, switchable via `lib/tile-styles.ts` + `useMapTileStyle`
-│     ├─ `hybrid-v4` (default: satellite + labels) / `satellite-v4` / `streets-v2` / `outdoors-v2`
+│     ├─ `hybrid-v4` (default: satellite + labels) / `satellite-v4` / `streets-v2` / `outdoor-v2`
 │     ├─ auth baked into URL: `?key=…`
 │     ├─ choice persisted in `eg-map-tile-style`, re-applied with `resyncLayersAfterStyle()`
 │     └─ fallback: local inline style (land polygons + background) — no external glyphs

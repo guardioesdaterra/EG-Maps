@@ -450,6 +450,8 @@ export function createMapParticleSystem({
     if (index < 0 || index >= particleCount) return
     const last = particlePool[--particleCount] as PooledParticle
     if (index !== particleCount) {
+      // Swap (not overwrite) so the released object stays in the pool and no object is aliased.
+      particlePool[particleCount] = particlePool[index] as PooledParticle
       particlePool[index] = last
     }
   }
@@ -500,6 +502,7 @@ export function createMapParticleSystem({
   let speciesByGroup: MapConnectionFeature[][] = []
   /** Features with an endpoint near the current viewport, refreshed on a timer. */
   let visibleCache: MapConnectionFeature[] = []
+  let visibleSet = new Set<MapConnectionFeature>()
   let visibleCacheAt = -Infinity
 
   function rebuildPools(features: MapConnectionFeature[]) {
@@ -544,6 +547,7 @@ export function createMapParticleSystem({
       if (c.length >= 3 && (inView(c[0] as number[]) || inView(c[2] as number[]) || inView(c[1] as number[]))) out.push(f)
     }
     visibleCache = out
+    visibleSet = new Set(out)
   }
 
   function pickFeature(now: number): MapConnectionFeature | null {
@@ -557,7 +561,7 @@ export function createMapParticleSystem({
     if (speciesByGroup.length && Math.random() < 0.5) {
       const group = speciesByGroup[Math.floor(Math.random() * speciesByGroup.length)] as MapConnectionFeature[]
       const f = group[Math.floor(Math.random() * group.length)]
-      if (f && (!visibleCache.length || visibleCache.includes(f) || Math.random() < 0.25)) return f
+      if (f && (!visibleCache.length || visibleSet.has(f) || Math.random() < 0.25)) return f
     }
     return source[Math.floor(Math.random() * source.length)] ?? null
   }

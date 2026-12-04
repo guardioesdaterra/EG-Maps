@@ -108,7 +108,7 @@
           <button v-for="loc in availablePopupLocales" :key="loc" :lang="loc" class="species-popup-lang-btn" :class="{ active: popupLocale === loc }" @click="popupLocale = loc">{{ (localeNames as Record<string, string>)[loc] || loc }}</button>
         </div>
         <div class="species-popup-content-fixed">
-          <MapSpeciesPopup :species="speciesData" />
+          <MapSpeciesPopup :species="speciesData" :locale="popupLocale" />
         </div>
       </div>
     </Transition>

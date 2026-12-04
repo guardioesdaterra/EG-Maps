@@ -291,24 +291,24 @@
     "actions": "Aktionen",
     "iucnProfile": "IUCN-Profil",
     "habitats": {
-      "Forest": "Forest",
-      "Island": "Island",
-      "Mountain": "Mountain",
-      "Desert": "Desert",
-      "Wetland": "Wetland",
-      "Freshwater": "Freshwater",
-      "Grassland": "Grassland",
-      "Marine": "Marine",
-      "Alpine": "Alpine"
+      "Forest": "Wald",
+      "Island": "Insel",
+      "Mountain": "Gebirge",
+      "Desert": "Wüste",
+      "Wetland": "Feuchtgebiet",
+      "Freshwater": "Süßwasser",
+      "Grassland": "Grasland",
+      "Marine": "Meer",
+      "Alpine": "Alpin"
     },
     "threats": {
-      "Climate change": "Climate change",
-      "Poaching": "Poaching",
-      "Invasive species": "Invasive species",
-      "Pollution": "Pollution",
-      "Disease": "Disease",
-      "Habitat loss": "Habitat loss",
-      "Bycatch": "Bycatch"
+      "Climate change": "Klimawandel",
+      "Poaching": "Wilderei",
+      "Invasive species": "Invasive Arten",
+      "Pollution": "Verschmutzung",
+      "Disease": "Krankheit",
+      "Habitat loss": "Lebensraumverlust",
+      "Bycatch": "Beifang"
     }
   },
   "crews": {

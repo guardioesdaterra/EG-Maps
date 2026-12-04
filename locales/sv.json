@@ -291,24 +291,24 @@
     "actions": "Åtgärder",
     "iucnProfile": "IUCN-profil",
     "habitats": {
-      "Forest": "Forest",
-      "Island": "Island",
-      "Mountain": "Mountain",
-      "Desert": "Desert",
-      "Wetland": "Wetland",
-      "Freshwater": "Freshwater",
-      "Grassland": "Grassland",
-      "Marine": "Marine",
-      "Alpine": "Alpine"
+      "Forest": "Skog",
+      "Island": "Ö",
+      "Mountain": "Berg",
+      "Desert": "Öken",
+      "Wetland": "Våtmark",
+      "Freshwater": "Sötvatten",
+      "Grassland": "Gräsmark",
+      "Marine": "Marin",
+      "Alpine": "Alpin"
     },
     "threats": {
-      "Climate change": "Climate change",
-      "Poaching": "Poaching",
-      "Invasive species": "Invasive species",
-      "Pollution": "Pollution",
-      "Disease": "Disease",
-      "Habitat loss": "Habitat loss",
-      "Bycatch": "Bycatch"
+      "Climate change": "Klimatförändring",
+      "Poaching": "Tjuvjakt",
+      "Invasive species": "Invasiva arter",
+      "Pollution": "Föroreningar",
+      "Disease": "Sjukdom",
+      "Habitat loss": "Förlust av livsmiljö",
+      "Bycatch": "Bifångst"
     }
   },
   "crews": {

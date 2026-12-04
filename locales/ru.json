@@ -291,24 +291,24 @@
     "actions": "Действия",
     "iucnProfile": "Профиль МСОП",
     "habitats": {
-      "Forest": "Forest",
-      "Island": "Island",
-      "Mountain": "Mountain",
-      "Desert": "Desert",
-      "Wetland": "Wetland",
-      "Freshwater": "Freshwater",
-      "Grassland": "Grassland",
-      "Marine": "Marine",
-      "Alpine": "Alpine"
+      "Forest": "Лес",
+      "Island": "Остров",
+      "Mountain": "Горы",
+      "Desert": "Пустыня",
+      "Wetland": "Водно-болотные угодья",
+      "Freshwater": "Пресные воды",
+      "Grassland": "Луга",
+      "Marine": "Морская среда",
+      "Alpine": "Альпийская зона"
     },
     "threats": {
-      "Climate change": "Climate change",
-      "Poaching": "Poaching",
-      "Invasive species": "Invasive species",
-      "Pollution": "Pollution",
-      "Disease": "Disease",
-      "Habitat loss": "Habitat loss",
-      "Bycatch": "Bycatch"
+      "Climate change": "Изменение климата",
+      "Poaching": "Браконьерство",
+      "Invasive species": "Инвазивные виды",
+      "Pollution": "Загрязнение",
+      "Disease": "Болезни",
+      "Habitat loss": "Потеря среды обитания",
+      "Bycatch": "Прилов"
     }
   },
   "crews": {

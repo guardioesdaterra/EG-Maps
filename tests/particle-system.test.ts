@@ -50,7 +50,7 @@ function simulate(features: MapConnectionFeature[], seconds: number, fps = 60, q
   const t0 = performance.now()
   sys.start()
   const step = 1000 / fps
-  for (let t = 0; t < seconds * 1000; t += step) { now += step; const f = cb; if (!f) break; f(now) }
+  for (let t = 0; t < seconds * 1000; t += step) { now += step; const f = cb as FrameRequestCallback | null; if (!f) break; f(now) }
   const cpuMs = performance.now() - t0
   sys.stop()
   vi.unstubAllGlobals()

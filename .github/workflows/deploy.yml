@@ -273,6 +273,9 @@ jobs:
 
       - name: 🔍 Typecheck
         run: pnpm typecheck
+        env:
+          # vue-tsc on this project exceeds Node's default heap (OOM, exit 134).
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: 📝 Summary
         if: always()

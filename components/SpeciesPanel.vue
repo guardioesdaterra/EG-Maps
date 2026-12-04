@@ -19,7 +19,7 @@ import { useFocusTrap } from '@/composables/useFocusTrap'
 const { t } = useI18n()
 const { isOpen, speciesList, coordinate, closePanel } = useSpeciesPanel()
 
-// Thumbnails live under <base>images/species/thumb/<name>.webp; the raw
+// Thumbnails live in the EG-Maps-images repo (thumb/<name>.webp); the raw
 // imageUrl points at a .jpg that is not deployed, so resolve via the helper.
 const baseURL = (useRuntimeConfig().app.baseURL || '/').replace(/\/$/, '')
 function panelThumb(imageUrl: string): string {

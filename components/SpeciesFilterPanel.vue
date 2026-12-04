@@ -30,7 +30,7 @@
         class="h-6 px-2 text-cyan-400 hover:text-cyan-300 hover:bg-cyan-500/20 rounded text-xs gap-1"
         @click="resetFilters"
       >
-        <Icon name="tabler:trash-x" class="h-3 w-3" />
+        <Icon name="tabler:x" class="h-3 w-3" />
         <span>{{ t('filter.reset') }}</span>
       </UiButton>
     </div>
@@ -52,7 +52,7 @@
           @click="searchQuery = ''"
           class="absolute right-2.5 top-1.5 h-5 w-5 flex items-center justify-center rounded-full bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--border-color)] transition-colors"
         >
-          <Icon name="tabler:trash-x" class="h-3 w-3" />
+          <Icon name="tabler:x" class="h-3 w-3" />
         </button>
       </div>
     </div>
@@ -147,7 +147,7 @@
             @click="toggleTaxonomicGroup(group)"
           >
             {{ groupLabel(group) }}
-            <Icon name="tabler:trash-x" class="h-3 w-3" />
+            <Icon name="tabler:x" class="h-3 w-3" />
           </button>
         </div>
       </div>
@@ -224,7 +224,7 @@
         class="w-full py-2 rounded text-xs font-medium transition-all duration-200 border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-cyan-500/50 hover:bg-cyan-500/10 flex items-center justify-center gap-1.5"
         @click="emit('close')"
       >
-        <Icon name="tabler:trash-x" class="h-3.5 w-3.5" />
+        <Icon name="tabler:x" class="h-3.5 w-3.5" />
         {{ t('filter.close') }}
       </button>
     </div>

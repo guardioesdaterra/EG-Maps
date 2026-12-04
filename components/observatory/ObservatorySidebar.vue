@@ -149,7 +149,7 @@
             :aria-label="t('observatory.v2.panel.searchClear')"
             @click="searchInput = ''"
           >
-            <Icon name="tabler:trash-x" />
+            <Icon name="tabler:x" />
           </button>
         </div>
 
@@ -212,7 +212,7 @@
         <div v-if="hasActiveCultureFilters" class="vulc-filterbar">
           <span class="vulc-filterbar__summary">{{ activeCultureFilterSummary }}</span>
           <button type="button" class="vulc-filterbar__clear" @click="clearCultureFilters">
-            <Icon name="tabler:trash-x" />
+            <Icon name="tabler:x" />
             {{ t('observatory.v2.panel.clearFilters') }}
           </button>
         </div>

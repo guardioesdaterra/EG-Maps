@@ -38,7 +38,8 @@ const ecosystemNeeds = computed(() => content.value?.ecosystemNeeds ?? props.spe
 const actions = computed(() => content.value?.actions ?? props.species?.actions ?? '')
 const region = computed(() => content.value?.region ?? props.species?.region ?? '')
 
-const baseURL = (useRuntimeConfig().app.baseURL || '/').replace(/\/$/, '')
+// Keep the trailing slash: image-utils helpers build `${baseURL}images/...`.
+const baseURL = useRuntimeConfig().app.baseURL || '/'
 
 const fallbackPlaceholder = computed(() => getMarkerPlaceholder(props.species?.taxonomicGroup))
 

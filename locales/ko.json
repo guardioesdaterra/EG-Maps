@@ -291,24 +291,24 @@
     "actions": "조치",
     "iucnProfile": "IUCN 프로필",
     "habitats": {
-      "Forest": "Forest",
-      "Island": "Island",
-      "Mountain": "Mountain",
-      "Desert": "Desert",
-      "Wetland": "Wetland",
-      "Freshwater": "Freshwater",
-      "Grassland": "Grassland",
-      "Marine": "Marine",
-      "Alpine": "Alpine"
+      "Forest": "숲",
+      "Island": "섬",
+      "Mountain": "산악",
+      "Desert": "사막",
+      "Wetland": "습지",
+      "Freshwater": "민물",
+      "Grassland": "초원",
+      "Marine": "해양",
+      "Alpine": "고산"
     },
     "threats": {
-      "Climate change": "Climate change",
-      "Poaching": "Poaching",
-      "Invasive species": "Invasive species",
-      "Pollution": "Pollution",
-      "Disease": "Disease",
-      "Habitat loss": "Habitat loss",
-      "Bycatch": "Bycatch"
+      "Climate change": "기후 변화",
+      "Poaching": "밀렵",
+      "Invasive species": "침입종",
+      "Pollution": "오염",
+      "Disease": "질병",
+      "Habitat loss": "서식지 손실",
+      "Bycatch": "혼획"
     }
   },
   "crews": {

@@ -291,24 +291,24 @@
     "actions": "Eylemler",
     "iucnProfile": "IUCN Profili",
     "habitats": {
-      "Forest": "Forest",
-      "Island": "Island",
-      "Mountain": "Mountain",
-      "Desert": "Desert",
-      "Wetland": "Wetland",
-      "Freshwater": "Freshwater",
-      "Grassland": "Grassland",
-      "Marine": "Marine",
-      "Alpine": "Alpine"
+      "Forest": "Orman",
+      "Island": "Ada",
+      "Mountain": "Dağ",
+      "Desert": "Çöl",
+      "Wetland": "Sulak alan",
+      "Freshwater": "Tatlı su",
+      "Grassland": "Otlak",
+      "Marine": "Deniz",
+      "Alpine": "Alpin"
     },
     "threats": {
-      "Climate change": "Climate change",
-      "Poaching": "Poaching",
-      "Invasive species": "Invasive species",
-      "Pollution": "Pollution",
-      "Disease": "Disease",
-      "Habitat loss": "Habitat loss",
-      "Bycatch": "Bycatch"
+      "Climate change": "İklim değişikliği",
+      "Poaching": "Kaçak avcılık",
+      "Invasive species": "İstilacı türler",
+      "Pollution": "Kirlilik",
+      "Disease": "Hastalık",
+      "Habitat loss": "Habitat kaybı",
+      "Bycatch": "Yan avlanma"
     }
   },
   "crews": {

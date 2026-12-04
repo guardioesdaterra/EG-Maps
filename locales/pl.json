@@ -291,24 +291,24 @@
     "actions": "Działania",
     "iucnProfile": "Profil IUCN",
     "habitats": {
-      "Forest": "Forest",
-      "Island": "Island",
-      "Mountain": "Mountain",
-      "Desert": "Desert",
-      "Wetland": "Wetland",
-      "Freshwater": "Freshwater",
-      "Grassland": "Grassland",
-      "Marine": "Marine",
-      "Alpine": "Alpine"
+      "Forest": "Las",
+      "Island": "Wyspa",
+      "Mountain": "Góry",
+      "Desert": "Pustynia",
+      "Wetland": "Mokradła",
+      "Freshwater": "Słodkowodne",
+      "Grassland": "Łąki",
+      "Marine": "Morskie",
+      "Alpine": "Alpejskie"
     },
     "threats": {
-      "Climate change": "Climate change",
-      "Poaching": "Poaching",
-      "Invasive species": "Invasive species",
-      "Pollution": "Pollution",
-      "Disease": "Disease",
-      "Habitat loss": "Habitat loss",
-      "Bycatch": "Bycatch"
+      "Climate change": "Zmiana klimatu",
+      "Poaching": "Kłusownictwo",
+      "Invasive species": "Gatunki inwazyjne",
+      "Pollution": "Zanieczyszczenie",
+      "Disease": "Choroby",
+      "Habitat loss": "Utrata siedlisk",
+      "Bycatch": "Przyłów"
     }
   },
   "crews": {

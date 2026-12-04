@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import type { Species } from '@/lib/types'
 import { useI18n } from '@/composables/useI18n'
 import { GROUP_COLORS } from '@/lib/map-utils'
@@ -15,6 +15,7 @@ const { t, locale } = useI18n()
 const imageSrc = ref('')
 const imageError = ref(false)
 const imageLoading = ref(true)
+const imgEl = ref<HTMLImageElement | null>(null)
 const preloadedUrl = ref<string | null>(null)
 
 const color = computed(() => {
@@ -87,6 +88,12 @@ function resetImageState() {
   imageLoading.value = true
   preloadedUrl.value = null
   setupImage()
+  // If the species watcher re-runs after the image already loaded (same src), the
+  // browser fires no new load event and the photo would stay at opacity 0.
+  nextTick(() => {
+    const el = imgEl.value
+    if (el && el.complete && el.naturalWidth > 0) imageLoading.value = false
+  })
 }
 
 watch(() => props.species, () => {
@@ -131,6 +138,7 @@ const coords = computed(() => {
         <figure v-if="imageSrc" class="sp__figure">
           <div v-if="imageLoading && !imageError" class="sp__shimmer" :style="{ '--shimmer-color': `color-mix(in srgb, ${color} 20%, transparent)` }" />
           <img
+            ref="imgEl"
             v-show="!imageError"
             :src="imageSrc"
             :alt="species.commonName"

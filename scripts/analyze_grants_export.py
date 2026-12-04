@@ -93,7 +93,9 @@ def analyze(grants, meta=None, today=None):
         src = g.get("source", "?")
         src_counts[src] = src_counts.get(src, 0) + 1
         expired = ur == "expired" or is_past_deadline(g.get("deadline", ""), today)
-        closed = st == "closed"
+        # v2.12: curated rows may ship as status=closed on purpose (user
+        # decision); they are stored closed, so they are not a leak.
+        closed = st == "closed" and not str(g.get("source", "")).startswith("intl-curated")
         if closed:
             closed_rows.append(g)
         if expired:
@@ -136,6 +138,13 @@ def gate_failures(stats) -> list:
             f"Temporal gate leaked: {stats['closed']} closed grant(s) in export — "
             "scraper must drop these before Supabase."
         )
+    lost = (stats.get("meta") or {}).get("curated_lost") or []
+    if lost:
+        failures.append(
+            f"Curated grants lost to a quality gate ({len(lost)}): "
+            + "; ".join(str(t)[:60] for t in lost[:5])
+            + " — curated rows must reach Supabase every build."
+        )
     return failures
 
 
@@ -166,6 +175,12 @@ def render_markdown(filename, stats) -> str:
     )
     meta = stats.get("meta") or {}
     if meta:
+        if "curated_total" in meta:
+            lines.append(
+                f"- Curated grants preserved: exported **{meta.get('curated_exported')}** of "
+                f"**{meta.get('curated_total')}** (closed/expired: {meta.get('curated_closed_or_dead')}, "
+                f"lost: **{len(meta.get('curated_lost') or [])}** — must be 0)"
+            )
         lines.append(
             f"- Scraper temporal gate dropped: closed=**{meta.get('excluded_closed', '?')}**, "
             f"deadline-passed=**{meta.get('excluded_expired', '?')}**"

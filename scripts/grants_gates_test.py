@@ -468,7 +468,7 @@ assert _g_global["country"] == "GLOBAL" and _g_local["country"] == "LK", \
     (_g_global["country"], _g_local["country"])
 assert _g_global["priority_score"] > _g_local["priority_score"], \
     f"GLOBAL={_g_global['priority_score']} LK={_g_local['priority_score']}"
-assert _g_global["priority_score"] - _g_local["priority_score"] == 8, \
+assert _g_global["priority_score"] - _g_local["priority_score"] == 5, \
     (_g_global["priority_score"], _g_local["priority_score"])
 assert 0 <= _g_global["priority_score"] <= 100
 assert 0 <= _g_local["priority_score"] <= 100
@@ -591,5 +591,39 @@ for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in 
         assert _st == "unknown", _t
     assert G.temporal_exclude_reason(_g) is None, _t
 print("OK intl_curated_b static rows:", len(G._INTL_2026_ROWS_B))
+
+# --- v2.11: curated preservation + scoring calibration ---
+assert G.is_preserved({"source": "intl-curated"}) and G.is_preserved({"source": "intl-curated-b"})
+assert not G.is_preserved({"source": "rss:x"})
+assert {"intl-curated", "intl-curated-b"} <= G.TRUSTED_FUNDER_SOURCES
+_ids = [g["source_id"] if "source_id" in g else g.get("id") for g in []]
+_cmp = lambda **k: G.compute_priority_score(**{**dict(
+    relevance=40, signals=20, highlights=[], usd_val=100000, urgency="soon",
+    status="open", has_deadline=True, has_amount=True, has_grant_link=True,
+    source="intl-curated", country="GLOBAL"), **k})
+assert _cmp(usd_val=250000) - _cmp(usd_val=1000) <= 8, "money is one small signal (max 7)"
+assert _cmp(relevance=4) <= 50, "off-topic capped"
+assert _cmp() < 100
+_ctx_hi = "Youth-led indigenous community climate justice in Brazil and South America"
+assert G.eg_context_score(_ctx_hi)[0] >= 16
+assert G.eg_context_score("generic corporate award")[0] == 0
+# fit beats money: strong EG fit with $1k outranks weak fit with $250k
+assert _cmp(usd_val=1000, relevance=50, context_text=_ctx_hi) > _cmp(usd_val=250000, relevance=14, context_text="generic award")
+assert G.amount_tier_score(1500) > G.amount_tier_score(500)
+assert G.score_relevance("Marine coral reef ocean conservation fellowship") >= 16
+assert AZ.gate_failures({**AZ.analyze([], {}), "total": 1, "meta": {"curated_lost": ["X"]}}) , "analyzer must fail on lost curated"
+print("OK v2.11 curated preservation + scoring calibration")
+
+# --- v2.12: curated + closed => inserted as closed ---
+_cg = {"source": "intl-curated", "status": "open", "priority_score": 60}
+G.force_close_curated(_cg)
+assert _cg["status"] == "closed" and _cg["priority_score"] == 40
+G.force_close_curated(_cg); assert _cg["priority_score"] == 40, "idempotent"
+_ok = AZ.analyze([{"source": "intl-curated", "status": "closed", "deadline": "", "urgency": "unknown"}], {})
+assert _ok["closed"] == 0 and not [f for f in AZ.gate_failures(_ok) if "closed" in f.lower() and "Curated" not in f]
+_bad = AZ.analyze([{"source": "rss:x", "status": "closed", "deadline": "", "urgency": "unknown"}], {})
+assert _bad["closed"] == 1, "non-curated closed must still fail the analyzer"
+assert G.temporal_exclude_reason({"status": "closed"}) == "closed", "gate unchanged for non-curated"
+print("OK v2.12 curated closed rows inserted as closed; non-curated gate unchanged")
 
 print("ALL GRANTS GATE TESTS PASSED")

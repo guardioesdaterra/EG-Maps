@@ -69,7 +69,6 @@ test.describe('Static asset availability', () => {
     '/placeholder.svg',
     '/placeholder-logo.svg',
     '/manifest.json',
-    '/scanline.gif',
   ]
 
   for (const asset of assets) {

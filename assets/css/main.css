@@ -2494,3 +2494,19 @@ html[data-eg-embedded="true"] .eg-gate {
 .map-tool-button-muted:hover {
   background: var(--tool-btn-active-bg);
 }
+
+/* Touch devices: comfortable tap targets for header controls and footer links */
+@media (pointer: coarse) {
+  header button,
+  header a[href],
+  .pt-icon-btn,
+  .pt-link,
+  .pt-brand {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  footer a[href] {
+    display: inline-block;
+    padding-block: 0.6rem;
+  }
+}

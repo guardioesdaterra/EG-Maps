@@ -289,6 +289,27 @@ jobs:
           SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
+      - uses: actions/setup-python@v6
+        if: needs.sync-grants.result == 'success'
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: 🐍 Install Python dependencies (rescore)
+        if: needs.sync-grants.result == 'success'
+        run: pip install $PIP_DEPS
+
+      - name: ☁️ Rescore ALL grants rows (priority rubric v2.13)
+        id: rescore-grants
+        if: needs.sync-grants.result == 'success'
+        continue-on-error: true
+        # Rows the scraper did not touch this run would keep stale scores
+        # from older rubrics. Writes priority_score + relevance only, never
+        # inserts/deletes. See scripts/rescore_grants_db.py.
+        run: python scripts/rescore_grants_db.py --apply
+        env:
+          SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
       - name: ☁️ Push cultural agents to Supabase
         id: push-agents
         continue-on-error: true

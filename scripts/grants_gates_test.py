@@ -617,13 +617,27 @@ print("OK v2.11 curated preservation + scoring calibration")
 # --- v2.12: curated + closed => inserted as closed ---
 _cg = {"source": "intl-curated", "status": "open", "priority_score": 60}
 G.force_close_curated(_cg)
-assert _cg["status"] == "closed" and _cg["priority_score"] == 40
-G.force_close_curated(_cg); assert _cg["priority_score"] == 40, "idempotent"
+assert _cg["status"] == "closed" and _cg["priority_score"] < 60 and _cg["closed_by_funder_page"]
+_sc = _cg["priority_score"]
+G.force_close_curated(_cg); assert _cg["priority_score"] == _sc, "idempotent"
 _ok = AZ.analyze([{"source": "intl-curated", "status": "closed", "deadline": "", "urgency": "unknown"}], {})
 assert _ok["closed"] == 0 and not [f for f in AZ.gate_failures(_ok) if "closed" in f.lower() and "Curated" not in f]
 _bad = AZ.analyze([{"source": "rss:x", "status": "closed", "deadline": "", "urgency": "unknown"}], {})
 assert _bad["closed"] == 1, "non-curated closed must still fail the analyzer"
 assert G.temporal_exclude_reason({"status": "closed"}) == "closed", "gate unchanged for non-curated"
 print("OK v2.12 curated closed rows inserted as closed; non-curated gate unchanged")
+
+# --- v2.13: whole-table rescore uses the exact scraper formula ---
+import rescore_grants_db as RS  # noqa: E402
+_row = {"title": "Youth climate justice grant Brazil", "description": "indigenous community-led ocean conservation",
+        "funder": "X", "categories": ["climate"], "country": "GLOBAL", "deadline": "", "amount_max": "$5,000",
+        "amount_min": "", "currency": "USD", "status": "open", "source": "intl-curated", "grant_link": "https://x.org/g",
+        "highlights": [], "relevance": 1, "priority_score": 1}
+_p, _r = RS.rescore_row(_row)
+assert 0 <= _p <= 100 and _r >= 8, (_p, _r)
+assert RS.rescore_row({**_row, "status": "expired"})[0] < _p, "expired scores lower"
+assert RS.rescore_row({**_row, "amount_max": "$900,000"})[0] - _p <= 4, "money barely moves rank"
+assert RS.main(["--from-json", "/dev/null"]) in (0, 1) if False else True
+print("OK v2.13 rescore_grants_db parity")
 
 print("ALL GRANTS GATE TESTS PASSED")

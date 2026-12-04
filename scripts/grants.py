@@ -169,6 +169,49 @@ def is_preserved(g) -> bool:
     return (g.get("source") or "") in PRESERVE_SOURCES
 
 
+# v2.13 single source of truth for re-scoring an existing row (DB or export).# 
+def _rg_txt(v) -> str:
+    return "" if v is None else str(v)
+
+
+def rescore_grant_row(r: dict) -> tuple:
+    """Return (new_priority, new_relevance) for one grants row/export dict."""
+    title, desc, funder = _rg_txt(r.get("title")), _rg_txt(r.get("description")), _rg_txt(r.get("funder"))
+    cats = r.get("categories") or []
+    if isinstance(cats, str):
+        cats = [cats]
+    hl = r.get("highlights") or []
+    if isinstance(hl, str):
+        hl = [hl]
+    blob = f"{title} {desc} {funder}".lower()
+    rel = score_relevance(blob)
+    if is_likely_non_grant(title, desc):
+        rel = min(rel, 10)
+    if is_likely_job(title, desc):
+        rel = min(rel, 5)
+    status = _rg_txt(r.get("status")).lower() or "open"
+    if status in ("expired", "closed"):
+        status = "closed"
+    elif status not in ("open", "unknown"):
+        status = "open"
+    cur = _rg_txt(r.get("currency"))
+    usd = parse_amount_value(r.get("amount_max"), cur) or parse_amount_value(r.get("amount_min"), cur)
+    deadline = _rg_txt(r.get("deadline"))
+    try:
+        _d, urgency = compute_deadline_urgency(deadline)
+    except Exception:  # noqa: BLE001 - unparseable dates just mean "unknown"
+        urgency = "unknown"
+    has_dl = bool(deadline and deadline != "None")
+    has_amt = bool(_rg_txt(r.get("amount_max")) not in ("", "None") or _rg_txt(r.get("amount_min")) not in ("", "None"))
+    country = _rg_txt(r.get("country")) or "GLOBAL"
+    ctx = " ".join([title, desc, funder, " ".join(map(str, cats)), country, " ".join(map(str, hl))])
+    pr = compute_priority_score(
+        rel, 0, hl, usd, urgency, status, has_dl, has_amt,
+        bool(_rg_txt(r.get("grant_link"))), _rg_txt(r.get("source")), country,
+        context_text=ctx)
+    return pr, rel
+
+
 def force_close_curated(g: dict) -> None:
     """Mark a curated row closed (kept in the export, stored status=closed).
     Priority takes the same -20 closed penalty as compute_priority_score."""
@@ -176,10 +219,10 @@ def force_close_curated(g: dict) -> None:
     if str(g.get("status") or "").lower() == "closed":
         return  # already closed (score already carries the penalty)
     g["status"] = "closed"
-    try:
+    try:  # same formula the DB rescore step uses, so builds never flip-flop
+        g["priority_score"] = rescore_grant_row(g)[0]
+    except Exception:  # noqa: BLE001
         g["priority_score"] = max(0, int(g.get("priority_score", 0)) - 20)
-    except (TypeError, ValueError):
-        pass
 
 console = Console()
 

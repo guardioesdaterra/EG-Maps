@@ -868,6 +868,8 @@ export function useMapBase(config: MapBaseConfig) {
       if (offlineTiles.stats.value.cachedTiles > 0) {
         return offlineSatelliteStyle(MAPTILER_API_KEY, offlineOpts())
       }
+      // Key present: live raster satellite-v2 imagery instead of the flat land polygons.
+      if (MAPTILER_API_KEY) return offlineSatelliteStyle(MAPTILER_API_KEY)
       return getMapStyle('', undefined, baseURL)
     }
     return getMapStyle(MAPTILER_API_KEY, qs.tileResolution, baseURL, tileStyleDef(tileStyle.styleId.value).maptilerStyle)

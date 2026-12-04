@@ -304,7 +304,7 @@ function updatePhases(value: Set<string>) {
           <button type="button" class="obs-bottombar__pin-btn obs-bottombar__pin-btn--emerald" :aria-label="t('observatory.myTerritory.flyTo')" @click="flyToUserPin">{{ t('observatory.myTerritory.flyTo') }}</button>
           <button type="button" class="obs-bottombar__pin-btn" :aria-label="t('observatory.myTerritory.share')" @click="copyPinUrl">{{ shareCopied ? t('observatory.myTerritory.copied') : t('observatory.myTerritory.share') }}</button>
           <button type="button" class="obs-bottombar__pin-btn obs-bottombar__pin-btn--danger" :aria-label="t('observatory.myTerritory.clear')" @click="clearPin">
-            <Icon name="tabler:trash-x" class="w-2.5 h-2.5" />
+            <Icon name="tabler:x" class="w-2.5 h-2.5" />
           </button>
         </div>
       </div>

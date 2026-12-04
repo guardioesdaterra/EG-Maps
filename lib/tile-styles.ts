@@ -23,7 +23,7 @@ export const TILE_STYLES: readonly TileStyleDef[] = [
   { id: 'hybrid', maptilerStyle: 'hybrid-v4', labelKey: 'mapStyles.hybrid', icon: 'gis:satellite' },
   { id: 'satellite', maptilerStyle: 'satellite-v4', labelKey: 'mapStyles.satellite', icon: 'tabler:satellite' },
   { id: 'streets', maptilerStyle: 'streets-v2', labelKey: 'mapStyles.streets', icon: 'tabler:map-2' },
-  { id: 'outdoors', maptilerStyle: 'outdoors-v2', labelKey: 'mapStyles.outdoors', icon: 'tabler:mountain' },
+  { id: 'outdoors', maptilerStyle: 'outdoor-v2', labelKey: 'mapStyles.outdoors', icon: 'tabler:mountain' },
 ] as const
 
 export const DEFAULT_TILE_STYLE: TileStyleId = 'hybrid'

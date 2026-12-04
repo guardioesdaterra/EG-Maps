@@ -22,6 +22,12 @@ function t(key: string): string {
   return i18n.t(key, {}, { locale: props.locale })
 }
 
+// Translate with a fallback to the raw value when the key is missing.
+function tx(key: string, fallback: string): string {
+  const v = t(key)
+  return v && v !== key ? v : fallback
+}
+
 const imageSrc = ref('')
 const imageError = ref(false)
 const imageLoading = ref(true)
@@ -188,7 +194,7 @@ const coords = computed(() => {
           </div>
           <div v-if="species.ecosystem" class="sp__chip">
             <Icon name="tabler:leaf" size="0.75rem" />
-            <span>{{ species.ecosystem }}</span>
+            <span>{{ tx(`species.habitats.${species.ecosystem}`, species.ecosystem) }}</span>
           </div>
           <div class="sp__chip">
             <Icon name="tabler:target" size="0.75rem" />
@@ -241,7 +247,7 @@ const coords = computed(() => {
                 class="sp__threat"
                 :style="{ borderColor: `color-mix(in srgb, ${ink} 40%, transparent)`, color: ink, background: `color-mix(in srgb, ${ink} 8%, transparent)` }"
               >
-                {{ threat }}
+                {{ tx(`species.threats.${threat}`, threat) }}
               </span>
             </div>
           </section>

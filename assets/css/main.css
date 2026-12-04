@@ -2101,8 +2101,8 @@ select option {
   padding: 0.4rem 0.75rem;
   border-radius: 8px;
   background: var(--glass-bg);
-  border: 1px solid var(--glass-border-light);
-  color: var(--obs-text-label);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   cursor: pointer;
   font-family: inherit;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
@@ -2110,7 +2110,7 @@ select option {
   -webkit-backdrop-filter: blur(6px);
 }
 .species-popup-lang-btn:hover {
-  background: var(--glass-border-light);
+  background: var(--bg-tertiary);
   border-color: var(--info);
   color: var(--info);
 }

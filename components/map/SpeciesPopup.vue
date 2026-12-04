@@ -17,7 +17,7 @@ const locale = computed(() => props.locale || siteLocale.value)
 const nuxtApp = useNuxtApp()
 // Translate a UI label in the popup's own language (vue-i18n accepts a per-call locale).
 function t(key: string): string {
-  const i18n = (nuxtApp as Record<string, any>).$i18n
+  const i18n = (nuxtApp as Record<string, unknown>).$i18n as { t: (k: string, n: object, o: { locale: string }) => string } | undefined
   if (!props.locale || props.locale === siteLocale.value || !i18n) return siteT(key)
   return i18n.t(key, {}, { locale: props.locale })
 }

@@ -10,7 +10,7 @@
       </div>
       <div class="cluster-results-header-actions">
         <button type="button" class="cluster-results-copy" :aria-label="copied ? t('mapControls.clusterPanel.linkCopied') : t('mapControls.clusterPanel.copyLink')" @click="copyClusterLink"><span aria-hidden="true">{{ copied ? '✓' : '↗' }}</span></button>
-        <button type="button" class="cluster-results-close" :aria-label="t('mapControls.clusterPanel.close')" @click="$emit('close')">×</button>
+        <button type="button" class="cluster-results-close" :aria-label="t('mapControls.clusterPanel.close')" @click="$emit('close')"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
       </div>
     </header>
 

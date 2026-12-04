@@ -69,8 +69,8 @@
                   <svg v-if="!copied" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
                   <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                 </button>
-                <button class="gdm-btn gdm-btn-ghost gdm-btn-icon" aria-label="Close" @click="handleClose">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <button class="gdm-btn gdm-btn-ghost gdm-btn-icon gdm-btn-close" aria-label="Close" @click="handleClose">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
               </div>
             </div>
@@ -1168,6 +1168,9 @@ function relativeTime(iso: string): string {
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .gdm-btn-ghost:hover { color: var(--text-primary); border-color: var(--text-muted); }
+.gdm-btn-close { background: var(--bg-secondary); border-color: var(--border-color); color: var(--text-primary); }
+.gdm-btn-close svg { width: 1rem; height: 1rem; }
+.gdm-btn-close:hover { background: var(--bg-tertiary); color: var(--text-primary); border-color: var(--text-secondary); }
 .gdm-btn-icon { padding: 0.45rem; border-radius: 50%; width: 2rem; height: 2rem; }
 .gdm-btn-text { display: inline; }
 .gdm-spin { animation: gdm-spin 0.9s linear infinite; }

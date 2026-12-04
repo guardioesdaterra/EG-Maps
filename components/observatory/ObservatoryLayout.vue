@@ -140,7 +140,7 @@ function updatePhases(value: Set<string>) {
           <div class="obs-search" role="search">
             <Icon name="tabler:search" class="obs-search__icon w-3 h-3" />
             <input v-model="controls.searchTerm.value" :placeholder="t('observatory.search')" class="obs-search__input" :aria-label="t('observatory.search')" @input="controls.debouncedFilter()">
-            <button v-if="controls.searchTerm.value" type="button" class="obs-search__clear" :aria-label="t('observatory.clearSearch')" @click="controls.searchTerm.value = ''; controls.debouncedFilter()">×</button>
+            <button v-if="controls.searchTerm.value" type="button" class="obs-search__clear" :aria-label="t('observatory.clearSearch')" @click="controls.searchTerm.value = ''; controls.debouncedFilter()"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
 
           <div class="mt-2">

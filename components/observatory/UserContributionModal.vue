@@ -23,7 +23,7 @@
               Import
               <input type="file" accept=".json" class="hidden" @change="importContributions" />
             </label>
-            <button type="button" class="text-zinc-500 hover:text-red-400 text-lg leading-none" @click="$emit('close')" aria-label="Close">×</button>
+            <button type="button" class="text-zinc-500 hover:text-red-400 text-lg leading-none" @click="$emit('close')" aria-label="Close"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
         </div>
 
@@ -129,7 +129,7 @@
                   :aria-label="`Remove photo ${i + 1}`"
                   class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center text-red-400 text-xs transition-opacity"
                   @click="removePhoto(i)"
-                >×</button>
+                ><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
               </div>
               <label
                 v-if="form.photos.length < 5"
@@ -212,7 +212,7 @@
                 class="text-zinc-600 hover:text-red-400 text-xs shrink-0"
                 @click="removeContribution(contrib)"
                 aria-label="Remove"
-              >×</button>
+              ><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
             </div>
             <div v-if="contrib.photo_base64?.length" class="flex gap-1 mt-2">
               <img
@@ -239,7 +239,7 @@
     <Transition name="modal-fade">
       <div v-if="previewPhoto" class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/90" @click.self="previewPhoto = null" @keydown.escape="previewPhoto = null">
         <img :src="previewPhoto" class="max-w-[90vw] max-h-[90vh] rounded-lg shadow-2xl" />
-        <button type="button" class="absolute top-4 right-4 text-white hover:text-white text-2xl leading-none w-10 h-10 inline-flex items-center justify-center rounded-full bg-black/60 backdrop-blur-sm" @click="previewPhoto = null">×</button>
+        <button type="button" class="absolute top-4 right-4 text-white hover:text-white text-2xl leading-none w-10 h-10 inline-flex items-center justify-center rounded-full bg-black/60 backdrop-blur-sm" @click="previewPhoto = null"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
       </div>
     </Transition>
   </Teleport>

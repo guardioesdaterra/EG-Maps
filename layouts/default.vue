@@ -79,7 +79,7 @@
             :title="tileProviderTitle"
           >
             <span class="relative inline-flex">
-              <Icon :name="tileProvider.isFallback.value ? 'tabler:mountain' : 'gis:satellite'" class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <Icon :name="tileProvider.isFallback.value ? 'tabler:satellite' : 'gis:satellite'" class="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               <span v-if="tileProvider.autoFallback.value" class="tile-provider-auto-dot" aria-hidden="true" />
             </span>
             <span class="hidden sm:inline text-xs">{{ tileProvider.isFallback.value ? t('mapTiles.fallback') : t('mapTiles.maptiler') }}</span>

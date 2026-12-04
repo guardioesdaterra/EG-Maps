@@ -282,10 +282,13 @@ const coords = computed(() => {
   min-height: clamp(12rem, 30vh, 18rem);
   overflow: hidden;
   background: var(--stat-card-bg);
+  display: flex;
+  flex-direction: column;
 }
 .sp__img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  flex: 1 1 auto;
   object-fit: cover;
   display: block;
   transition: opacity 0.4s ease;
@@ -342,6 +345,7 @@ const coords = computed(() => {
   padding: 0.4rem 0.75rem;
   border-top: 1px solid var(--stat-card-border);
   margin: 0;
+  flex: none;
 }
 
 /* ── Endangerment badge ── */

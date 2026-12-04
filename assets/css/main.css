@@ -2060,10 +2060,10 @@ select option {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--obs-panel-border);
-  border: 1px solid var(--obs-panel-border);
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
   border-radius: 50%;
-  color: var(--obs-text-body);
+  color: var(--text-primary);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   font-family: inherit;
@@ -2072,8 +2072,8 @@ select option {
 }
 .species-popup-close-btn-fixed:hover,
 .project-popup-close-btn-fixed:hover {
-  background: var(--tool-btn-muted-border);
-  color: var(--obs-text-primary);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 .species-popup-close-btn-fixed:active,
 .project-popup-close-btn-fixed:active {
@@ -2172,10 +2172,10 @@ select option {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--obs-panel-border);
-  border: 1px solid var(--obs-panel-border);
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
   border-radius: 50%;
-  color: var(--obs-text-body);
+  color: var(--text-primary);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   font-family: inherit;
@@ -2183,8 +2183,8 @@ select option {
   -webkit-backdrop-filter: blur(4px);
 }
 .crew-popup-close-btn-fixed:hover {
-  background: var(--tool-btn-muted-border);
-  color: var(--obs-text-primary);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 .crew-popup-close-btn-fixed:active {
   background: var(--tool-btn-muted-border);

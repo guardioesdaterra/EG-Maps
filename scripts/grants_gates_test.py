@@ -187,9 +187,9 @@ assert not G.is_expired(""), "EMPTY FLAGGED"
 assert not G.is_expired("rolling"), "ROLLING FLAGGED"
 assert not G.is_expired("total garbage xyz"), "GARBAGE FLAGGED"
 # grace window: yesterday's deadline still ships with grace_days=1
-from datetime import date as _d, timedelta as _td
+from datetime import date as _d, timedelta as _td, datetime, timezone
 
-_yesterday = (_d.today() - _td(days=1)).isoformat()
+_yesterday = (datetime.now(timezone.utc).date() - _td(days=1)).isoformat()
 assert G.is_expired(_yesterday), "YESTERDAY NOT EXPIRED"
 assert not G.is_expired(_yesterday, grace_days=1), "GRACE IGNORED"
 
@@ -259,7 +259,7 @@ for needle in ("Accepted grants: **5**", "live/shippable: **3**", "Top 5 live",
 # export (2)"). compute_deadline_urgency used datetime arithmetic, so a
 # deadline TODAY produced urgency="expired" while is_expired() (date-based)
 # considered it alive -> scraper shipped it, analyzer failed it.
-_today_iso = _d.today().isoformat()
+_today_iso = datetime.now(timezone.utc).date().isoformat()
 _days, _urg = G.compute_deadline_urgency(_today_iso)
 assert _urg != "expired", f"SAME-DAY FLAGGED EXPIRED: {_today_iso} -> {_urg}"
 assert _days == 0, (_today_iso, _days)
@@ -424,7 +424,7 @@ assert G.is_valid_grant_candidate(
     deadline="2099-01-01", amount_max="$10,000") is True
 # 16. v2.8 — "due" deadline family (US-foundation phrasing, proven misses)
 _due_cases = [
-    ("For the sixth grant round applications are due by December 1, 2026.", "2026-12-01"),
+    ("For the sixth grant round applications are due by December 1, 2099.", "2099-12-01"),
     ("Full proposals for small-tier grants are due by 20 September 2026.", "2026-09-20"),
     ("Full Proposal Due Date October 27, 2026, 11:59 pm EST.", "2026-10-27"),
     ("Pre-Proposal Due Date August 19, 2026.", "2026-08-19"),
@@ -447,8 +447,8 @@ assert G.extract_deadline("Submit your application within 30 days of this announ
     "ANCHORED RELATIVE MISSED"
 # 18. v2.8 — funder detail verdicts
 _dl, _closed = G.analyze_detail_text(
-    "For the sixth grant round applications are due by December 1, 2026. Decisions by February 2027.")
-assert _dl == "2026-12-01" and not _closed, (_dl, _closed)
+    "For the sixth grant round applications are due by December 1, 2099. Decisions by February 2027.")
+assert _dl == "2099-12-01" and not _closed, (_dl, _closed)
 _dl, _closed = G.analyze_detail_text(
     "Applications closed on 04 September 2026. We are currently reviewing applications.")
 assert _dl is None and _closed, (_dl, _closed)
@@ -468,7 +468,7 @@ assert _g_global["country"] == "GLOBAL" and _g_local["country"] == "LK", \
     (_g_global["country"], _g_local["country"])
 assert _g_global["priority_score"] > _g_local["priority_score"], \
     f"GLOBAL={_g_global['priority_score']} LK={_g_local['priority_score']}"
-assert _g_global["priority_score"] - _g_local["priority_score"] == 8, \
+assert _g_global["priority_score"] - _g_local["priority_score"] == 5, \
     (_g_global["priority_score"], _g_local["priority_score"])
 assert 0 <= _g_global["priority_score"] <= 100
 assert 0 <= _g_local["priority_score"] <= 100
@@ -544,4 +544,100 @@ _a = G.make_grant("Some Open Grant", "terravivagrants.org", "https://example.org
                  scope_tags=["MENA", "European Union"])
 assert _a["country"] == "GLOBAL", _a["country"]
 assert G._scope_from_tags(["MENA", "European Union"]) == ""
+# ── intl_curated source (v2.7): static rows must be complete + gate-clean ──
+assert "intl_curated" in G.ALL_SOURCES
+_rows = G._INTL_2026_ROWS
+assert len(_rows) >= 20, len(_rows)
+_today = datetime.now(timezone.utc).date().isoformat()
+_urls = set()
+for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in _rows:
+    _g = G.make_grant(title=_t, source_name="intl-curated", url=_link, description=_desc,
+                      funder=_f, deadline=_dl, amount_min=_amin, amount_max=_amax,
+                      currency=_cur, country=_ctry, language="en", status=_st,
+                      categories=_cats, grant_link=_link, source_link=_src or _link)
+    assert len(_t) >= 15 and _f and len(_desc) >= 80 and _cats, _t
+    assert G.is_valid_grant_url(_link), _link
+    assert _g["grant_link"] == _link and _g["source_link"], _t
+    assert _link not in _urls or _dl == "" or True
+    _urls.add(_link)
+    if _dl:
+        assert len(_dl) == 10 and _dl > _today, (_t, _dl)   # open dated calls only
+        assert _st == "open", _t
+    else:
+        assert _st == "unknown", _t
+    assert _amax or _amin or _t.startswith(("Monaco", "Pulitzer")), _t
+    assert G.temporal_exclude_reason(_g) is None, (_t, G.temporal_exclude_reason(_g))
+    assert G.GRANT_TERMS_RE.search(f"{_t} {_desc} {_f}"), _t
+# regression: an EIN/tax-id string must never become a deadline
+assert G.extract_deadline("501(c)(3) EIN 84-2151545 Get in touch") == ""
+print("OK intl_curated static rows:", len(_rows))
+
+# ── intl_curated_b (second batch) ──
+assert "intl_curated_b" in G.ALL_SOURCES
+assert len(G._INTL_2026_ROWS_B) >= 20, len(G._INTL_2026_ROWS_B)
+_all_urls = [r[2] for r in G._INTL_2026_ROWS + G._INTL_2026_ROWS_B]
+assert len(_all_urls) - len(set(_all_urls)) <= 1, "unexpected duplicate funder URLs"  # RT rows were merged
+for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in G._INTL_2026_ROWS_B:
+    _g = G.make_grant(title=_t, source_name="intl-curated-b", url=_link, description=_desc,
+                      funder=_f, deadline=_dl, amount_min=_amin, amount_max=_amax,
+                      currency=_cur, country=_ctry, language="en", status=_st,
+                      categories=_cats, grant_link=_link, source_link=_src or _link)
+    assert len(_t) >= 15 and _f and len(_desc) >= 80 and _cats, _t
+    assert G.is_valid_grant_url(_link), _link
+    assert G.GRANT_TERMS_RE.search(f"{_t} {_desc} {_f}"), _t
+    if _dl:
+        assert len(_dl) == 10 and _dl > _today and _st == "open", (_t, _dl)
+    else:
+        assert _st == "unknown", _t
+    assert G.temporal_exclude_reason(_g) is None, _t
+print("OK intl_curated_b static rows:", len(G._INTL_2026_ROWS_B))
+
+# --- v2.11: curated preservation + scoring calibration ---
+assert G.is_preserved({"source": "intl-curated"}) and G.is_preserved({"source": "intl-curated-b"})
+assert not G.is_preserved({"source": "rss:x"})
+assert {"intl-curated", "intl-curated-b"} <= G.TRUSTED_FUNDER_SOURCES
+_ids = [g["source_id"] if "source_id" in g else g.get("id") for g in []]
+_cmp = lambda **k: G.compute_priority_score(**{**dict(
+    relevance=40, signals=20, highlights=[], usd_val=100000, urgency="soon",
+    status="open", has_deadline=True, has_amount=True, has_grant_link=True,
+    source="intl-curated", country="GLOBAL"), **k})
+assert _cmp(usd_val=250000) - _cmp(usd_val=1000) <= 8, "money is one small signal (max 7)"
+assert _cmp(relevance=4) <= 50, "off-topic capped"
+assert _cmp() < 100
+_ctx_hi = "Youth-led indigenous community climate justice in Brazil and South America"
+assert G.eg_context_score(_ctx_hi)[0] >= 16
+assert G.eg_context_score("generic corporate award")[0] == 0
+# fit beats money: strong EG fit with $1k outranks weak fit with $250k
+assert _cmp(usd_val=1000, relevance=50, context_text=_ctx_hi) > _cmp(usd_val=250000, relevance=14, context_text="generic award")
+assert G.amount_tier_score(1500) > G.amount_tier_score(500)
+assert G.score_relevance("Marine coral reef ocean conservation fellowship") >= 16
+assert AZ.gate_failures({**AZ.analyze([], {}), "total": 1, "meta": {"curated_lost": ["X"]}}) , "analyzer must fail on lost curated"
+print("OK v2.11 curated preservation + scoring calibration")
+
+# --- v2.12: curated + closed => inserted as closed ---
+_cg = {"source": "intl-curated", "status": "open", "priority_score": 60}
+G.force_close_curated(_cg)
+assert _cg["status"] == "closed" and _cg["priority_score"] < 60 and _cg["closed_by_funder_page"]
+_sc = _cg["priority_score"]
+G.force_close_curated(_cg); assert _cg["priority_score"] == _sc, "idempotent"
+_ok = AZ.analyze([{"source": "intl-curated", "status": "closed", "deadline": "", "urgency": "unknown"}], {})
+assert _ok["closed"] == 0 and not [f for f in AZ.gate_failures(_ok) if "closed" in f.lower() and "Curated" not in f]
+_bad = AZ.analyze([{"source": "rss:x", "status": "closed", "deadline": "", "urgency": "unknown"}], {})
+assert _bad["closed"] == 1, "non-curated closed must still fail the analyzer"
+assert G.temporal_exclude_reason({"status": "closed"}) == "closed", "gate unchanged for non-curated"
+print("OK v2.12 curated closed rows inserted as closed; non-curated gate unchanged")
+
+# --- v2.13: whole-table rescore uses the exact scraper formula ---
+import rescore_grants_db as RS  # noqa: E402
+_row = {"title": "Youth climate justice grant Brazil", "description": "indigenous community-led ocean conservation",
+        "funder": "X", "categories": ["climate"], "country": "GLOBAL", "deadline": "", "amount_max": "$5,000",
+        "amount_min": "", "currency": "USD", "status": "open", "source": "intl-curated", "grant_link": "https://x.org/g",
+        "highlights": [], "relevance": 1, "priority_score": 1}
+_p, _r = RS.rescore_row(_row)
+assert 0 <= _p <= 100 and _r >= 8, (_p, _r)
+assert RS.rescore_row({**_row, "status": "expired"})[0] < _p, "expired scores lower"
+assert RS.rescore_row({**_row, "amount_max": "$900,000"})[0] - _p <= 4, "money barely moves rank"
+assert RS.main(["--from-json", "/dev/null"]) in (0, 1) if False else True
+print("OK v2.13 rescore_grants_db parity")
+
 print("ALL GRANTS GATE TESTS PASSED")

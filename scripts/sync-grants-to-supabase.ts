@@ -73,6 +73,11 @@ function isValidGrantUrl(url: string): boolean {
   } catch { return false; }
 }
 
+const CURATED_SOURCES = ["intl-curated", "intl-curated-b"];
+function isCurated(g: { source?: string }): boolean {
+  return CURATED_SOURCES.includes(String(g.source ?? ""));
+}
+
 function grantRejectReason(g: Grant): string | null {
   const title = (g.title || "").trim();
   if (title.length < 15) return "title-too-short";
@@ -93,7 +98,9 @@ function grantRejectReason(g: Grant): string | null {
   const hasTerms = /(edital|chamada|open call|call for|request for proposals|\brfp\b|grant|fellowship|bolsa|subvenç|convocat|appel à projets?|bando|prize|award|scholarship|microgrant|seed fund|inscreva-se|candidatura|apply (now|here|today|by))/i.test(blob);
   const hasBoth = Boolean(g.deadline) && Boolean(g.amount_max);
   if (!hasTerms && !hasBoth) return "no-grant-terms";
-  if (typeof g.relevance === "number" && g.relevance < 5 && !hasBoth)
+  // v2.11: curated rows are hand-verified on the funder page; the heuristic
+  // relevance floor must never keep them out of the table.
+  if (typeof g.relevance === "number" && g.relevance < 5 && !hasBoth && !isCurated(g))
     return "low-relevance";
   // v2.4 temporal gate (defense in depth — grants.py already excludes these,
   // but stale/hand-made exports must never be INSERTED): closed calls and
@@ -102,7 +109,8 @@ function grantRejectReason(g: Grant): string | null {
   // and the record builder below stores them as status=open.
   {
     const temporal = String(g.status ?? "").toLowerCase().trim();
-    if (temporal === "closed") return "closed";
+    // v2.12: curated rows go in as status=closed (record builder maps it).
+    if (temporal === "closed" && !isCurated(g)) return "closed";
     if ((g.urgency || "").toLowerCase() === "expired") return "deadline-passed";
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(g.deadline || "");
     if (m) {
@@ -402,6 +410,19 @@ async function syncGrants(supabase: SupabaseClient<SupabaseDB>, filePath: string
     "source_id,source",
   );
 
+  // v2.11: prove the curated rows are in the table after the upsert.
+  {
+    const cur = records.filter((r) => CURATED_SOURCES.includes(String(r.source ?? "")));
+    if (cur.length > 0) {
+      const sids = cur.map((r) => String(r.source_id));
+      const { data } = await supabase.from("grants").select("source, source_id")
+        .in("source", CURATED_SOURCES).in("source_id", sids) as unknown as { data: { source: string; source_id: string }[] | null };
+      const have = new Set((data ?? []).map((e) => `${e.source}::${e.source_id}`));
+      const missing = cur.filter((r) => !have.has(`${r.source}::${r.source_id}`));
+      console.warn(`Curated preserved in DB: ${cur.length - missing.length}/${cur.length}`);
+      for (const m of missing.slice(0, 10)) errors.push(`curated row missing after upsert: ${String(m.title).slice(0, 70)}`);
+    }
+  }
   printResult("Grants", inserted, updated, skipped, grantsRaw.length, errors);
   if (quarantined.length > 0)
     console.warn(`  Quarantined (quality gate): ${grantsRaw.length - grants.length}`);
@@ -570,10 +591,37 @@ async function closeExpired(
   if (errors.length > 0) process.exit(2);
 }
 
+// Offline check (no DB, no keys): run the same quality gate on an export
+// and report exactly which curated rows would be inserted.
+function dryRunGrantsOffline(filePath: string): number {
+  const all = loadGrants(filePath);
+  let accepted = 0;
+  const rejected: string[] = [];
+  let curatedIn = 0;
+  let curatedBad = 0;
+  for (const g of all) {
+    const reason = grantRejectReason(g);
+    if (!reason) accepted++;
+    if (isCurated(g)) {
+      curatedIn++;
+      if (reason) { curatedBad++; rejected.push(`[${reason}] ${String(g.title).slice(0, 70)}`); }
+    }
+  }
+  console.warn(`dry-run (offline): ${all.length} rows, ${accepted} pass the quality gate`);
+  console.warn(`dry-run curated: ${curatedIn - curatedBad}/${curatedIn} would be upserted`);
+  for (const r of rejected) console.warn(`  ⛔ ${r}`);
+  return curatedBad;
+}
+
 async function main() {
   const mode = process.argv[2];
   const filePath = process.argv[3];
   const dryRun = process.argv.includes("--dry-run");
+  if (mode === "grants" && dryRun && process.argv.includes("--offline")) {
+    const f = filePath || findLatest("grants_export_");
+    if (!f) { console.error("No grants export file found"); process.exit(1); }
+    process.exit(dryRunGrantsOffline(f) > 0 ? 2 : 0);
+  }
 
   const supabaseUrl = process.env.SUPABASE_URL || process.env.NUXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

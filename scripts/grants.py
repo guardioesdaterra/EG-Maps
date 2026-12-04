@@ -158,6 +158,72 @@ GRANT_TERMS_RE = re.compile(
 MIN_RELEVANCE_DEFAULT = 12
 MIN_SIGNALS_DEFAULT = 10
 
+# v2.11: curated rows are hand-verified on the funder's own page. They must
+# survive the heuristic quality gates (relevance, signals, bot-walled 403s)
+# so every CI build re-inserts them. Temporal gates still apply: a page that
+# reads CLOSED or a deadline in the past is dropped (and reported, not lost).
+PRESERVE_SOURCES = frozenset({"intl-curated", "intl-curated-b"})
+
+
+def is_preserved(g) -> bool:
+    return (g.get("source") or "") in PRESERVE_SOURCES
+
+
+# v2.13 single source of truth for re-scoring an existing row (DB or export).# 
+def _rg_txt(v) -> str:
+    return "" if v is None else str(v)
+
+
+def rescore_grant_row(r: dict) -> tuple:
+    """Return (new_priority, new_relevance) for one grants row/export dict."""
+    title, desc, funder = _rg_txt(r.get("title")), _rg_txt(r.get("description")), _rg_txt(r.get("funder"))
+    cats = r.get("categories") or []
+    if isinstance(cats, str):
+        cats = [cats]
+    hl = r.get("highlights") or []
+    if isinstance(hl, str):
+        hl = [hl]
+    blob = f"{title} {desc} {funder}".lower()
+    rel = score_relevance(blob)
+    if is_likely_non_grant(title, desc):
+        rel = min(rel, 10)
+    if is_likely_job(title, desc):
+        rel = min(rel, 5)
+    status = _rg_txt(r.get("status")).lower() or "open"
+    if status in ("expired", "closed"):
+        status = "closed"
+    elif status not in ("open", "unknown"):
+        status = "open"
+    cur = _rg_txt(r.get("currency"))
+    usd = parse_amount_value(r.get("amount_max"), cur) or parse_amount_value(r.get("amount_min"), cur)
+    deadline = _rg_txt(r.get("deadline"))
+    try:
+        _d, urgency = compute_deadline_urgency(deadline)
+    except Exception:  # noqa: BLE001 - unparseable dates just mean "unknown"
+        urgency = "unknown"
+    has_dl = bool(deadline and deadline != "None")
+    has_amt = bool(_rg_txt(r.get("amount_max")) not in ("", "None") or _rg_txt(r.get("amount_min")) not in ("", "None"))
+    country = _rg_txt(r.get("country")) or "GLOBAL"
+    ctx = " ".join([title, desc, funder, " ".join(map(str, cats)), country, " ".join(map(str, hl))])
+    pr = compute_priority_score(
+        rel, 0, hl, usd, urgency, status, has_dl, has_amt,
+        bool(_rg_txt(r.get("grant_link"))), _rg_txt(r.get("source")), country,
+        context_text=ctx)
+    return pr, rel
+
+
+def force_close_curated(g: dict) -> None:
+    """Mark a curated row closed (kept in the export, stored status=closed).
+    Priority takes the same -20 closed penalty as compute_priority_score."""
+    g["closed_by_funder_page"] = True
+    if str(g.get("status") or "").lower() == "closed":
+        return  # already closed (score already carries the penalty)
+    g["status"] = "closed"
+    try:  # same formula the DB rescore step uses, so builds never flip-flop
+        g["priority_score"] = rescore_grant_row(g)[0]
+    except Exception:  # noqa: BLE001
+        g["priority_score"] = max(0, int(g.get("priority_score", 0)) - 20)
+
 console = Console()
 
 # ──────────────────────────────────────────────────────────────
@@ -186,6 +252,13 @@ CORE_KEYWORDS = [
     # English env/conservation (core)
     "environmental","conservation","wildlife","forest conservation","ocean conservation",
     "environmental protection","ecosystem","habitat restoration",
+    # v2.11 lexicon gaps found in the scoring audit (marine / nature / food
+    # grants scored rel 0-4 despite being squarely on mission)
+    "marine","ocean","coral","reef","nature-based","nature restoration",
+    "rainforest","wetland","fisheries","food systems","agroecology",
+    "regenerative agriculture","sustainable agriculture","agrifood",
+    "food system","climate impacts","climate-health","climate and health",
+    "climate resilience",
     # Species conservation (core — v2.9: MBZ/Rufford/CLP/Whitley rows scored
     # rel=0 because "threatened species" was not vocabulary at all)
     "threatened species","endangered species","species conservation",
@@ -662,8 +735,7 @@ def compute_quality_score(relevance: int, signals: int, has_deadline: bool,
 # (>100 possible), gave $1M and $5k the same HIGH_VALUE bonus, and let
 # dateless reference rows rank alongside dated open calls. The new
 # composite is normalized to 0-100 with explicit weights:
-#   mission fit 35 | evidence 25 | urgency 15 | openness 10 | trust 10 | completeness 5
-#   + reach 8 (GLOBAL-scope calls only — see compute_priority_score)
+#   (v2.12 weights: mission 40 | EG context 20 | urgency 10 | reach 5 | openness 5 | trust 5 | evidence 5 | amount 7 | completeness 3 — see compute_priority_score)
 # NOTE: keyword lists (ARTIVISM_KW …) are defined further below, so the
 # dimension table is resolved lazily at call time (module import order).
 def _mission_dimensions():
@@ -690,16 +762,24 @@ def amount_tier_score(amount_usd: float) -> int:
         v = float(amount_usd or 0)
     except (TypeError, ValueError):
         return 0
-    if v >= 100000:
+    # v2.11 finer ladder (was 5 steps): a $1k award and a $25k grant no
+    # longer land in the same bucket.
+    if v >= 250000:
         return 10
+    if v >= 100000:
+        return 9
     if v >= 50000:
         return 8
+    if v >= 25000:
+        return 7
     if v >= 10000:
         return 6
     if v >= 5000:
         return 4
-    if v > 0:
+    if v >= 1000:
         return 2
+    if v > 0:
+        return 1
     return 0
 
 
@@ -714,6 +794,8 @@ TRUSTED_FUNDER_SOURCES = frozenset({
     "natgeo", "grassroots:gef-sgp", "grassroots:patagonia", "grassroots:lush",
     "art:princeclaus", "art:agog", "art:anf", "feminist:mamacash",
     "feminist:frida", "feminist:uaf", "feminist:gfw", "eu:life",
+    # v2.11: hand-verified on the funder page
+    "intl-curated", "intl-curated-b",
 })
 
 
@@ -729,39 +811,77 @@ def scope_rank_key(g: dict):
             g.get("priority_score", g.get("relevance", 0)) or 0)
 
 
+# v2.12 Earth Guardians South America context signals. Money is ONE small
+# signal (max 7 of 100); fit with the EG mission and community decides rank.
+EG_CONTEXT_GROUPS = (
+    # (name, points, keywords)
+    ("youth", 5, ("youth", "young people", "young leaders", "young activists", "student",
+                  "juventude", "jovens", "ages 14", "under 30", "under 35", "next generation")),
+    ("indigenous-community", 5, ("indigenous", "indígena", "indigena", "quilombola", "traditional communit",
+                                 "community-led", "locally-led", "local communities", "grassroots",
+                                 "frontline", "base comunit", "ancestral", "communities", "community")),
+    ("justice-activism", 4, ("climate justice", "environmental justice", "activis", "defender",
+                             "advocacy", "campaign", "social movement", "women", "gender",
+                             "artivis", "storytelling", "documentary", "rights")),
+    ("south-america", 6, ("brazil", "brasil", "south america", "latin america", "latam", "caribbean",
+                          "amazon", "amazônia", "andes", "patagonia", "colombia", "peru", "chile",
+                          "argentina", "ecuador", "bolivia", "uruguay", "paraguay", "venezuela",
+                          "global south", "developing countr", "low- and middle-income",
+                          "low and middle income", "worldwide", "all countries", "any country",
+                          "international applicants", "open to applicants from")),
+)
+
+
+def eg_context_score(text: str) -> tuple:
+    """(points 0-20, matched group names) from title/description/funder/tags."""
+    b = (text or "").lower()
+    pts, hit = 0, []
+    for name, w, kws in EG_CONTEXT_GROUPS:
+        if any(k in b for k in kws):
+            pts += w
+            hit.append(name)
+    return min(pts, 20), hit
+
+
 def compute_priority_score(relevance: int, signals: int, highlights: list,
                            usd_val: float, urgency: str, status: str,
                            has_deadline: bool, has_amount: bool,
                            has_grant_link: bool, source: str,
-                           country: str = "GLOBAL") -> int:
-    """Normalized 0-100 ranking score (v2.9). See weight table above."""
-    mission = min(max(int(relevance or 0), 0), 60) / 60 * 35
-    dims = count_mission_dimensions(" ".join(highlights or []))
-    # Multi-dimension mission grants (e.g. indigenous + climate + artivism)
-    # earn up to +5 on top of the relevance base.
-    mission += min(dims, 3) * 1.5
-    evidence = (10 if has_deadline else 0) + amount_tier_score(usd_val or 0)
-    evidence += 5 if has_grant_link else 0
-    urgency_map = {"urgent": 15, "soon": 10, "distant": 6, "unknown": 3}
-    urg = urgency_map.get((urgency or "unknown"), 3)
+                           country: str = "GLOBAL",
+                           context_text: str = "") -> int:
+    """Normalized 0-100 priority (v2.12). Weights sum to exactly 100:
+      mission fit (keywords/tags)  40  = relevance/60*32 + mission dims (max 4) *2
+      EG context fit               20  youth 5 | indigenous/community 5 |
+                                       justice/activism 4 | South America/LatAm/eligibility 6
+      urgency                      10
+      reach (GLOBAL scope)          5
+      openness                      5
+      trust                         5
+      evidence (deadline 3, link 2) 5   (+1.5 verified rolling call)
+      amount                        7   (tier/10*7: ONE signal, not the driver)
+      completeness                  3
+    Closed: -20. Barely on-mission (relevance<8) is capped at 50."""
+    mission = min(max(int(relevance or 0), 0), 60) / 60 * 32
+    blob = context_text or " ".join(highlights or [])
+    mission += min(count_mission_dimensions(blob), 4) * 2
+    ctx, _hit = eg_context_score(blob)
+    urg_map = {"urgent": 10, "soon": 7, "distant": 4, "unknown": 3}
+    urg = urg_map.get((urgency or "unknown"), 3)
     if urgency == "expired" or status == "closed":
         urg = 0
-    openness = 10 if status == "open" else (5 if status == "unknown" else 0)
-    if (source or "") in TRUSTED_FUNDER_SOURCES:
-        trust = 10
-    elif (source or "").startswith("rss:"):
-        trust = 4
-    else:
-        trust = 7  # aggregator scrapers with dedicated parsers
-    complete = 5 if (has_deadline and has_amount) else 0
-    # v2.10 reach: Earth Guardians is a worldwide community — a GLOBAL call
-    # is actionable by every reader, while a single-country call (e.g. Sri
-    # Lanka only) serves a fraction of them. All else equal, GLOBAL
-    # outranks local-only so worldwide calls surface first.
-    reach = 8 if (country or "GLOBAL").strip().upper() == "GLOBAL" else 0
-    total = mission + evidence + urg + openness + trust + complete + reach
+    reach = 5 if (country or "GLOBAL").strip().upper() == "GLOBAL" else 0
+    openness = 5 if status == "open" else (2.5 if status == "unknown" else 0)
+    src = source or ""
+    trust = 5 if src in TRUSTED_FUNDER_SOURCES else (2 if src.startswith("rss:") else 3.5)
+    evidence = (3 if has_deadline else (1.5 if (status == "unknown" and has_grant_link) else 0)) \
+        + (2 if has_grant_link else 0)
+    amount = amount_tier_score(usd_val or 0) / 10 * 7
+    complete = 3 if (has_deadline and has_amount) else 0
+    total = mission + ctx + urg + reach + openness + trust + evidence + amount + complete
     if status == "closed":
         total -= 20
+    if int(relevance or 0) < 8:
+        total = min(total, 50)
     return max(0, min(100, int(round(total))))
 
 
@@ -860,6 +980,14 @@ async def verify_grant_urls(session, grants, max_check: int = 400):
                 winner = cand
                 break
         if not winner:
+            # v2.11: curated rows behind a bot wall (401/403/429/timeout) are
+            # alive for humans; keep them, flagged "blocked". True 404/DNS
+            # failures are still dropped.
+            if is_preserved(g) and (verdict == "timeout" or code in (401, 403, 429, 451)):
+                g.update(url_status="blocked", url_status_code=code,
+                         url_checked_at=checked_at)
+                kept.append(g)
+                continue
             # v2.6: a dead grant_link must not linger as the primary URL.
             if grant_link and grant_link == url:
                 g["grant_link"] = ""
@@ -906,6 +1034,10 @@ async def backfill_deadlines(session, grants):
         g for g in grants
         if not (g.get("deadline") or "").strip()
         and is_valid_grant_url(g.get("grant_link") or "")
+        # rolling / no-deadline calls: relative phrases like "within two
+        # weeks" on the page must not be turned into a fake deadline
+        and not re.search(r"\brolling\b|no deadlines?|no fixed deadline",
+                          f"{g.get('title', '')} {g.get('description', '')}", re.I)
     ][:BACKFILL_MAX_FETCH]
     if not targets:
         return grants, []
@@ -950,6 +1082,11 @@ async def backfill_deadlines(session, grants):
             except (ValueError, TypeError, KeyError) as e:
                 logging.debug(f"backfill recompute fail {g.get('id')}: {e}")
             filled += 1
+            kept.append(g)
+        elif closed and is_preserved(g):
+            # v2.12 (user decision): curated rows whose funder page reads
+            # closed are INSERTED with status=closed instead of dropped.
+            force_close_curated(g)
             kept.append(g)
         elif closed:
             dead.append({
@@ -1585,6 +1722,8 @@ def make_grant(title, source_name, url, description="", funder="",
     grant_type, type_list = classify_grant(title, description, funder, categories, language)
     highlights = compute_highlights(title, description, funder, amount_max, currency, deadline, status, categories, language)
     usd_val = parse_amount_value(amount_max, currency)
+    if not usd_val:  # v2.11: min-only rows (e.g. "from $250,000") still rank by value
+        usd_val = parse_amount_value(amount_min, currency)
     grant_signals = has_grant_signals(title, description, deadline, amount_max)
     inferred_region = region or REGION_MAP.get(country, "GLOBAL")
 
@@ -1598,11 +1737,15 @@ def make_grant(title, source_name, url, description="", funder="",
         f"{re.sub(r'[^\\w\\s]', '', title.lower()).strip()[:80]}::{normalize_url(url)}".encode()
     ).hexdigest()[:16]
     has_dl = bool(deadline and deadline not in ("None", ""))
-    has_amt = bool(amount_max and amount_max not in ("None", ""))
+    has_amt = bool((amount_max and amount_max not in ("None", ""))
+                   or (amount_min and amount_min not in ("None", "")))
     priority = compute_priority_score(
         base_relevance, grant_signals, highlights, usd_val, urgency,
         status, has_dl, has_amt, bool(grant_link), source_name,
         country,
+        context_text=" ".join([title or "", description or "", funder or "",
+                               " ".join(categories or []), str(country or ""),
+                               " ".join(highlights or [])]),
     )
     quality_score = compute_quality_score(
         base_relevance, grant_signals,
@@ -2073,6 +2216,22 @@ def _relative_ok(blob: str, m) -> bool:
 
 
 def extract_deadline(text):
+    """Validated wrapper: only a real ISO calendar date is ever returned.
+    (A raw branch returned "EIN" for "EIN 84-2151545" on a funder page and
+    that string was stored as a deadline.)"""
+    raw = _extract_deadline_raw(text)
+    if not raw:
+        return ""
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(raw)):
+        return ""
+    try:
+        datetime.strptime(raw, "%Y-%m-%d")
+    except ValueError:
+        return ""
+    return raw
+
+
+def _extract_deadline_raw(text):
     """Extract deadline from text. Supports absolute dates and relative expressions in 10+ languages."""
     if not text:
         return ""
@@ -4731,6 +4890,258 @@ async def fetch_asia(session):
 #  ── ADDITIONAL FOUNDATIONS ─────────────────────────────────
 # ══════════════════════════════════════════════════════════════
 
+# Curated international calls verified 3 Dec 2026 on the funder's own page.
+# Each row: title, funder, grant_link, source_link, deadline (ISO or ""),
+# amount_min, amount_max, currency, country, categories, status, description.
+_INTL_2026_ROWS = [
+ ("IKI Small Grants 8th Call — Nature-based Solutions for Local Organisations (up to €200,000)",
+  "International Climate Initiative (IKI), German Federal Government",
+  "https://www.international-climate-initiative.com/en/iki-media/news/iki-small-grants-8th-call-for-proposals-open/",
+  "", "2027-01-08", "", "€200,000", "EUR", "GLOBAL", ["climate", "nature-based solutions", "biodiversity", "local organisations"], "open",
+  "8th IKI Small Grants call for local organisations in ODA-eligible countries working on nature-based solutions and climate action. Grants up to EUR 200,000. Applicants need an annual turnover of roughly EUR 60,000 to 500,000."),
+ ("Groundwork Youth Environmental Action Fund — £500–£1,000 for Young People (UK)",
+  "Groundwork UK / The National Lottery Community Fund",
+  "https://www.actiontogether.org.uk/youth-environmental-action-fund", "https://www.groundwork.org.uk/news-yeaf/", "2027-01-15", "£500", "£1,000", "GBP", "GB", ["youth", "environment", "climate action", "small grants"], "open",
+  "Small grants of GBP 500 to 1,000 for young people aged 14 to 18 in London, Manchester and the North East of England to run environmental action projects. GBP 195,000 in total, funded by the National Lottery Community Fund."),
+ ("Africa Youth Climate Fund 2027 — Grants of $5,000, $10,000 and $20,000 for Youth-led Groups",
+  "Africa Youth Climate Fund (hosted by Green Africa Youth Organization)",
+  "https://www.aycf.org/funding/6cf80744-a907-406f-92e3-5e94ba46d008", "https://afcia-community.org/news/13560777",
+  "2027-01-15", "$5,000", "$20,000", "USD", "AFRICA", ["youth", "climate", "africa", "participatory grantmaking"], "open",
+  "First call of the youth-led Africa Youth Climate Fund. Three grant tiers of USD 5,000, 10,000 and 20,000 for youth-led climate groups in Africa. Panel is made up of young people. Call opened 10 Nov 2026 at COP31."),
+ ("Sanofi Foundation Climate-Health Resilience for Youth Challenge (US$325,000 prize pool)",
+  "MIT Solve / Sanofi Foundation", "https://solve.mit.edu/challenges/climate-health-resilience-for-youth", "",
+  "2027-01-20", "", "$325,000", "USD", "GLOBAL", ["youth", "climate", "health", "innovation challenge", "brazil"], "open",
+  "MIT Solve challenge funded by the Sanofi Foundation. USD 325,000 prize pool across up to 6 winners (3 in Brazil, 3 in India) for youth-focused climate-health resilience solutions. Closes 20 Jan 2027, 12:00 EST."),
+ ("CORDAP High-Reward Call — up to US$600,000 for Coral Reef Research and Innovation",
+  "CORDAP (G20 Coral Research & Development Accelerator Platform)", "https://cordap.org/our-work/high-reward-call/", "",
+  "2027-02-01", "", "$600,000", "USD", "GLOBAL", ["coral reefs", "marine conservation", "research", "innovation"], "open",
+  "High-Reward Call for proposals: funding for coral reef and deep-water coral research and innovation to protect oceans and marine biodiversity from climate change. Grants of 12 to 18 months and up to USD 600,000. Closes 1 Feb 2027, 18:00 UTC."),
+ ("MSC Ocean Stewardship Fund — Student Research Grants 2026-27 (£5,000–£10,000)",
+  "Marine Stewardship Council", "https://www.msc.org/what-we-are-doing/science-and-research/student-research-grant", "",
+  "2027-02-28", "£5,000", "£10,000", "GBP", "GLOBAL", ["fisheries", "student research", "ocean", "sustainability"], "open",
+  "Research grants of GBP 5,000 to 10,000 for Master's and PhD students working on sustainable fisheries."),
+ ("IWT Challenge Fund Round 12 — Evidence Applications (£20,000–£150,000)",
+  "UK Government IWT Challenge Fund", "https://iwt.challengefund.org.uk/how-to-apply/evidence-applications/", "",
+  "2027-02-15", "£20,000", "£150,000", "GBP", "GLOBAL", ["illegal wildlife trade", "wildlife", "environmental crime", "evidence"], "open",
+  "Round 12 Evidence applications (grant funding) for biodiversity and conservation projects that build the evidence base on illegal wildlife trade and environmental crime, GBP 20,000 to 150,000."),
+ ("30x30 Southeast Asia Ocean Fund — Marine Conservation Grants up to US$250,000 (rolling)",
+  "Asia Community Foundation", "https://www.terravivagrants.org/southeast-asia-ocean-fund/",
+  "https://fundingtheocean.org/2026/11/30x30-southeast-asia-ocean-fund-grants-of-up-to-us250000-for-marine-conservation-rolling-applications/",
+  "", "", "$250,000", "USD", "SOUTHEAST ASIA", ["marine conservation", "protected areas", "ocean", "30x30"], "unknown",
+  "Rolling applications with decisions in March, July and November. Grants up to USD 250,000 for NGOs, research institutions and civil society in marine conservation. Priority: Thailand, Vietnam, the Philippines and Malaysia. Primary page is the Terra Viva listing; the fund's own site was not reachable."),
+ ("Rainforest Trust — Protected Area Creation and Feasibility Awards (rainforest conservation grants)",
+  "Rainforest Trust", "https://www.rainforesttrust.org/get-involved/apply-for-funding/", "", "2027-03-01", "$250,000", "", "USD", "GLOBAL",
+  ["rainforest", "land protection", "conservation", "biodiversity"], "open",
+  "Grant awards of USD 250,000 and above to create protected or conserved areas for rainforest and biodiversity conservation. Deadlines 1 March, 1 July and 1 October each year, next 1 Mar 2027. The same page lists rolling feasibility awards and smaller creation awards under USD 250,000."),
+ ("Idea Wild — Equipment Grants for Conservation (up to US$1,500, rolling)",
+  "Idea Wild", "https://ideawild.org/application-guidelines/", "", "", "", "$1,500", "USD", "GLOBAL",
+  ["equipment", "conservation", "biodiversity", "individuals"], "unknown",
+  "Idea Wild funds equipment (cameras, GPS, field gear, laptops) worth up to USD 1,500 for individuals and small organisations doing biodiversity conservation in any country."),
+ ("Climate Emergency Fund — Grants for Climate Activism ($25,000–$85,000)",
+  "Climate Emergency Fund", "https://www.climateemergencyfund.org/apply", "", "", "$25,000", "$85,000", "USD", "GLOBAL",
+  ["climate activism", "civil resistance", "movement building"], "unknown",
+  "Typical grants of USD 25,000 to 85,000 for disruptive, nonviolent climate activism. No stated deadline on the funder page. Does not fund conservation, art or litigation."),
+ ("Monaco Ocean Protection Challenge 2027 — Funding for Ocean Entrepreneurs",
+  "Prince Albert II of Monaco Foundation", "https://www.fpa2.org/en/news/applications-open-for-the-2027-monaco-ocean-protection-challenge-08572",
+  "https://fundingtheocean.org/2026/11/applications-open-for-the-2027-monaco-ocean-protection-challenge/",
+  "2027-01-31", "", "", "EUR", "GLOBAL", ["ocean", "entrepreneurship", "innovation", "students"], "open",
+  "Tenth edition of the MOPC, a prize and funding competition for ocean protection, marine conservation and climate innovation, open to students, graduates and early-stage ocean entrepreneurs. Applications close 31 Jan 2027, 23:59 Monaco time. Grand Final 10 Jun 2027. Prize amounts were not found on the sources reached."),
+ ("Global Food System Challenge 2027 — Seed $25,000, Growth $100,000, Grand Prize $250,000",
+  "Seeding the Future Foundation / Welthungerhilfe", "https://www.welthungerhilfe.org/news/press-releases/global-food-system-challenge-2027-announced", "",
+  "2027-02-15", "$25,000", "$250,000", "USD", "GLOBAL", ["food systems", "innovation", "agriculture", "hunger"], "open",
+  "Global Food System Challenge 2027. Applications open 1 Jan 2027 and close 15 Feb 2027. Eight Seed awards of USD 25,000, three Growth awards of USD 100,000 and two Grand Prizes of USD 250,000."),
+ ("Blue Planet Awareness Contest 2027 — Cash Awards for Student Ocean and Climate Art (Bow Seat)",
+  "Bow Seat Creative Action for Conservation", "https://bowseat.org/programs/blue-planet-awareness-contest/rules-eligibility/",
+  "https://bowseat.org/programs/blue-planet-awareness-contest/awards/", "2027-06-07", "$50", "$1,000", "USD", "GLOBAL",
+  ["students", "ocean", "climate", "art contest", "youth"], "open",
+  "International contest for students aged 11 to 18 on the 2027 theme Nature of Truth: environmentalism in an age of disinformation. Cash awards from USD 50 to 1,000 per category plus the We All Rise Prize. Deadline 7 Jun 2027, 11:59 pm ET."),
+ ("Waitt Foundation Rapid Ocean Conservation (ROC) Grants — up to US$20,000, rolling",
+  "Waitt Foundation", "https://www.waittfoundation.org/roc-grants", "", "", "", "$20,000", "USD", "GLOBAL",
+  ["ocean", "marine conservation", "island nations", "small grants"], "unknown",
+  "Small grants of up to USD 20,000 with fast turnaround for emerging ocean conservation and ocean protection projects supporting island nations. No deadline: proposals are reviewed monthly and funds are paid within two weeks of a decision. No indirect costs allowed."),
+ ("Explorers Club Impact Grants — US$10,000–$25,000 for Field Exploration and Conservation (rolling)",
+  "The Explorers Club", "https://www.explorers.org/grants/explorers-club-impact-grants/", "", "", "$10,000", "$25,000", "USD", "GLOBAL",
+  ["exploration", "field research", "conservation", "storytelling"], "unknown",
+  "Awards typically USD 10,000 to 25,000 for explorers aged 21 and over across disciplines. Applications are rolling: those submitted from 1 Nov 2026 to 30 Aug 2027 are reviewed in the autumn 2027 cycle with decisions by December 2027."),
+ ("Wild Animal Health Fund 2027 Research Grants — up to US$20,000 for Zoo and Wildlife Health",
+  "Wild Animal Health Fund", "https://wildanimalhealthfund.org/researcher-info/", "", "", "$7,500", "$20,000", "USD", "GLOBAL",
+  ["wildlife health", "zoo animals", "veterinary research", "conservation"], "unknown",
+  "Research grants for zoo and wildlife veterinarians: standard grants up to USD 20,000 and small grants up to USD 7,500 for pilots and trainee-led projects. The 2027 grant program is accepting proposals; the closing date was not stated on the page reached."),
+ ("Wellcome Climate Impacts Awards - Unlocking Urgent Climate Action for Health (up to GBP 2.5 million)",
+  "Wellcome Trust",
+  "https://wellcome.org/research-funding/schemes/climate-impacts-awards-unlocking-urgent-climate-action-making-health-2", "",
+  "2027-04-08", "", "£2,500,000", "GBP", "GLOBAL",
+  ["climate", "health", "research to action"], "open",
+  "Wellcome Climate Impacts Awards fund transdisciplinary teams turning climate-impacts evidence into action for health. Awards up to GBP 2.5 million over 3 years; full proposals due 8 April 2027, 17:00 BST. Teams based in mainland China are not eligible for this round."),
+ ("Ashden Awards 2027 - Climate and Energy Innovation (prizes up to GBP 25,000)",
+  "Ashden",
+  "https://ashden.org/awards/", "",
+  "", "", "£25,000", "GBP", "GLOBAL",
+  ["climate", "clean energy", "awards", "nature-based solutions"], "unknown",
+  "Ashden Awards 2027 reward climate and clean-energy innovators, including nature and community-energy categories, with prizes up to GBP 25,000 plus a year of tailored support. Entries open 28 January 2027."),
+ ("Sustainable Ocean Alliance 2026 Call for Proposals - 30x30 Marine Protection (up to US$15,000)",
+  "Sustainable Ocean Alliance",
+  "https://www.soalliance.org/stories/2026CFP", "",
+  "", "", "$15,000", "USD", "GLOBAL",
+  ["marine conservation", "30x30", "mpa", "community-led"], "unknown",
+  "SOA's 2026 call for proposals funds small organizations and local leaders advancing 30 percent ocean protection by 2030 through MPAs, OECMs and locally managed marine areas. Maximum USD 15,000 per organization (USD 5,000 for individuals). Proposals reviewed on a rolling basis within 4-6 weeks."),
+]
+
+
+# Second curated batch, verified 3-4 Dec 2026 on the funder's own page unless
+# a note says otherwise. Row layout is identical to _INTL_2026_ROWS.
+_INTL_2026_ROWS_B = [
+ ("Algalita Wayfinder Society Student Mini-Grants — US$500 for Plastic Pollution Projects",
+  "Algalita Marine Research and Education", "https://algalita.org/wayfinder-society/student-hub/student-mini-grant/",
+  "https://www.terravivagrants.org/student-mini-grants/", "2027-01-15", "", "$500", "USD", "GLOBAL",
+  ["plastic pollution", "students", "youth", "ocean", "environment"], "open",
+  "Grant of USD 500 for student-led projects that reduce plastic pollution (campus reuse systems, education, policy advocacy, cleanups). Ten individual awards for 2026-27, open to students aged 11 to 25 with an adult advisor. Applications close 15 Jan 2027, 5 pm PT."),
+ ("ClimaFii Alliance Southeast Asia — Climate Enterprise Grants and Catalytic Support (Philippines, Indonesia)",
+  "Shell Foundation, Accion and Villgro Philippines", "https://villgrophilippines.org/climafii-alliance/",
+  "https://www.accion.org/news/shell-foundation-and-accion-expand-climafii-alliance-to-southeast-asia-with-villgro-philippines/",
+  "2027-01-05", "", "", "USD", "SOUTHEAST ASIA", ["climate", "SMEs", "climate finance", "agriculture", "fisheries"], "open",
+  "Call for applications from small and medium enterprises in the Philippines and Indonesia serving farmers and fishers. Up to 10 climate enterprises receive grant funding, low-cost loans and support to design responsible finance. Applications close 5 Jan 2027, 11:59 pm Philippine time. Grant size per enterprise was not stated on the funder pages reached."),
+ ("American Society of Mammalogists — Latin American Student Field Research Award (US$2,250)",
+  "American Society of Mammalogists", "https://www.mammalogy.org/committees/latin-american-fellowship", "",
+  "2027-03-01", "", "$2,250", "USD", "LATAM", ["mammals", "field research", "biodiversity", "students", "latin america"], "open",
+  "Annual award of USD 2,250 (six awards) for field research on natural history, conservation and ecology by graduate students who are citizens of Latin American countries. Applications and two recommendation letters due 1 March each year. The same page lists the USD 8,000 Oliver P. Pearson award for early-career researchers."),
+ ("The Earth Prize 2027 — US$100,000+ Shared Funding for Teen Environmental Solutions",
+  "The Earth Foundation", "https://www.theearthprize.org/", "https://theearthprize.pr.co/274900-registrations-closing-teenagers-worldwide-invited-to-join-100k-earth-prize-to-solve-our-toughest-eco-challenges/",
+  "2027-01-10", "", "$10,000", "USD", "GLOBAL", ["youth", "environment", "sustainability", "competition"], "open",
+  "Environmental sustainability competition for students aged 13 to 19 worldwide, alone or in teams of up to five. More than USD 100,000 in shared funding, with seven regional winners receiving USD 10,000 each. Registration closes Sunday 10 Jan 2027."),
+ ("EIT Food Empowering Women in Agrifood 2027-2028 — Implementing Participants (up to €120,000)",
+  "EIT Food (European Institute of Innovation and Technology)",
+  "https://www.eitfood.eu/open-calls/open-call-for-implementing-participants-of-the-empowering-women-in-agrifood-ewa-programme-2027-2028", "",
+  "2027-01-05", "", "€120,000", "EUR", "EU", ["women", "agrifood", "entrepreneurship", "food systems"], "open",
+  "Open call for organisations to run the Empowering Women in Agrifood programme in eligible RIS countries from Feb 2027 to Dec 2028. Funding up to EUR 120,000 per application for the Grow module and EUR 116,000 for Advance, EUR 1,556,000 in total. Deadline 5 Jan 2027."),
+ ("Royal Geographical Society Grants 2027 — Field Research and Expedition Awards (£700–£25,000)",
+  "Royal Geographical Society (with IBG)", "https://www.rgs.org/about-us/our-work/latest-news/apply-now-for-our-2027-grants", "",
+  "2027-01-08", "£700", "£25,000", "GBP", "GLOBAL", ["field research", "expeditions", "geography", "students", "exploration"], "open",
+  "Around 100 grants a year for field research and expeditions, from GBP 700 school awards to the GBP 25,000 Kensington Fieldwork Grant, including polar, aquatic and student awards. Deadlines run from 16 Nov 2026 to 8 Jan 2027, so check the list for each award; 8 Jan 2027 is the last."),
+ ("AGROECOLOGY Partnership 4th Co-funded Call — Research and Innovation Proposals (up to €150,000 per project, Ireland)",
+  "AGROECOLOGY Partnership / Irish Department of Agriculture, Food and the Marine",
+  "https://www.gov.ie/en/department-of-agriculture-food-and-the-marine/publications/4th-agroecology-partnership-co-funded-call-for-research-and-innovation-proposals/", "",
+  "2027-02-12", "", "€150,000", "EUR", "IE", ["agroecology", "research", "food systems", "climate"], "open",
+  "Fourth co-funded call for proposals (grant funding) for research and innovation on systemic agroecological transitions, sustainable agriculture and climate resilience. Irish funding of EUR 600,000 with a maximum of EUR 150,000 per project. Two stages: pre-proposals due 12 Feb 2027, full proposals 7 Jul 2027. National eligibility rules apply."),
+ ("Echoing Green Fellowship — Talent Platform for Social and Climate Entrepreneurs",
+  "Echoing Green", "https://echoinggreen.org/fellowship/talent-platform/", "", "2027-03-31", "", "", "USD", "GLOBAL",
+  ["fellowship", "social entrepreneurs", "climate", "leadership"], "open",
+  "Free, year-round Talent Platform that is now the only route into the Echoing Green Fellowship for leaders solving major social and environmental problems worldwide. Submit by 31 Mar 2027 for the first intake window (April 2027), later windows quarterly. Fellowship amount was not stated on the page."),
+ ("FutureFoodS Third Joint Call 2027 — Sustainable Food Systems Research (about €39 million)",
+  "FutureFoodS partnership (Horizon Europe co-funded)",
+  "https://transition-pathways.europa.eu/agri-food/funding-calls/futurefoods-announces-third-joint-call-sustainable-food-systems", "",
+  "2027-01-13", "", "", "EUR", "EU", ["food systems", "research", "innovation", "sustainability"], "open",
+  "Third joint transnational call for proposals (research grant funding) on sustainable food systems: trusted food value chains, consumer agency and innovative processing for climate and sustainability goals. Indicative budget about EUR 39 million for research institutes, enterprises and public bodies. Pre-proposals due 13 Jan 2027, 13:00 CET; full proposals 30 Jun 2027. Per-project size not stated."),
+ ("The Amplifier 26/27 — Mentorship and Catalytic Funding from S$100,000 for Impact Companies in Asia",
+  "Philanthropy Asia Alliance / Capital Innovation for Impact (CIIP)",
+  "https://philanthropyasiaalliance.org/media-centre/media-releases/amplifier-26-27-calls-for-solutions-in-resilient-water-systems--digital-access-and-financial-inclusion--and-inclusive-employment-and-essential-services", "",
+  "", "S$100,000", "", "SGD", "ASIA", ["climate adaptation", "water", "impact companies", "mentorship"], "unknown",
+  "Third edition call for applications in climate-adaptive water systems and two other tracks. Up to nine companies get a 12-month mentorship programme, and qualifying mentees receive catalytic funding starting from SGD 100,000 each. The closing date was not stated on the press release."),
+# Curated international calls verified 4 Dec 2026 on the funder's own page;
+# each checked against public.grants (SELECT-only) and the repo sources to be genuinely new.
+ ("Conservation, Food & Health Foundation Grants - Conservation, Food and Health Projects in the Global South",
+  "Conservation, Food & Health Foundation",
+  "https://cfhfoundation.grantsmanagement08.com/?page_id=6", "",
+  "2026-12-22", "", "", "USD", "GLOBAL",
+  ["conservation", "food security", "health", "global south"], "open",
+  "Concept applications are open for the current Conservation, Food & Health Foundation cycle (window 15 Oct to 22 Dec 2026). Two-phase grant program funding conservation, food and health projects in low- and middle-income countries."),
+ ("Urgent Action Fund-Africa - Rapid Response Grants for Women Human Rights Defenders",
+  "Urgent Action Fund-Africa",
+  "https://www.uaf-africa.org/apply-for-a-grant/", "",
+  "", "", "", "USD", "AFRICA",
+  ["women human rights defenders", "rapid response", "feminist", "environmental defenders"], "unknown",
+  "Rolling rapid-response grants for women, trans and gender-diverse human rights defenders across Africa, including environmental and land defenders at risk. Applications accepted year-round through the online portal with decisions within days."),
+ ("The Iris Prize 2027 - Youth-led Nature Restoration Projects (ages 14-24)",
+  "The Iris Project",
+  "https://theirisproject.org/how-to-apply", "",
+  "", "", "", "GBP", "GLOBAL",
+  ["youth", "nature restoration", "biodiversity", "prize"], "unknown",
+  "Annual prize for youth-led (ages 14-24) nature and biodiversity restoration projects, run alongside the UN Decade on Ecosystem Restoration. Applications for the 2027 edition open in March 2027."),
+ ("Weeden Foundation Grants - International Biodiversity Protection (LOI windows)",
+  "Weeden Foundation",
+  "https://weedenfoundation.org/application/", "",
+  "2027-03-31", "", "", "USD", "GLOBAL",
+  ["biodiversity", "habitat protection", "land acquisition"], "open",
+  "The Weeden Foundation funds biodiversity protection and habitat conservation projects worldwide. Letters of inquiry are accepted in three annual windows: 1-31 March, 1-31 July and 1-30 November; the next window closes 31 March 2027."),
+ ("Fondation de la Mer - Grants for Ocean Initiatives",
+  "Fondation de la Mer",
+  "https://www.fondationdelamer.org/agir/proposer-un-projet/", "",
+  "", "", "", "EUR", "GLOBAL",
+  ["ocean", "marine biodiversity", "pollution", "education"], "unknown",
+  "Fondation de la Mer accepts grant proposals year-round from organizations seeking partnership or financial support for ocean initiatives: marine biodiversity protection, fighting pollution and ocean education."),
+ ("Ocean Community Challenge 2026 - Ocean-Positive Innovation Award",
+  "Ocean Community (UN Ocean Decade implementing partner)",
+  "https://www.oceancommunitychallenge.com/oc-challenge", "",
+  "", "", "", "USD", "GLOBAL",
+  ["ocean", "innovation", "blue economy", "startups"], "unknown",
+  "The Ocean Community Challenge 2026 is open for teams at all maturity levels with ocean-positive solutions across its innovation categories. Finalists pitch to experts and investors; awarded teams join the Award Accelerator Program with funding opportunities."),
+ ("Draper Richards Kaplan Foundation - Early-Stage Social and Environmental Ventures",
+  "Draper Richards Kaplan Foundation",
+  "https://drkfoundation.org/apply/", "",
+  "", "", "", "USD", "GLOBAL",
+  ["social enterprise", "climate", "environment", "early stage"], "unknown",
+  "DRK accepts grant applications year-round from early-stage social and environmental ventures worldwide, providing multi-year unrestricted capital plus hands-on partnership support. Online application takes about 30-60 minutes."),
+ ("PADI AWARE Foundation Community Grant Program - Ocean Protection Projects",
+  "PADI AWARE Foundation",
+  "https://www.padi.com/aware/community-grants", "",
+  "", "", "", "USD", "GLOBAL",
+  ["marine conservation", "ocean", "community grants", "climate"], "unknown",
+  "PADI AWARE Foundation community grants fund ocean protection projects addressing climate change, marine debris, habitat loss and species protection, for PADI Mission Hubs and community-based non-profits. The current round is closed; the next application round opens in 2027 with dates posted on the page."),
+ ("Save Our Seas Foundation Small Grants - Marine Conservation, Research and Education",
+  "Save Our Seas Foundation",
+  "https://saveourseas.com/grants/", "",
+  "", "", "", "USD", "GLOBAL",
+  ["marine conservation", "sharks and rays", "research", "education"], "unknown",
+  "Save Our Seas Foundation Small Grants support marine conservation, research and education projects worldwide. Applications are currently closed and reopen mid-May 2027; Keystone Grants reopen mid-March 2028. Applications via the SOSF grant portal."),
+ ("FAU-LAC Apoyos de Respuesta Rapida - Women, Trans and Intersex Defenders (Latin America and Caribbean)",
+  "Fondo de Accion Urgente para America Latina y el Caribe (FAU-LAC)",
+  "https://es.faulac.org/apoyos/", "",
+  "", "", "", "USD", "LATAM",
+  ["women human rights defenders", "rapid response", "land and territory", "latin america"], "unknown",
+  "FAU-LAC rapid-response grants (Apoyos de Respuesta Rapida) are open 365 days a year through the SIGUEME online system for organizations, movements and collectives of women, trans and intersex defenders in Latin America and the Caribbean, including defenders of land and territory."),
+]
+
+
+async def _build_curated(session, rows, source_name):
+    """Shared builder for curated rows: live funder-page check + make_grant."""
+    grants = []
+    for (title, funder, link, src, dl, amin, amax, cur, country, cats,
+         status, desc) in rows:
+        html = await fetch(session, link)
+        if html:
+            text = extract_body_text(BeautifulSoup(html, "lxml")) or ""
+            live_dl, closed = analyze_detail_text(text)
+            if closed:
+                status = "closed"
+            elif live_dl and dl and live_dl != dl:
+                logging.warning(f"{source_name}: {title[:50]} deadline "
+                                f"static={dl} live={live_dl}")
+        grants.append(make_grant(
+            title=title, source_name=source_name, url=link,
+            description=desc, funder=funder, deadline=dl,
+            amount_min=amin, amount_max=amax, currency=cur,
+            country=country, language="en", status=status,
+            categories=cats, grant_link=link, source_link=src or link))
+    return grants
+
+
+async def fetch_intl_curated_2026(session):
+    """Curated international calls (IKI, PADI, CORDAP, MSC, IWT, Rainforest
+    Trust, AYCF, ...). Static, source-verified fields, plus a live check of
+    each funder page: a page that now reads closed/expired demotes the row,
+    and a different live date is logged for review. v2.7."""
+    grants = await _build_curated(session, _INTL_2026_ROWS, "intl-curated")
+    console.print(f"  [cyan]intl-curated[/] → {len(grants)}")
+    return grants
+
+
+async def fetch_intl_curated_2026_b(session):
+    """Second curated batch (ocean, youth, research, EU/Asia programmes)."""
+    grants = await _build_curated(session, _INTL_2026_ROWS_B, "intl-curated-b")
+    console.print(f"  [cyan]intl-curated-b[/] → {len(grants)}")
+    return grants
+
+
 async def fetch_pollination_project(session):
     """The Pollination Project — reference entry."""
     grants = []
@@ -5329,6 +5740,8 @@ ALL_SOURCES = {
     "globalenv":      fetch_global_env,
     # New foundations
     "pollination":    fetch_pollination_project,
+    "intl_curated":   fetch_intl_curated_2026,
+    "intl_curated_b": fetch_intl_curated_2026_b,
     "globalgiving":   fetch_globalgiving,
     "nordic":         fetch_nordic_funding,
     "oceania":        fetch_oceania,
@@ -5570,6 +5983,11 @@ async def run_radar(sources_filter, country_filter, keywords, category_filter,
     console.print(f"[green]✓ URL/shape gate:[/] {len(all_grants)} kept ({pre - len(all_grants)} dropped)")
 
     unique    = deduplicate(all_grants)
+    # v2.11: snapshot curated rows so the run can prove none was lost to a
+    # heuristic gate (reported in meta; the CI analyzer fails on a loss).
+    curated_in = {g["id"]: g.get("title", "") for g in unique if is_preserved(g)}
+    curated_temporal: set = set()      # curated rows past their deadline (dropped)
+    curated_closed_kept: set = set()   # curated rows kept with status=closed
 
     # 2. Verify URLs live (HEAD → GET fallback; flags broken/login walls)
     url_dropped = []
@@ -5601,7 +6019,7 @@ async def run_radar(sources_filter, country_filter, keywords, category_filter,
             blob = f"{g.get('title','')} {g.get('description','')} {g.get('funder','')}"
             has_terms = bool(GRANT_TERMS_RE.search(blob))
             has_both = bool(g.get("deadline")) and bool(g.get("amount_max"))
-            if has_terms or has_both:
+            if has_terms or has_both or is_preserved(g):
                 gated.append(g)
         unique = gated
         console.print(f"[green]✓ Grant-terms gate:[/] {len(unique)} kept ({pre - len(unique)} dropped)")
@@ -5638,13 +6056,14 @@ async def run_radar(sources_filter, country_filter, keywords, category_filter,
             f"{g.get('title', '')} {g.get('description', '')} {g.get('funder', '')}"))
 
     filtered = [g for g in filtered
-                if g["relevance"] >= min_relevance or _complete(g)]
+                if g["relevance"] >= min_relevance or _complete(g) or is_preserved(g)]
     # Signal gate: has_grant_signals() must clear the bar (deadline/amount/
     # grant-terms/currency evidence).
     pre = len(filtered)
     filtered = [g for g in filtered
                 if has_grant_signals(g.get("title", ""), g.get("description", ""),
-                                     g.get("deadline", ""), g.get("amount_max", "")) >= min_signals]
+                                     g.get("deadline", ""), g.get("amount_max", "")) >= min_signals
+                or is_preserved(g)]
     console.print(f"[green]✓ Signal gate (≥{min_signals}):[/] {len(filtered)} kept ({pre - len(filtered)} dropped)")
     # 4. Temporal gate (v2.4): never ship dead calls. Drops grants whose
     # page says CLOSED and grants whose deadline already passed as of right
@@ -5657,10 +6076,18 @@ async def run_radar(sources_filter, country_filter, keywords, category_filter,
         for g in filtered:
             reason = temporal_exclude_reason(g, grace_days=expired_grace_days)
             if reason == "closed" and exclude_closed:
+                if is_preserved(g):
+                    # v2.12: curated + closed => kept, stored as closed.
+                    force_close_curated(g)
+                    curated_closed_kept.add(g.get("id"))
+                    alive.append(g)
+                    continue
                 excluded_closed += 1
                 continue
             if reason == "deadline-passed" and exclude_expired:
                 excluded_expired += 1
+                if is_preserved(g):
+                    curated_temporal.add(g.get("id"))
                 continue
             alive.append(g)
         filtered = alive
@@ -5678,7 +6105,23 @@ async def run_radar(sources_filter, country_filter, keywords, category_filter,
         urgency_counts[g.get("urgency") or "unknown"] = urgency_counts.get(g.get("urgency") or "unknown", 0) + 1
     console.print(f"[green]✓ Final:[/] {len(filtered)} relevant grants "
                   f"({n_dl} w/ deadline, {n_amt} w/ amount, {n_both} w/ both)\n")
+    _out_ids = {g.get("id") for g in filtered}
+    _dead_ids = {d.get("source_id") for d in dead_grants}
+    curated_closed_kept |= {i for i in curated_in if i in _out_ids and any(
+        x.get("id") == i and str(x.get("status")).lower() == "closed" for x in filtered)}
+    curated_lost = [t for i, t in curated_in.items()
+                    if i not in _out_ids and i not in _dead_ids and i not in curated_temporal]
+    console.print(f"[green]✓ Curated preserved:[/] {len(curated_in) - len(curated_lost)}/{len(curated_in)} "
+                  f"(exported {len([i for i in curated_in if i in _out_ids])}, "
+                  f"inserted-as-closed {len(curated_closed_kept)}, "
+                  f"expired-dropped {len(curated_temporal)}, "
+                  f"lost {len(curated_lost)})")
     run_meta = {
+        "curated_total": len(curated_in),
+        "curated_exported": len([i for i in curated_in if i in _out_ids]),
+        "curated_closed_inserted": len(curated_closed_kept),
+        "curated_closed_or_dead": len(curated_temporal) + len([i for i in curated_in if i in _dead_ids]),
+        "curated_lost": curated_lost,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "total": len(filtered),
         "with_deadline": n_dl,

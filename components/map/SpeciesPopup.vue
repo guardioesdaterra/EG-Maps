@@ -92,7 +92,7 @@ watch(() => props.species, () => {
   if (props.species) {
     resetImageState()
   }
-})
+}, { immediate: true })
 
 const endangermentLevel = computed(() => {
   const e = endangerment.value.toLowerCase()

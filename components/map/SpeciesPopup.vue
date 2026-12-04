@@ -8,9 +8,19 @@ import { getMarkerPlaceholder, getPopupImageUrl, preloadImage } from '@/lib/imag
 
 const props = defineProps<{
   species: Species | null
+  /** Language chosen with the popup language buttons; falls back to the site language. */
+  locale?: string
 }>()
 
-const { t, locale } = useI18n()
+const { t: siteT, locale: siteLocale } = useI18n()
+const locale = computed(() => props.locale || siteLocale.value)
+const nuxtApp = useNuxtApp()
+// Translate a UI label in the popup's own language (vue-i18n accepts a per-call locale).
+function t(key: string): string {
+  const i18n = (nuxtApp as Record<string, any>).$i18n
+  if (!props.locale || props.locale === siteLocale.value || !i18n) return siteT(key)
+  return i18n.t(key, {}, { locale: props.locale })
+}
 
 const imageSrc = ref('')
 const imageError = ref(false)
@@ -131,7 +141,7 @@ const coords = computed(() => {
 </script>
 
 <template>
-  <article v-if="species" class="sp">
+  <article v-if="species" class="sp" :dir="locale === 'ar' ? 'rtl' : undefined">
     <div class="sp__grid">
       <!-- Left column: image -->
       <div class="sp__media">

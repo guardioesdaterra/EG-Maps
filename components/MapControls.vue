@@ -226,7 +226,7 @@
           <div class="flex items-center gap-1">
             <span class="text-[clamp(10px,1.5vw,13px)] text-[var(--text-muted)] hidden sm:inline">ESC</span>
             <UiButton variant="ghost" size="icon" class="h-6 w-6 text-[var(--text-muted)] hover:text-[var(--text-primary)]" @click="closeSearch" :aria-label="t('general.close')">
-              <Icon name="tabler:trash-x" class="h-4 w-4" />
+              <Icon name="tabler:x" class="h-4 w-4" />
             </UiButton>
           </div>
         </div>
@@ -256,7 +256,7 @@
               @click="clearSearch"
               :aria-label="t('observatory.clearSearch')"
             >
-              <Icon name="tabler:trash-x" class="h-4 w-4" />
+              <Icon name="tabler:x" class="h-4 w-4" />
             </button>
           </div>
           <UiButton

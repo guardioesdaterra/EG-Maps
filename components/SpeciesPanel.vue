@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
             @click="closePanel"
             :aria-label="t('general.close')"
           >
-            <Icon name="tabler:trash-x" class="h-4 w-4" />
+            <Icon name="tabler:x" class="h-4 w-4" />
           </button>
         </div>
 

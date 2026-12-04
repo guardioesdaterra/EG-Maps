@@ -1,0 +1,1231 @@
+{
+ "project_insert": {
+  "project_slug": "7k-project",
+  "title": "7K Project",
+  "country": "Aguas da Prata, Sao Paulo (Brazil)",
+  "latitude": -21.9449,
+  "longitude": -46.7168,
+  "direct_beneficiaries": 8000,
+  "indirect_beneficiaries": 21000,
+  "priority_score": 85,
+  "funder": "Earth Guardians",
+  "grant_type": "conservation",
+  "category": "community",
+  "status": "granted",
+  "highlights": [
+   "eg_core"
+  ],
+  "source": "eg_projects",
+  "reviewed": false
+ },
+ "project_fix": {
+  "title_like": "Quintal da Dita",
+  "latitude": -21.8589,
+  "longitude": -46.6775
+ },
+ "crew_updates": [
+  {
+   "id": "844e82a9-7e90-4eaa-a801-ff58296155c5",
+   "name": "EG Manhattan, NY",
+   "latitude": 40.7831,
+   "longitude": -73.9712,
+   "status": "active"
+  },
+  {
+   "id": "9db954f2-3fb5-464c-955c-1089ab459cd9",
+   "name": "EG UNCO (University of Northern Colorado)",
+   "latitude": 40.4233142,
+   "longitude": -104.7091322,
+   "status": "active"
+  },
+  {
+   "id": "d0ce48d8-d01e-4568-9706-48c744a4587f",
+   "name": "EG Bell Windy City \"Legacy Crew\"",
+   "latitude": 41.8755616,
+   "longitude": -87.6244212,
+   "status": "active"
+  },
+  {
+   "id": "1f59ca85-704f-429f-a763-982adb067d8d",
+   "name": "EG Bridgewater, New Jersey",
+   "latitude": 40.5924,
+   "longitude": -74.604,
+   "status": "active"
+  },
+  {
+   "id": "f8d2cdff-cba2-486c-89c1-5917ad6658eb",
+   "name": "EG Aberdeen, South Dakota",
+   "latitude": 45.4583,
+   "longitude": -98.4878,
+   "status": "active"
+  },
+  {
+   "id": "653fca0e-9c13-4a0c-b738-07d4abd9cc6d",
+   "name": "EG Virginia Youth",
+   "latitude": 38.8816,
+   "longitude": -77.091,
+   "status": "active"
+  },
+  {
+   "id": "238ae3d3-342e-4895-983a-0fd4e22e06e8",
+   "name": "EG Pachamami Protectors",
+   "latitude": 34.0536909,
+   "longitude": -118.242766,
+   "status": "active"
+  },
+  {
+   "id": "899da03f-b0f4-4164-96f6-773e0d47fbe1",
+   "name": "EG Nease",
+   "latitude": 30.2274645,
+   "longitude": -81.3800824,
+   "status": "active"
+  },
+  {
+   "id": "f4998485-a4ba-4943-8c86-04f9f7210358",
+   "name": "EG 350VT Youth Fellowship",
+   "latitude": 41.8792599,
+   "longitude": -73.4767897,
+   "status": "active"
+  },
+  {
+   "id": "4246ba72-9313-46b8-ac6b-9c4f0cbe51a5",
+   "name": "EG Mexico",
+   "latitude": 25.6866,
+   "longitude": -100.3161,
+   "status": "active"
+  },
+  {
+   "id": "468f6430-a068-43e8-b352-67e789cf186a",
+   "name": "EG CC JAM (Campion College Jamaica)",
+   "latitude": 17.9712148,
+   "longitude": -76.7928128,
+   "status": "active"
+  },
+  {
+   "id": "4e0e018c-39e0-4252-a12f-313e7a5a155c",
+   "name": "EG Maple Grove",
+   "latitude": 45.0833,
+   "longitude": -93.4464,
+   "status": "inactive"
+  },
+  {
+   "id": "e3480c24-c903-43de-a5d4-501ae7b6b1df",
+   "name": "EG Frederick County",
+   "latitude": 39.393712,
+   "longitude": -77.628879,
+   "status": "inactive"
+  },
+  {
+   "id": "a0552bd8-75cc-4b92-a3cf-d19fb4dc9aca",
+   "name": "EG Monterrey",
+   "latitude": 25.6866,
+   "longitude": -100.3161,
+   "status": "inactive"
+  },
+  {
+   "id": "3235db04-f676-4407-9768-f4ea8b6d9afa",
+   "name": "EG Morelos",
+   "latitude": 18.823,
+   "longitude": -99.226,
+   "status": "inactive"
+  },
+  {
+   "id": "d7c3a1b0-efcd-411c-8b46-7c12f2132c5b",
+   "name": "EG Santa Fe, NM",
+   "latitude": 35.6876096,
+   "longitude": -105.938456,
+   "status": "inactive"
+  },
+  {
+   "id": "92f7f142-f10d-45e4-ba22-2c1f69068873",
+   "name": "EG Rangers",
+   "latitude": 45.4871723,
+   "longitude": -122.80378,
+   "status": "inactive"
+  },
+  {
+   "id": "02917459-6bd3-43a4-9d2e-17284fcad858",
+   "name": "EG O'ahu",
+   "latitude": 21.3069,
+   "longitude": -157.8583,
+   "status": "inactive"
+  },
+  {
+   "id": "36507cca-5f72-48b9-b574-c2c5b7dff6a7",
+   "name": "EG Charlotter NC: Tetra",
+   "latitude": 35.1361263,
+   "longitude": -80.9680106,
+   "status": "inactive"
+  },
+  {
+   "id": "0eb6bbcc-dfb6-4728-9e43-da77f2cc3d5f",
+   "name": "EG Hayti",
+   "latitude": 18.4268553,
+   "longitude": -72.2374238,
+   "status": "inactive"
+  },
+  {
+   "id": "d092fb24-0050-432e-a650-459ed7660dd6",
+   "name": "EG Santa Fe",
+   "latitude": 35.6876096,
+   "longitude": -105.938456,
+   "status": "active"
+  },
+  {
+   "id": "7f973c7f-172f-4cc2-abde-7c6b136fb0a4",
+   "name": "EG Missoula",
+   "latitude": 46.8701049,
+   "longitude": -113.995267,
+   "status": "active"
+  },
+  {
+   "id": "7899b901-af97-4f8d-a81d-0e9fc4ea21eb",
+   "name": "EG Mboi Nxuni",
+   "latitude": 41.8755616,
+   "longitude": -87.6244212,
+   "status": "active"
+  },
+  {
+   "id": "281b6415-e906-4dc2-9a7d-7e1a4ed7fa0d",
+   "name": "EG Kumeyaay Ma'at",
+   "latitude": 32.7174202,
+   "longitude": -117.162772,
+   "status": "active"
+  },
+  {
+   "id": "b582cd8b-0136-42c4-be2e-4da3c348d62c",
+   "name": "EG Kitikiti'sh Kanza",
+   "latitude": 37.6922361,
+   "longitude": -97.3375448,
+   "status": "active"
+  },
+  {
+   "id": "72e9bd26-786b-44a8-9aa8-8257554f4ac4",
+   "name": "EG Tahlequah",
+   "latitude": 35.91537,
+   "longitude": -94.969956,
+   "status": "active"
+  },
+  {
+   "id": "7b09b348-0bc5-402a-a5d1-97d5356a0174",
+   "name": "EG Poços de Caldas",
+   "latitude": -21.7900318,
+   "longitude": -46.5647928,
+   "status": "active"
+  },
+  {
+   "id": "b33b743a-4012-4bf1-9e94-2ea02899987f",
+   "name": "EG Águas da Prata",
+   "latitude": -21.9464285,
+   "longitude": -46.7192121,
+   "status": "active"
+  },
+  {
+   "id": "fb8d5d2a-cf5d-4205-93a5-c84a0cbbe07f",
+   "name": "EG Cascata",
+   "latitude": -21.8589,
+   "longitude": -46.6775,
+   "status": "active"
+  },
+  {
+   "id": "eb3cf1d7-35ce-40ea-81a1-789bd6c0d156",
+   "name": "EG São Paulo",
+   "latitude": -23.5506507,
+   "longitude": -46.6333824,
+   "status": "active"
+  },
+  {
+   "id": "69fe27e4-c5a8-4e18-b002-afee253b45dc",
+   "name": "EG Puyo",
+   "latitude": -1.4854777,
+   "longitude": -77.9969666,
+   "status": "active"
+  },
+  {
+   "id": "15f06dca-afd0-4822-9ec4-36677451c5f6",
+   "name": "EG Yapuchiris",
+   "latitude": -16.370029,
+   "longitude": -68.6601444,
+   "status": "active"
+  },
+  {
+   "id": "4b539f05-70f5-47b3-8868-4411adc515fb",
+   "name": "EG Guatemala",
+   "latitude": 14.6416142,
+   "longitude": -90.5132836,
+   "status": "active"
+  },
+  {
+   "id": "a3823ff8-8bf0-4c0a-95b2-a693f2fe51f9",
+   "name": "EG Jaraguá",
+   "latitude": -23.4467,
+   "longitude": -46.7396,
+   "status": "inactive"
+  },
+  {
+   "id": "7dd48547-1428-4b64-aee0-2f5e0f9c66a7",
+   "name": "EG São Roque da Fartura",
+   "latitude": -21.835,
+   "longitude": -46.7444,
+   "status": "inactive"
+  },
+  {
+   "id": "87e34653-71e6-4575-8cda-7887ad194df9",
+   "name": "EG Turkey",
+   "latitude": 37.872734,
+   "longitude": 32.4924376,
+   "status": "active"
+  },
+  {
+   "id": "a845a7ff-3e7c-469c-bb86-158a324f5d65",
+   "name": "EG Diyarbakir",
+   "latitude": 37.9162222,
+   "longitude": 40.2363542,
+   "status": "active"
+  },
+  {
+   "id": "8c6c1926-4c62-4a25-895d-5855b0664494",
+   "name": "EG Ecovoyagers",
+   "latitude": 38.4192537,
+   "longitude": 27.128469,
+   "status": "active"
+  },
+  {
+   "id": "6f4f456d-35d1-4b4e-a8f9-60afd1652e3a",
+   "name": "EG İzmir",
+   "latitude": 38.4192537,
+   "longitude": 27.128469,
+   "status": "active"
+  },
+  {
+   "id": "917f7bec-f32f-48e9-8248-dcc7065d2249",
+   "name": "EG Sormland",
+   "latitude": 58.7528,
+   "longitude": 17.0092,
+   "status": "active"
+  },
+  {
+   "id": "fa43c9a3-e2f5-474a-8b1f-717950012259",
+   "name": "EG Earth Allies PNG",
+   "latitude": -9.4743301,
+   "longitude": 147.1599504,
+   "status": "active"
+  },
+  {
+   "id": "7bce86ba-60c5-4860-8f2f-2da513b76710",
+   "name": "EG Azerbaijan",
+   "latitude": 40.3755885,
+   "longitude": 49.8328009,
+   "status": "active"
+  },
+  {
+   "id": "cb6cf163-2fc0-4da9-bd5c-5798ffe3290e",
+   "name": "EG Silk Road",
+   "latitude": 37.2442466,
+   "longitude": 67.283151,
+   "status": "active"
+  },
+  {
+   "id": "65130d6a-028c-425f-804a-b354237a809e",
+   "name": "EG Malta",
+   "latitude": 35.9311442,
+   "longitude": 14.3951627,
+   "status": "inactive"
+  },
+  {
+   "id": "0a68c48b-9bcc-4b81-814e-705c1a17a354",
+   "name": "EG Botswana",
+   "latitude": -24.6581357,
+   "longitude": 25.9088474,
+   "status": "active"
+  },
+  {
+   "id": "1abeb7fd-6812-4df1-b0c3-b3aab2eab66e",
+   "name": "EG Green Equity",
+   "latitude": -3.1450876,
+   "longitude": 30.58987,
+   "status": "active"
+  },
+  {
+   "id": "cda911f5-3ba7-491f-8f79-8ab5ff1e6428",
+   "name": "EG Alliance pour l'Equite EnvironnementalE(AEE-BURUNDI)",
+   "latitude": -3.3348819,
+   "longitude": 29.2529634,
+   "status": "active"
+  },
+  {
+   "id": "6884f499-c870-47ae-b82a-1771b04c0319",
+   "name": "EG Trans_Eco",
+   "latitude": -2.8477341,
+   "longitude": 29.261662,
+   "status": "active"
+  },
+  {
+   "id": "115ad6de-fe0f-497b-b523-320dca59a2b7",
+   "name": "EG Buea",
+   "latitude": 4.1593,
+   "longitude": 9.2316,
+   "status": "active"
+  },
+  {
+   "id": "87f26227-98e6-4857-9ecf-6567ad687e20",
+   "name": "EG Bamenda",
+   "latitude": 5.9614117,
+   "longitude": 10.1516505,
+   "status": "active"
+  },
+  {
+   "id": "8a527dc9-7428-45cf-a57a-9e05b8f8d2e4",
+   "name": "EG CEMASUD (Community Empowerment Agency for Sustainable Development)",
+   "latitude": 5.9614117,
+   "longitude": 10.1516505,
+   "status": "active"
+  },
+  {
+   "id": "5c46cbfe-dee8-4c9f-9151-040659ea4a56",
+   "name": "EG CYGI (Cameroon Youth Green Initiative)",
+   "latitude": 3.8689867,
+   "longitude": 11.5213344,
+   "status": "active"
+  },
+  {
+   "id": "6ced9210-56a4-4b15-b1c9-f64f818a1cae",
+   "name": "EG SWC Green Advocates",
+   "latitude": 4.1567895,
+   "longitude": 9.2315915,
+   "status": "active"
+  },
+  {
+   "id": "56efeb82-28f8-4506-b5f3-eeb4a86da59e",
+   "name": "EG Bungoma",
+   "latitude": 0.563,
+   "longitude": 34.5606,
+   "status": "active"
+  },
+  {
+   "id": "98eace2e-b0d1-43b3-9162-bd1d773c14d7",
+   "name": "EG Trailblazers",
+   "latitude": 0.563,
+   "longitude": 34.5606,
+   "status": "active"
+  },
+  {
+   "id": "3e2b6da8-642d-44c5-b0b4-83b265c14005",
+   "name": "EG Mviringo",
+   "latitude": -1.302398,
+   "longitude": 36.8288509,
+   "status": "active"
+  },
+  {
+   "id": "4eae3c28-99ce-465e-aac3-883bb25cfe3f",
+   "name": "EG FutureForce",
+   "latitude": 0.1809667,
+   "longitude": 34.2967404,
+   "status": "active"
+  },
+  {
+   "id": "3ab45fdf-1e22-42aa-a188-b3e437f5ae22",
+   "name": "EG Pastoralist Goals Earth Crew",
+   "latitude": 0.01403,
+   "longitude": 37.074632,
+   "status": "active"
+  },
+  {
+   "id": "20399181-594a-429a-9115-6e4bc7b5b0be",
+   "name": "EG Nkhotakota",
+   "latitude": -13.7975,
+   "longitude": 34.3015,
+   "status": "active"
+  },
+  {
+   "id": "b81e48b6-d99b-4e7d-99ab-5475b6a35f84",
+   "name": "EG Lilongwe",
+   "latitude": -13.9875107,
+   "longitude": 33.768144,
+   "status": "active"
+  },
+  {
+   "id": "955fc40a-5048-42f3-ac98-e404f9297578",
+   "name": "EG Agadir",
+   "latitude": 30.4205162,
+   "longitude": -9.5838532,
+   "status": "active"
+  },
+  {
+   "id": "5d118211-df55-4bbe-acd4-5b723d28c034",
+   "name": "EG Nigeria",
+   "latitude": 5.489736,
+   "longitude": 7.0341973,
+   "status": "active"
+  },
+  {
+   "id": "a108a67d-31b0-41bb-8bb0-91b61620dc8f",
+   "name": "EG Sustainable Guardians",
+   "latitude": 9.9175125,
+   "longitude": 8.8979401,
+   "status": "active"
+  },
+  {
+   "id": "f3597767-27af-4b8d-9ad7-5682cec66b8a",
+   "name": "EG SOFA Green Guardians",
+   "latitude": 6.4550575,
+   "longitude": 3.3941795,
+   "status": "active"
+  },
+  {
+   "id": "be1f6f41-42e1-47a7-a85d-0a2ab11df458",
+   "name": "EG Climate Champions",
+   "latitude": 11.9939978,
+   "longitude": 8.5219738,
+   "status": "active"
+  },
+  {
+   "id": "21d394e0-6e52-461a-ac6c-f8fba98daf7c",
+   "name": "EG Rwanda",
+   "latitude": -1.9534357,
+   "longitude": 30.1140089,
+   "status": "active"
+  },
+  {
+   "id": "95961400-efa7-47bb-87c8-7116c50eff79",
+   "name": "EG Uganda",
+   "latitude": 0.3476,
+   "longitude": 32.5825,
+   "status": "active"
+  },
+  {
+   "id": "3b60e01e-45d5-4961-9ca0-a285c0de940e",
+   "name": "EG U-RCA (Uganda-Rwenzori Climate Action)",
+   "latitude": -0.1164,
+   "longitude": 29.85,
+   "status": "active"
+  },
+  {
+   "id": "e95e407e-8fab-4e9c-9a71-e4ebc7139604",
+   "name": "EG AFODE",
+   "latitude": 0.1891272,
+   "longitude": 30.0898006,
+   "status": "active"
+  },
+  {
+   "id": "9d4629c4-bb28-4746-baef-5894718987a6",
+   "name": "EG Eco Warriors",
+   "latitude": 0.1833,
+   "longitude": 30.0833,
+   "status": "active"
+  },
+  {
+   "id": "0b7ffa12-ea25-4f72-b71b-dffd93c5ff48",
+   "name": "EG KCC (Kibale Conservation Club)",
+   "latitude": 0.6561907,
+   "longitude": 30.2779432,
+   "status": "active"
+  },
+  {
+   "id": "86eca3d5-8fd4-4a37-8755-00da89fe5d08",
+   "name": "EG FWCC (Foundation for Women And Children Conservation)",
+   "latitude": 0.1310412,
+   "longitude": 30.0047968,
+   "status": "active"
+  },
+  {
+   "id": "67a73a1c-375d-4397-89d8-2426d8f44dc4",
+   "name": "EG Rwenzori Conservation",
+   "latitude": 0.1310412,
+   "longitude": 30.0047968,
+   "status": "active"
+  },
+  {
+   "id": "dfbe0ea3-7367-4ac0-8bcb-e650a2cc49c5",
+   "name": "EG Sierra Leone",
+   "latitude": 7.956,
+   "longitude": -11.742,
+   "status": "active"
+  },
+  {
+   "id": "6b69d57d-f574-4908-9f18-bce0f1a7b3b2",
+   "name": "EG Green Leone",
+   "latitude": 7.962065,
+   "longitude": -11.73665,
+   "status": "active"
+  },
+  {
+   "id": "345a0add-4ee6-421f-a25a-7bc193487957",
+   "name": "EG SD-SL",
+   "latitude": 8.479004,
+   "longitude": -13.26795,
+   "status": "active"
+  },
+  {
+   "id": "fa9afeaa-3359-4a07-9f2c-45066fe36904",
+   "name": "EG Eco-Revo",
+   "latitude": 7.962065,
+   "longitude": -11.73665,
+   "status": "active"
+  },
+  {
+   "id": "44d8d634-200a-4b46-bc78-5d3673359340",
+   "name": "EG SiCa Africa",
+   "latitude": -6.7545671,
+   "longitude": 39.2729253,
+   "status": "active"
+  },
+  {
+   "id": "ec507bfb-b95f-45f4-a9f8-29376feb94f1",
+   "name": "EG Blue Planet Protectors",
+   "latitude": -2.5780702,
+   "longitude": 32.9538272,
+   "status": "active"
+  },
+  {
+   "id": "0fafc392-a3de-4d61-a25f-86afed94dc02",
+   "name": "EG ELIZ",
+   "latitude": -15.4163395,
+   "longitude": 28.2818414,
+   "status": "active"
+  },
+  {
+   "id": "9daf998b-b002-4c49-a2e5-eb03c22668b5",
+   "name": "EG Eliz Mfuwe",
+   "latitude": -13.2938934,
+   "longitude": 32.0887488,
+   "status": "active"
+  },
+  {
+   "id": "4c3374ed-e8a5-4cbd-b748-7313530f81ef",
+   "name": "EG Zimbabwe",
+   "latitude": -18.974656,
+   "longitude": 32.670473,
+   "status": "active"
+  },
+  {
+   "id": "958257c9-1f95-440c-a6aa-2b2f4af6ccf4",
+   "name": "EG Karoi, Zimbabwe",
+   "latitude": -16.81,
+   "longitude": 29.685,
+   "status": "active"
+  },
+  {
+   "id": "674a8194-f8e4-415d-a744-fbcd07399729",
+   "name": "EG Daresalaam (Tanzania)",
+   "latitude": -6.7924,
+   "longitude": 39.2083,
+   "status": "inactive"
+  },
+  {
+   "id": "ed5f6240-a857-40a8-bc95-7ca455fd5c7a",
+   "name": "EG Benin (main crew)",
+   "latitude": 6.3676953,
+   "longitude": 2.4252507,
+   "status": "active"
+  },
+  {
+   "id": "a65fb260-1138-4ec7-acc1-27b13f1de51e",
+   "name": "EG So-Ava",
+   "latitude": 6.5126364,
+   "longitude": 2.4436602,
+   "status": "active"
+  },
+  {
+   "id": "c786d5c7-cf21-4f43-9fa6-12a9e16f2545",
+   "name": "EG Abomey Calavi",
+   "latitude": 6.4538637,
+   "longitude": 2.354245,
+   "status": "active"
+  },
+  {
+   "id": "9d1c918f-7883-45b0-b38e-4f37984677c9",
+   "name": "EG Yili Yele Energy",
+   "latitude": 6.4538637,
+   "longitude": 2.354245,
+   "status": "active"
+  },
+  {
+   "id": "fe6884cb-55c4-42df-88d0-64fd1672b82a",
+   "name": "EG GLAZFABA24",
+   "latitude": 8.1681174,
+   "longitude": 2.2291358,
+   "status": "active"
+  },
+  {
+   "id": "eb3c8797-4343-47b6-93e8-557baf4a6e1c",
+   "name": "EG Ecological Squads",
+   "latitude": 6.3676953,
+   "longitude": 2.4252507,
+   "status": "active"
+  },
+  {
+   "id": "d6c35645-4d66-4989-abb1-775ed73d4c56",
+   "name": "EG Savè",
+   "latitude": 7.985217,
+   "longitude": 2.5417577,
+   "status": "active"
+  },
+  {
+   "id": "e843f0fd-43fd-4c17-a2b7-f119a8785fa0",
+   "name": "EG Les Lauriers, Abomey-Calavi",
+   "latitude": 6.4538637,
+   "longitude": 2.354245,
+   "status": "active"
+  },
+  {
+   "id": "0ccace99-88f7-46a3-98e7-9c2246e3019a",
+   "name": "EG Zou-Bénin",
+   "latitude": 7.1816331,
+   "longitude": 2.0695683,
+   "status": "active"
+  },
+  {
+   "id": "39398378-46cc-44c9-9316-d00be72cdb5b",
+   "name": "EG Vallée de l'Ouémé",
+   "latitude": 6.5662073,
+   "longitude": 2.5154477,
+   "status": "active"
+  },
+  {
+   "id": "222e14c9-b486-4d62-b2df-3a1e19351c0e",
+   "name": "EG Burkine Faso",
+   "latitude": 11.1766,
+   "longitude": -4.2961,
+   "status": "active"
+  },
+  {
+   "id": "bc03d994-9208-4e84-a225-41e43e323fe9",
+   "name": "EG Koudougou",
+   "latitude": 12.2526,
+   "longitude": -2.3627,
+   "status": "active"
+  },
+  {
+   "id": "03e1eb17-a4fe-4777-b674-3ad0458de384",
+   "name": "EG Legueme Tolotama",
+   "latitude": 11.2361,
+   "longitude": -4.1714,
+   "status": "active"
+  },
+  {
+   "id": "25f15bc8-e0f1-4841-adfe-95f2506710d6",
+   "name": "EG Ouagadougou",
+   "latitude": 12.3681873,
+   "longitude": -1.5270944,
+   "status": "active"
+  },
+  {
+   "id": "d8d3638c-81e5-47b5-ab01-37ac6ec9cb73",
+   "name": "EG E-DEV (Éduquer pour Développer)",
+   "latitude": 12.0608406,
+   "longitude": 0.3592088,
+   "status": "active"
+  },
+  {
+   "id": "2d3c8aba-c7c2-4918-a6d9-1467a38b942e",
+   "name": "EG RCA",
+   "latitude": 4.3635118,
+   "longitude": 18.5835913,
+   "status": "active"
+  },
+  {
+   "id": "0ee757ec-5fb0-4501-9a7f-6ae6de77d5fa",
+   "name": "EG GOMA",
+   "latitude": -1.6665685,
+   "longitude": 29.225652,
+   "status": "active"
+  },
+  {
+   "id": "c8ebf31b-c403-468a-9b9a-5cf911df7fe2",
+   "name": "EG Arbre de Vie",
+   "latitude": -3.4055866,
+   "longitude": 29.1375509,
+   "status": "active"
+  },
+  {
+   "id": "4df305de-268d-48f9-8129-3c20e8c6d2c4",
+   "name": "EG UVIRA",
+   "latitude": -3.4055866,
+   "longitude": 29.1375509,
+   "status": "active"
+  },
+  {
+   "id": "11b272c7-85c7-4ae8-bfd4-f9a80dbd338f",
+   "name": "EG Bukavu, DRC",
+   "latitude": -2.5056,
+   "longitude": 29.0249,
+   "status": "active"
+  },
+  {
+   "id": "2ac7d8e1-96c9-4f57-b95a-0e9ff66b4951",
+   "name": "EG Les Semoirs d'Espoir-GOMA",
+   "latitude": -1.6665685,
+   "longitude": 29.225652,
+   "status": "active"
+  },
+  {
+   "id": "3f017e0e-c8af-4d93-ba4e-2b004e01b37e",
+   "name": "EG Côte d'Ivoire",
+   "latitude": 5.2318902,
+   "longitude": -3.2582479,
+   "status": "active"
+  },
+  {
+   "id": "e58ad71d-5435-4035-8729-733e70132b85",
+   "name": "EG RANE (Réseau des Ambassadeurs de la Nature à l'Ecole)",
+   "latitude": 6.8200066,
+   "longitude": -5.2776034,
+   "status": "active"
+  },
+  {
+   "id": "dbf333d4-8f34-4b2b-91ff-eb382ee9692b",
+   "name": "EG Lexème",
+   "latitude": 18.0792379,
+   "longitude": -15.9780071,
+   "status": "active"
+  },
+  {
+   "id": "cd791ced-f2c0-4396-a79f-e8b861ba243a",
+   "name": "EG Green Mali",
+   "latitude": 12.6132656,
+   "longitude": -7.9847391,
+   "status": "active"
+  },
+  {
+   "id": "ca98f37e-7a21-4bcd-8863-126cbf5e824a",
+   "name": "EG GAO, Mali",
+   "latitude": 16.2788129,
+   "longitude": -0.0412392,
+   "status": "active"
+  },
+  {
+   "id": "73ee7e71-7e2a-480e-93da-32def4f4ae2b",
+   "name": "EG AJDS Sangarébougou",
+   "latitude": 12.6132656,
+   "longitude": -7.9847391,
+   "status": "active"
+  },
+  {
+   "id": "c088dac6-839c-4e25-ad55-29da1edd56fd",
+   "name": "EG Dakar",
+   "latitude": 14.693425,
+   "longitude": -17.447938,
+   "status": "active"
+  },
+  {
+   "id": "12f3b1d8-2018-42df-9816-43ead45cd661",
+   "name": "EG PIKINE",
+   "latitude": 14.751544,
+   "longitude": -17.396413,
+   "status": "active"
+  },
+  {
+   "id": "ddf2e622-5de4-464b-b0bd-00f748bdfc20",
+   "name": "EG LaPHOENIX Int.",
+   "latitude": 6.9106565,
+   "longitude": 0.6323982,
+   "status": "active"
+  },
+  {
+   "id": "7e1af472-bc9d-48d6-a1fe-7a2df0243061",
+   "name": "EG Club Environment Lycee 30 A.",
+   "latitude": 6.9106565,
+   "longitude": 0.6323982,
+   "status": "active"
+  },
+  {
+   "id": "9f04db83-4814-44cd-9704-8300354d09eb",
+   "name": "EG AMD (Association Main du Developement)",
+   "latitude": 6.130419,
+   "longitude": 1.215829,
+   "status": "active"
+  },
+  {
+   "id": "30f748cc-4308-404d-893b-6039258c7c3f",
+   "name": "EG Action Environnement",
+   "latitude": 6.130419,
+   "longitude": 1.215829,
+   "status": "active"
+  },
+  {
+   "id": "5134fe6b-4f57-40cf-8713-7aa205f3fbd0",
+   "name": "EG EcoChange",
+   "latitude": 6.130419,
+   "longitude": 1.215829,
+   "status": "active"
+  },
+  {
+   "id": "99f5684e-0686-48ef-aecb-3e5012f7d5bb",
+   "name": "EG CJFAT (Climate Justice For All in Togo)",
+   "latitude": 6.130419,
+   "longitude": 1.215829,
+   "status": "active"
+  },
+  {
+   "id": "5da651b5-968f-4ee1-b673-5ed9553d36c4",
+   "name": "EG CPR (Climate Policy & Research) Center Togo",
+   "latitude": 6.130419,
+   "longitude": 1.215829,
+   "status": "active"
+  },
+  {
+   "id": "faf8c74c-04dd-4462-a553-3880229eb1b8",
+   "name": "EG FTVA, Madagascar",
+   "latitude": -22.2469032,
+   "longitude": 47.7408518,
+   "status": "active"
+  },
+  {
+   "id": "bff04067-470c-4bfd-a248-a98d0e66289f",
+   "name": "EG Niger",
+   "latitude": 13.5127,
+   "longitude": 2.1128,
+   "status": "active"
+  },
+  {
+   "id": "1f74674f-263d-4b70-9ada-e56a806deff2",
+   "name": "EG CNHDP",
+   "latitude": -2.5056,
+   "longitude": 29.0249,
+   "status": "inactive"
+  },
+  {
+   "id": "7730ba21-d9d9-4b0f-b89a-05b2ecf14098",
+   "name": "EG Japan",
+   "latitude": 34.6937,
+   "longitude": 135.5023,
+   "status": "active"
+  },
+  {
+   "id": "f56050f4-874e-4cbc-b6bc-3e6ef30831cc",
+   "name": "EG Green Generation",
+   "latitude": 36.1195513,
+   "longitude": 128.3444692,
+   "status": "active"
+  },
+  {
+   "id": "5dc0c2cc-4bd3-4732-a449-f247514245dd",
+   "name": "EG Juvenearth",
+   "latitude": 36.4799999,
+   "longitude": 127.289,
+   "status": "active"
+  },
+  {
+   "id": "e524b61d-78e2-40f6-b208-422b51f5e04c",
+   "name": "EG Nature Corner",
+   "latitude": 39.9057136,
+   "longitude": 116.3912972,
+   "status": "active"
+  },
+  {
+   "id": "2df4bb48-82b0-4573-abab-4eab582e13c6",
+   "name": "EG Odisha",
+   "latitude": 20.9517,
+   "longitude": 85.0985,
+   "status": "active"
+  },
+  {
+   "id": "e9f6edfd-2b75-4e41-ac82-323aff7c70fa",
+   "name": "EG New Delhi",
+   "latitude": 28.6138954,
+   "longitude": 77.2090057,
+   "status": "active"
+  },
+  {
+   "id": "96ed834e-de22-4372-9d0a-fd6827e2c942",
+   "name": "EG Behrampur",
+   "latitude": 19.1786,
+   "longitude": 84.7925,
+   "status": "active"
+  },
+  {
+   "id": "97f24b0e-2d2e-48da-812e-8f44fdad6d77",
+   "name": "EG Pine States",
+   "latitude": 28.6138954,
+   "longitude": 77.2090057,
+   "status": "active"
+  },
+  {
+   "id": "80ddb95a-2ed6-465a-a435-7cd721e97f79",
+   "name": "EG Aravalli Saviours",
+   "latitude": 28.4031478,
+   "longitude": 77.3105561,
+   "status": "active"
+  },
+  {
+   "id": "24fc123a-143e-4dd0-8dff-03c236d81c60",
+   "name": "EG Hyderabad",
+   "latitude": 17.360589,
+   "longitude": 78.4740613,
+   "status": "active"
+  },
+  {
+   "id": "d00913ba-f058-4af7-b64c-9c9d7119bdff",
+   "name": "EG Indonesia",
+   "latitude": -7.7953473,
+   "longitude": 110.3672845,
+   "status": "active"
+  },
+  {
+   "id": "39ad9859-4ccb-4454-9c0e-51ef6e14155c",
+   "name": "EG Sri Lanka",
+   "latitude": 6.9271,
+   "longitude": 79.8612,
+   "status": "active"
+  },
+  {
+   "id": "4dc0b71a-77c0-4428-a4e1-8ed436fb19b3",
+   "name": "EG Everest",
+   "latitude": 28.209538,
+   "longitude": 83.991402,
+   "status": "active"
+  },
+  {
+   "id": "427a1215-946f-4b48-a509-5da3ee7ac4b1",
+   "name": "EG IWL, Nepal",
+   "latitude": 26.6410141,
+   "longitude": 87.1378484,
+   "status": "active"
+  },
+  {
+   "id": "1fcc01b1-f8e5-4287-a78d-9a28133006c2",
+   "name": "EG Islamabad",
+   "latitude": 33.6938118,
+   "longitude": 73.0651511,
+   "status": "active"
+  },
+  {
+   "id": "bd6b81d1-47af-4ed2-abb2-e4aa3e637ff3",
+   "name": "EG Chalanbeel",
+   "latitude": 24.4308309,
+   "longitude": 89.3723971,
+   "status": "active"
+  },
+  {
+   "id": "1c046814-7dae-42a1-8ca4-395d66e18fcc",
+   "name": "EG Greenova",
+   "latitude": 38.3671625,
+   "longitude": 68.0087199,
+   "status": "active"
+  },
+  {
+   "id": "86c91260-aa1e-476f-9a7d-374628224cd3",
+   "name": "EG Banglore",
+   "latitude": 12.9716,
+   "longitude": 77.5946,
+   "status": "inactive"
+  },
+  {
+   "id": "5f5a7a90-1a47-44cb-a90e-6975a232eccc",
+   "name": "EG SSS Foundation",
+   "latitude": 26.4609135,
+   "longitude": 80.3217588,
+   "status": "inactive"
+  },
+  {
+   "id": "5f7914ab-99d0-4574-a121-2c0c5ba25424",
+   "name": "EG Colorado",
+   "latitude": 38.7251776,
+   "longitude": -105.607716,
+   "status": "active"
+  },
+  {
+   "id": "2779ab4d-fc46-46dd-b3fc-56a16be52088",
+   "name": "EG California",
+   "latitude": 36.7014631,
+   "longitude": -118.755997,
+   "status": "active"
+  },
+  {
+   "id": "a9d1d3ed-65c4-4a2c-a400-d5e62da9c61d",
+   "name": "EG Hampton Roads",
+   "latitude": 36.8496579,
+   "longitude": -75.9760751,
+   "status": "active"
+  },
+  {
+   "id": "1f90a9c5-5caa-489b-8ccb-85959176fc0f",
+   "name": "EG Raleigh",
+   "latitude": 35.7803977,
+   "longitude": -78.6390989,
+   "status": "inactive"
+  },
+  {
+   "id": "5c69d350-d226-46f9-badf-1f16b940b892",
+   "name": "EG Cameroon",
+   "latitude": 4.1567895,
+   "longitude": 9.2315915,
+   "status": "active"
+  },
+  {
+   "id": "5186b11a-2d62-4f87-88ca-6b8861b10cab",
+   "name": "EG Zambia",
+   "latitude": -14.5189121,
+   "longitude": 27.5589884,
+   "status": "active"
+  },
+  {
+   "id": "07b887cb-bf4c-4a52-9cbc-955a0122ec5d",
+   "name": "EG Togo",
+   "latitude": 8.7800265,
+   "longitude": 1.0199765,
+   "status": "active"
+  },
+  {
+   "id": "bd822e9e-06c9-41c8-985b-6d514d0fe301",
+   "name": "EG Pune",
+   "latitude": 18.5213738,
+   "longitude": 73.8545071,
+   "status": "inactive"
+  }
+ ],
+ "crew_inserts": [
+  {
+   "crew_name": "SEED (Students for Environmental Education and Defense)",
+   "country": "USA",
+   "city": "York",
+   "state_province": "South Carolina",
+   "status": "active",
+   "latitude": 34.9940654,
+   "longitude": -81.2421403,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Ringgold Environmental Club",
+   "country": "USA",
+   "city": "Ringgold",
+   "state_province": "Georgia",
+   "status": "active",
+   "latitude": 34.91591,
+   "longitude": -85.1091173,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Ecoeducation.uz",
+   "country": "Uzbekistan",
+   "city": "Tashkent",
+   "state_province": "Tashkent",
+   "status": "active",
+   "latitude": 41.3123363,
+   "longitude": 69.2787079,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Kigali",
+   "country": "Rwanda",
+   "city": "Kigali",
+   "state_province": "Kigali",
+   "status": "active",
+   "latitude": -1.9534357,
+   "longitude": 30.1140089,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Impact",
+   "country": "Rwanda",
+   "city": "Kigali",
+   "state_province": "Kigali",
+   "status": "active",
+   "latitude": -1.9534357,
+   "longitude": 30.1140089,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "SAUF Conservation",
+   "country": "Uganda",
+   "city": "Kasese",
+   "state_province": "Western Uganda",
+   "status": "active",
+   "latitude": 0.1723828,
+   "longitude": 30.085695,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Canopy AI Vanguard",
+   "country": "Sierra Leone",
+   "city": "Freetown",
+   "state_province": "Central urban-rural",
+   "status": "active",
+   "latitude": 8.479004,
+   "longitude": -13.26795,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Climate Elite",
+   "country": "Togo",
+   "city": "Lomé",
+   "state_province": "Region Maritime",
+   "status": "active",
+   "latitude": 6.130419,
+   "longitude": 1.215829,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  },
+  {
+   "crew_name": "Phoenix",
+   "country": "Uzbekistan",
+   "city": "Jondor",
+   "state_province": "Bukhara",
+   "status": "active",
+   "latitude": 39.740839,
+   "longitude": 64.1818037,
+   "source_sheet": "EG-Maps mirror",
+   "exposure": "internal"
+  }
+ ],
+ "crew_ambiguous": [
+  {
+   "name": "EG Mauritius",
+   "country": "Mauritius",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG KENYA",
+   "country": "Kenya",
+   "db_candidates": 6
+  },
+  {
+   "name": "EG Girls for Climate Action",
+   "country": "Cameroon",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG Bindougousso",
+   "country": "Burkina Faso",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG EGYPT R.",
+   "country": "Egypt",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG GAMBIA",
+   "country": "Gambia",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG GHANA",
+   "country": "Ghana",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG LESOTHO A.",
+   "country": "Lesotho",
+   "db_candidates": 2
+  },
+  {
+   "name": "EG MADAGASCAR",
+   "country": "Madagascar",
+   "db_candidates": 3
+  },
+  {
+   "name": "EG MALAWI A.",
+   "country": "Malawi",
+   "db_candidates": 2
+  }
+ ]
+}

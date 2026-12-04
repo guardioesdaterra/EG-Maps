@@ -906,6 +906,10 @@ async def backfill_deadlines(session, grants):
         g for g in grants
         if not (g.get("deadline") or "").strip()
         and is_valid_grant_url(g.get("grant_link") or "")
+        # rolling / no-deadline calls: relative phrases like "within two
+        # weeks" on the page must not be turned into a fake deadline
+        and not re.search(r"\brolling\b|no deadlines?|no fixed deadline",
+                          f"{g.get('title', '')} {g.get('description', '')}", re.I)
     ][:BACKFILL_MAX_FETCH]
     if not targets:
         return grants, []
@@ -4843,15 +4847,109 @@ _INTL_2026_ROWS = [
 ]
 
 
-async def fetch_intl_curated_2026(session):
-    """Curated international calls (IKI, PADI, CORDAP, MSC, IWT, Rainforest
-    Trust, AYCF, ...). Static, source-verified fields, plus a live check of
-    each funder page: a page that now reads closed/expired demotes the row,
-    and a different live date is logged for review. v2.7."""
+# Second curated batch, verified 3-4 Dec 2026 on the funder's own page unless
+# a note says otherwise. Row layout is identical to _INTL_2026_ROWS.
+_INTL_2026_ROWS_B = [
+ ("Waitt Foundation Rapid Ocean Conservation (ROC) Grants — up to US$20,000, rolling",
+  "Waitt Foundation", "https://www.waittfoundation.org/roc-grants", "", "", "", "$20,000", "USD", "GLOBAL",
+  ["ocean", "marine conservation", "island nations", "small grants"], "unknown",
+  "Small grants of up to USD 20,000 with fast turnaround for emerging ocean conservation and ocean protection projects supporting island nations. No deadline: proposals are reviewed monthly and funds are paid within two weeks of a decision. No indirect costs allowed."),
+ ("Algalita Wayfinder Society Student Mini-Grants — US$500 for Plastic Pollution Projects",
+  "Algalita Marine Research and Education", "https://algalita.org/wayfinder-society/student-hub/student-mini-grant/",
+  "https://www.terravivagrants.org/student-mini-grants/", "2027-01-15", "", "$500", "USD", "GLOBAL",
+  ["plastic pollution", "students", "youth", "ocean", "environment"], "open",
+  "Grant of USD 500 for student-led projects that reduce plastic pollution (campus reuse systems, education, policy advocacy, cleanups). Ten individual awards for 2026-27, open to students aged 11 to 25 with an adult advisor. Applications close 15 Jan 2027, 5 pm PT."),
+ ("National Geographic Slingshot Challenge 2027 — up to US$10,000 for Teen Environmental Solutions",
+  "National Geographic Society", "https://www.nationalgeographic.org/explore/programs/slingshot",
+  "https://www.nationalgeographic.org/explore/programs/slingshot/challenge-materials", "2027-02-05", "", "$10,000", "USD", "GLOBAL",
+  ["youth", "environment", "conservation", "video challenge"], "open",
+  "Youth aged 13 to 18 from any country submit a one-minute video with an idea to solve an environmental problem for a chance at an award of up to USD 10,000. Submissions due 5 Feb 2027, 11:59 pm EST. Winners announced May 2027."),
+ ("Boyd N. Lyon Scholarship 2027 — US$3,000 for Sea Turtle Research (Master's and PhD)",
+  "The Ocean Foundation / Boyd Lyon Sea Turtle Fund", "https://oceanfdn.org/boyd-n-lyon-scholarship-2027/",
+  "https://oceanfdn.org/wp-content/uploads/2026/11/RFP-2027-1.pdf", "2027-01-15", "", "$3,000", "USD", "WORLDWIDE",
+  ["sea turtles", "marine conservation", "scholarship", "student research"], "open",
+  "One merit-based scholarship award of USD 3,000 for a Master's or PhD student whose research focuses on sea turtles. Materials due 15 Jan 2027, 11:59 pm PT. Winner announced by 15 Apr 2027."),
+ ("ClimaFii Alliance Southeast Asia — Climate Enterprise Grants and Catalytic Support (Philippines, Indonesia)",
+  "Shell Foundation, Accion and Villgro Philippines", "https://villgrophilippines.org/climafii-alliance/",
+  "https://www.accion.org/news/shell-foundation-and-accion-expand-climafii-alliance-to-southeast-asia-with-villgro-philippines/",
+  "2027-01-05", "", "", "USD", "SOUTHEAST ASIA", ["climate", "SMEs", "climate finance", "agriculture", "fisheries"], "open",
+  "Call for applications from small and medium enterprises in the Philippines and Indonesia serving farmers and fishers. Up to 10 climate enterprises receive grant funding, low-cost loans and support to design responsible finance. Applications close 5 Jan 2027, 11:59 pm Philippine time. Grant size per enterprise was not stated on the funder pages reached."),
+ ("American Society of Mammalogists — Latin American Student Field Research Award (US$2,250)",
+  "American Society of Mammalogists", "https://www.mammalogy.org/committees/latin-american-fellowship", "",
+  "2027-03-01", "", "$2,250", "USD", "LATAM", ["mammals", "field research", "biodiversity", "students", "latin america"], "open",
+  "Annual award of USD 2,250 (six awards) for field research on natural history, conservation and ecology by graduate students who are citizens of Latin American countries. Applications and two recommendation letters due 1 March each year. The same page lists the USD 8,000 Oliver P. Pearson award for early-career researchers."),
+ ("The Earth Prize 2027 — US$100,000+ Shared Funding for Teen Environmental Solutions",
+  "The Earth Foundation", "https://www.theearthprize.org/", "https://theearthprize.pr.co/274900-registrations-closing-teenagers-worldwide-invited-to-join-100k-earth-prize-to-solve-our-toughest-eco-challenges/",
+  "2027-01-10", "", "$10,000", "USD", "GLOBAL", ["youth", "environment", "sustainability", "competition"], "open",
+  "Environmental sustainability competition for students aged 13 to 19 worldwide, alone or in teams of up to five. More than USD 100,000 in shared funding, with seven regional winners receiving USD 10,000 each. Registration closes Sunday 10 Jan 2027."),
+ ("EIT Food Empowering Women in Agrifood 2027-2028 — Implementing Participants (up to €120,000)",
+  "EIT Food (European Institute of Innovation and Technology)",
+  "https://www.eitfood.eu/open-calls/open-call-for-implementing-participants-of-the-empowering-women-in-agrifood-ewa-programme-2027-2028", "",
+  "2027-01-05", "", "€120,000", "EUR", "EU", ["women", "agrifood", "entrepreneurship", "food systems"], "open",
+  "Open call for organisations to run the Empowering Women in Agrifood programme in eligible RIS countries from Feb 2027 to Dec 2028. Funding up to EUR 120,000 per application for the Grow module and EUR 116,000 for Advance, EUR 1,556,000 in total. Deadline 5 Jan 2027."),
+ ("Royal Geographical Society Grants 2027 — Field Research and Expedition Awards (£700–£25,000)",
+  "Royal Geographical Society (with IBG)", "https://www.rgs.org/about-us/our-work/latest-news/apply-now-for-our-2027-grants", "",
+  "2027-01-08", "£700", "£25,000", "GBP", "GLOBAL", ["field research", "expeditions", "geography", "students", "exploration"], "open",
+  "Around 100 grants a year for field research and expeditions, from GBP 700 school awards to the GBP 25,000 Kensington Fieldwork Grant, including polar, aquatic and student awards. Deadlines run from 16 Nov 2026 to 8 Jan 2027, so check the list for each award; 8 Jan 2027 is the last."),
+ ("AGROECOLOGY Partnership 4th Co-funded Call — Research and Innovation Proposals (up to €150,000 per project, Ireland)",
+  "AGROECOLOGY Partnership / Irish Department of Agriculture, Food and the Marine",
+  "https://www.gov.ie/en/department-of-agriculture-food-and-the-marine/publications/4th-agroecology-partnership-co-funded-call-for-research-and-innovation-proposals/", "",
+  "2027-02-12", "", "€150,000", "EUR", "IE", ["agroecology", "research", "food systems", "climate"], "open",
+  "Fourth co-funded call for proposals (grant funding) for research and innovation on systemic agroecological transitions, sustainable agriculture and climate resilience. Irish funding of EUR 600,000 with a maximum of EUR 150,000 per project. Two stages: pre-proposals due 12 Feb 2027, full proposals 7 Jul 2027. National eligibility rules apply."),
+ ("The Liveability Challenge 2027 — over S$5.5 Million for Climate, Cool Earth and Ocean Solutions",
+  "Temasek Foundation", "https://www.theliveabilitychallenge.org/participate",
+  "https://intdevalliance.scot/membership/funding-update/the-liveability-challenge/", "2027-02-12", "", "S$5,500,000", "SGD", "SOUTHEAST ASIA",
+  ["climate tech", "decarbonisation", "ocean", "innovation prize", "cities"], "open",
+  "Tenth edition: more than SGD 5.5 million in grants, investment and support for proven (TRL 6+) solutions in Decarbonisation, Cool Earth and Oceans, for cities in the tropics. The top Oceans solution gets SGD 1 million. Closing date 12 Feb 2027 is from a partner listing; the organiser pages reached did not repeat it."),
+ ("Phipps Botany in Action Fellowship 2027 — Plant Science and Tropical Forest Research",
+  "Phipps Conservatory and Botanical Gardens", "https://www.phipps.conservatory.org/green-innovation/for-the-world/botany-in-action/call-for-proposals",
+  "https://www.phipps.conservatory.org/assets/documents/Phipps_BIA_CFP_2027_revised.pdf", "2027-01-08", "", "", "USD", "US",
+  ["plant science", "tropical forests", "fellowship", "PhD students"], "open",
+  "One-year fellowship grant (renewable up to three years) funding research and educational outreach for PhD students at US institutions doing plant-based research for biodiversity and forest conservation, with preference for southwest Pennsylvania or tropical forests. Proposals due 8 Jan 2027, 11:59 pm EST. Award size was not stated on the pages reached."),
+ ("Echoing Green Fellowship — Talent Platform for Social and Climate Entrepreneurs",
+  "Echoing Green", "https://echoinggreen.org/fellowship/talent-platform/", "", "2027-03-31", "", "", "USD", "GLOBAL",
+  ["fellowship", "social entrepreneurs", "climate", "leadership"], "open",
+  "Free, year-round Talent Platform that is now the only route into the Echoing Green Fellowship for leaders solving major social and environmental problems worldwide. Submit by 31 Mar 2027 for the first intake window (April 2027), later windows quarterly. Fellowship amount was not stated on the page."),
+ ("WWF Russell E. Train Fellowship 2027 — Human-Elephant Conflict, Uganda (Master's)",
+  "WWF Education for Nature / Kolschowsky Foundation", "https://www.worldwildlife.org/our-work/science/russell-e-train-education-for-nature/russell-e-train-fellowships/",
+  "https://assets.worldwildlife.org/www-prd/documents/2027_Uganda_Guidelines.pdf", "2026-12-15", "", "", "USD", "UG",
+  ["wildlife", "human-wildlife conflict", "fellowship", "elephants", "conservation"], "open",
+  "Master's fellowship grant for wildlife conservation: students enrolled in or admitted to a Ugandan institution researching solutions to human-elephant conflict and biodiversity protection near Murchison Falls. Applications close 15 Dec 2026, 11:59 pm US Eastern. Contracts April 2027. Award amount not stated on the pages reached."),
+ ("FutureFoodS Third Joint Call 2027 — Sustainable Food Systems Research (about €39 million)",
+  "FutureFoodS partnership (Horizon Europe co-funded)",
+  "https://transition-pathways.europa.eu/agri-food/funding-calls/futurefoods-announces-third-joint-call-sustainable-food-systems", "",
+  "2027-01-13", "", "", "EUR", "EU", ["food systems", "research", "innovation", "sustainability"], "open",
+  "Third joint transnational call for proposals (research grant funding) on sustainable food systems: trusted food value chains, consumer agency and innovative processing for climate and sustainability goals. Indicative budget about EUR 39 million for research institutes, enterprises and public bodies. Pre-proposals due 13 Jan 2027, 13:00 CET; full proposals 30 Jun 2027. Per-project size not stated."),
+ ("Explorers Club Impact Grants — US$10,000–$25,000 for Field Exploration and Conservation (rolling)",
+  "The Explorers Club", "https://www.explorers.org/grants/explorers-club-impact-grants/", "", "", "$10,000", "$25,000", "USD", "GLOBAL",
+  ["exploration", "field research", "conservation", "storytelling"], "unknown",
+  "Awards typically USD 10,000 to 25,000 for explorers aged 21 and over across disciplines. Applications are rolling: those submitted from 1 Nov 2026 to 30 Aug 2027 are reviewed in the autumn 2027 cycle with decisions by December 2027."),
+ ("Wild Animal Health Fund 2027 Research Grants — up to US$20,000 for Zoo and Wildlife Health",
+  "Wild Animal Health Fund", "https://wildanimalhealthfund.org/researcher-info/", "", "", "$7,500", "$20,000", "USD", "GLOBAL",
+  ["wildlife health", "zoo animals", "veterinary research", "conservation"], "unknown",
+  "Research grants for zoo and wildlife veterinarians: standard grants up to USD 20,000 and small grants up to USD 7,500 for pilots and trainee-led projects. The 2027 grant program is accepting proposals; the closing date was not stated on the page reached."),
+ ("Nagao NEF CGF Programme — Capacity Building Grants for Young Scientists (Asia-Pacific)",
+  "Nagao Natural Environment Foundation", "https://www.nagaofoundation.or.jp/e/research/cgf.html", "", "", "", "", "JPY", "ASIA",
+  ["young scientists", "wildlife", "ecosystem conservation", "capacity building"], "unknown",
+  "Commemorative Grant Fund supporting young scientists in developing countries of the Asia-Pacific region to become internationally active researchers in wildlife and ecosystem conservation. Grant amount and duration vary with the applicant's qualifications; deadlines are in the latest guidelines."),
+ ("African Wildlife Foundation Geospatial Leaders Fellowship 2027 — Fully Funded GIS Conservation Fellowship (Africa)",
+  "African Wildlife Foundation (AWF)", "https://www.awf.org/pressroom/awf-launches-geospatial-leaders-fellowship-africas-conservation-innovators",
+  "https://yuthaxis.com/2026/11/05/awf-geospatial-leaders-fellowship/", "2026-12-14", "", "", "USD", "AFRICA",
+  ["GIS", "conservation", "fellowship", "youth", "wildlife"], "open",
+  "Fully funded 10-month fellowship grant with a monthly stipend for African citizens under 35 with GIS or environmental experience, in Tanzania, Rwanda, Ethiopia, Uganda, DRC, Cameroon, Sierra Leone, South Africa, Senegal, Tunisia and Kenya. Closing date 14 Dec 2026 comes from four secondary listings; the AWF page reached is the 2025 launch notice and has no date."),
+ ("The Amplifier 26/27 — Mentorship and Catalytic Funding from S$100,000 for Impact Companies in Asia",
+  "Philanthropy Asia Alliance / Capital Innovation for Impact (CIIP)",
+  "https://philanthropyasiaalliance.org/media-centre/media-releases/amplifier-26-27-calls-for-solutions-in-resilient-water-systems--digital-access-and-financial-inclusion--and-inclusive-employment-and-essential-services", "",
+  "", "S$100,000", "", "SGD", "ASIA", ["climate adaptation", "water", "impact companies", "mentorship"], "unknown",
+  "Third edition call for applications in climate-adaptive water systems and two other tracks. Up to nine companies get a 12-month mentorship programme, and qualifying mentees receive catalytic funding starting from SGD 100,000 each. The closing date was not stated on the press release."),
+]
+
+
+async def _build_curated(session, rows, source_name):
+    """Shared builder for curated rows: live funder-page check + make_grant."""
     grants = []
     for (title, funder, link, src, dl, amin, amax, cur, country, cats,
-         status, desc) in _INTL_2026_ROWS:
-        live_dl = None
+         status, desc) in rows:
         html = await fetch(session, link)
         if html:
             text = extract_body_text(BeautifulSoup(html, "lxml")) or ""
@@ -4859,15 +4957,31 @@ async def fetch_intl_curated_2026(session):
             if closed:
                 status = "closed"
             elif live_dl and dl and live_dl != dl:
-                logging.warning(f"intl_curated: {title[:50]} deadline "
+                logging.warning(f"{source_name}: {title[:50]} deadline "
                                 f"static={dl} live={live_dl}")
         grants.append(make_grant(
-            title=title, source_name="intl-curated", url=link,
+            title=title, source_name=source_name, url=link,
             description=desc, funder=funder, deadline=dl,
             amount_min=amin, amount_max=amax, currency=cur,
             country=country, language="en", status=status,
             categories=cats, grant_link=link, source_link=src or link))
+    return grants
+
+
+async def fetch_intl_curated_2026(session):
+    """Curated international calls (IKI, PADI, CORDAP, MSC, IWT, Rainforest
+    Trust, AYCF, ...). Static, source-verified fields, plus a live check of
+    each funder page: a page that now reads closed/expired demotes the row,
+    and a different live date is logged for review. v2.7."""
+    grants = await _build_curated(session, _INTL_2026_ROWS, "intl-curated")
     console.print(f"  [cyan]intl-curated[/] → {len(grants)}")
+    return grants
+
+
+async def fetch_intl_curated_2026_b(session):
+    """Second curated batch (ocean, youth, research, EU/Asia programmes)."""
+    grants = await _build_curated(session, _INTL_2026_ROWS_B, "intl-curated-b")
+    console.print(f"  [cyan]intl-curated-b[/] → {len(grants)}")
     return grants
 
 
@@ -5470,6 +5584,7 @@ ALL_SOURCES = {
     # New foundations
     "pollination":    fetch_pollination_project,
     "intl_curated":   fetch_intl_curated_2026,
+    "intl_curated_b": fetch_intl_curated_2026_b,
     "globalgiving":   fetch_globalgiving,
     "nordic":         fetch_nordic_funding,
     "oceania":        fetch_oceania,

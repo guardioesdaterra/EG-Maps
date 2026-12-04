@@ -572,4 +572,24 @@ for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in 
 assert G.extract_deadline("501(c)(3) EIN 84-2151545 Get in touch") == ""
 print("OK intl_curated static rows:", len(_rows))
 
+# ── intl_curated_b (second batch) ──
+assert "intl_curated_b" in G.ALL_SOURCES
+assert len(G._INTL_2026_ROWS_B) >= 20, len(G._INTL_2026_ROWS_B)
+_all_urls = [r[2] for r in G._INTL_2026_ROWS + G._INTL_2026_ROWS_B]
+assert len(_all_urls) - len(set(_all_urls)) <= 1, "unexpected duplicate funder URLs"  # RT rows were merged
+for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in G._INTL_2026_ROWS_B:
+    _g = G.make_grant(title=_t, source_name="intl-curated-b", url=_link, description=_desc,
+                      funder=_f, deadline=_dl, amount_min=_amin, amount_max=_amax,
+                      currency=_cur, country=_ctry, language="en", status=_st,
+                      categories=_cats, grant_link=_link, source_link=_src or _link)
+    assert len(_t) >= 15 and _f and len(_desc) >= 80 and _cats, _t
+    assert G.is_valid_grant_url(_link), _link
+    assert G.GRANT_TERMS_RE.search(f"{_t} {_desc} {_f}"), _t
+    if _dl:
+        assert len(_dl) == 10 and _dl > _today and _st == "open", (_t, _dl)
+    else:
+        assert _st == "unknown", _t
+    assert G.temporal_exclude_reason(_g) is None, _t
+print("OK intl_curated_b static rows:", len(G._INTL_2026_ROWS_B))
+
 print("ALL GRANTS GATE TESTS PASSED")

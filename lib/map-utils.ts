@@ -14,7 +14,7 @@ import type { ProjectData, Species } from './types'
 import type { CrewRegionData, CrewLocation } from './crew-data'
 import { isMilitaryInterest as _isMilitaryInterest, isHighEnvRisk as _isHighEnvRisk, isSuspiciousBasic, buildAnmVerifyUrl, buildClaimReportMailtoUrl, type SpeculatorIndexEntry } from './observatory-analysis'
 import { escapeHtml as _escapeHtml, formatCompact } from './utils'
-import { getPreviewImageUrl, getProjectPlaceholder, getMarkerPlaceholder } from './image-utils'
+import { getPreviewImageUrl, getProjectPlaceholder, getMarkerPlaceholder, SPECIES_IMAGE_BASE } from './image-utils'
 
 export type { Species }
 export const escapeHtml = _escapeHtml
@@ -237,8 +237,7 @@ export function buildSpeciesPopupHTML(species: Species, translations?: SpeciesPo
       const filename = species.imageUrl.replace(/^\//, '')
       const basename = filename.split('/').pop() || filename
       const name = basename.replace(/\.[^.]+$/, '')
-      const prefix = baseURL && baseURL !== '/' ? baseURL : '/'
-      thumbUrl = `${prefix}images/species/thumb/${name}_full.webp`
+      thumbUrl = `${SPECIES_IMAGE_BASE}${name}_full.webp`
     } else if (species.imageUrl.includes('commons.wikimedia.org/wiki/Special:FilePath/')) {
       const filename = species.imageUrl.split('/Special:FilePath/')[1]
       if (filename) {

@@ -58,6 +58,9 @@ export function getProjectPlaceholder(title: string): string {
   return 'Default'
 }
 
+/** Species images live in their own repo (guardioesdaterra/EG-Maps-images, served by Pages). */
+export const SPECIES_IMAGE_BASE = 'https://guardioesdaterra.github.io/EG-Maps-images/thumb/'
+
 interface CacheEntry {
   url: string
   timestamp: number
@@ -78,8 +81,7 @@ function getThumbnailPath(originalUrl: string, width: number, baseURL?: string):
   const filename = originalUrl.replace(/^\//, '')
   const basename = filename.split('/').pop() || filename
   const name = basename.replace(/\.[^.]+$/, '')
-  const prefix = baseURL && baseURL !== '/' ? baseURL : '/'
-  return `${prefix}images/species/thumb/${name}.webp`
+  return `${SPECIES_IMAGE_BASE}${name}.webp`
 }
 
 export function getThumbnailUrl(originalUrl: string, width: number, baseURL?: string): string {
@@ -121,12 +123,7 @@ export function getPopupImageUrl(originalUrl: string, baseURL?: string): string 
     const filename = originalUrl.replace(/^\//, '')
     const basename = filename.split('/').pop() || filename
     const name = basename.replace(/\.[^.]+$/, '')
-    const prefix = baseURL && baseURL !== '/' ? baseURL : '/'
-    const fullUrl = `${prefix}images/species/thumb/${name}_full.webp`
-    const thumbUrl = `${prefix}images/species/thumb/${name}.webp`
-    
-    // Try to detect if _full exists, if not use regular thumb
-    return fullUrl
+    return `${SPECIES_IMAGE_BASE}${name}_full.webp`
   }
   return getThumbnailUrl(originalUrl, POPUP_THUMB_SIZE, baseURL)
 }

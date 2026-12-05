@@ -174,6 +174,21 @@ const CREW_PAINT_RESET: Record<string, { prop: 'circle-opacity' | 'text-opacity'
 const DEFAULT_CENTER: [number, number] = [0, 20]
 const DEFAULT_ZOOM = 2.5
 
+/**
+ * Multiply a layer's base opacity by the region dim factor.
+ * MapLibre only allows ["zoom"] as the input of a TOP-LEVEL interpolate/step, so a
+ * a zoom interpolate cannot sit inside ["*", ...]. For those, the factor is pushed into
+ * every stop output instead: ["interpolate", ["linear"], ["zoom"], z, ["*", out, factor], ...].
+ */
+export function withRegionDim(base: unknown, factor: unknown): unknown {
+  if (Array.isArray(base) && base[0] === 'interpolate') {
+    const out: unknown[] = base.slice(0, 3)
+    for (let i = 3; i < base.length; i += 2) out.push(base[i], ['*', base[i + 1], factor])
+    return out
+  }
+  return ['*', base, factor]
+}
+
 /* ── composable ─────────────────────────────────────────────────────── */
 
 export function useCrewPostMessage(
@@ -271,7 +286,7 @@ export function useCrewPostMessage(
       }
 
       // ── Apply region filter (dim non-matching, keep zoom fading) ──
-      m.setPaintProperty(layerId, reset.prop, ['*', reset.value, matchExpr])
+      m.setPaintProperty(layerId, reset.prop, withRegionDim(reset.value, matchExpr))
     }
   }
 

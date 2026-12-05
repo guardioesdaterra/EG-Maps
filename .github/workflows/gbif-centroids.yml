@@ -1,0 +1,44 @@
+# Manual only. dry-run queries GBIF and uploads the result; apply also pushes a branch with new pins.
+# Never merges anything and never touches the database.
+name: 🌍 GBIF species centroids (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (no species file changes) or apply (push branch gbif/centroids-applied)'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options: [dry-run, apply]
+
+permissions:
+  contents: write
+
+jobs:
+  gbif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Query GBIF
+        run: node scripts/gbif-species-centroids.mjs
+        env:
+          MODE: ${{ inputs.mode }}
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: gbif-centroids-${{ inputs.mode }}
+          path: public/data/species/gbif-centroids.json
+      - name: Push branch (apply only)
+        if: inputs.mode == 'apply'
+        run: |
+          git config user.name guardioesdaterra
+          git config user.email guardioesdaterra@users.noreply.github.com
+          git checkout -b gbif/centroids-applied
+          git add -A public/data/species
+          git commit -m "Use GBIF occurrence centroids for species pins"
+          git push origin gbif/centroids-applied

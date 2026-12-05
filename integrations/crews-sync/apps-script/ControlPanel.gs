@@ -87,9 +87,18 @@ function PANEL_HTML_() {
   "    step('Export: building final file',92);var f=await call('ui_exportFinish',s.folderId,s.stamp);logs(f.log);",
   "    step('Export: done in '+Math.round((Date.now()-t0)/1000)+'s',100);",
   "    $('res').innerHTML='<div class=\"ok\">Export finished</div><div>File: '+esc(f.name)+' ('+f.sizeKb+' KB)</div>'+",
-  "      '<div><a target=\"_blank\" href=\"'+f.downloadUrl+'\">Download JSON</a> | <a target=\"_blank\" href=\"'+f.url+'\">Open in Drive</a> | <a target=\"_blank\" href=\"'+f.folderUrl+'\">Folder</a></div>';",
+  "      '<div><button id=\"dl\" type=\"button\">Save JSON to my computer</button> <button id=\"cp\" type=\"button\">Copy JSON</button> <span id=\"dls\"></span></div>'+",
+  "      '<div><a target=\"_blank\" href=\"'+f.url+'\">Open in Drive</a> | <a target=\"_blank\" href=\"'+f.folderUrl+'\">Folder</a> | <a target=\"_blank\" href=\"'+f.downloadUrl+'\">Drive download link</a></div>';",
+  "    $('dl').onclick=function(){fetchAll(f.id,f.name,false)};$('cp').onclick=function(){fetchAll(f.id,f.name,true)};",
   "  }catch(e){fail(e);return}",
   "  busy(false);",
+  "}",
+  "async function fetchAll(id,name,copy){",
+  "  var st=$('dls');try{var off=0,total=1,parts=[];while(off<total){var r=await call('ui_readChunk',id,off,300000);total=r.total;parts.push(r.text);off+=300000;st.textContent=Math.min(100,Math.round(off/total*100))+'%'}",
+  "    var txt=parts.join('');",
+  "    if(copy){var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);st.textContent=ok?'copied '+txt.length+' chars':'copy blocked, use Save';return}",
+  "    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);st.textContent='saved '+txt.length+' chars (if nothing downloaded, use Copy JSON or Open in Drive)'}",
+  "  catch(e){st.textContent='failed: '+(e&&e.message?e.message:e)}",
   "}",
   "function summaryTable(s,label){",
   "  var rows=[['Would create (in sheet, not in DB)',s.to_insert],['Matched',s.matched],['Ambiguous',s.ambiguous],['Missing from sheet (in DB only)',s.db_without_sheet_row],['Duplicates in sheet',s.sheet_duplicates],['Duplicates in DB',s.db_duplicates],['DB rows that are not crews (headers/totals)',s.db_non_crew_rows]];",
@@ -101,7 +110,7 @@ function PANEL_HTML_() {
   "  reset();busy(true);lastDryOk=false;",
   "  try{",
   "    step('Dry run: reading all tabs',10);var d=await call('ui_syncDry');logs(d.log);",
-  "    counters({tabs_read:d.tabs.length,crew_rows:d.crews,section_rows:d.skippedRows});",
+  "    counters({tabs_read:d.tabs.length,crew_rows:d.crews,section_rows:d.skippedRows,ambiguous_rows:d.ambiguousRows,copies_dropped:d.copiesDropped});",
   "    step('Dry run: done',100);",
   "    $('res').innerHTML=summaryTable(d.summary,'Dry run result (nothing written)');",
   "    lastDryOk=true;",
@@ -172,8 +181,14 @@ function ui_exportFinish(folderId, stamp) {
   xlog_('FILE name=' + file.getName() + ' id=' + file.getId() + ' size=' + file.getSize() + ' bytes');
   xlog_('FILE URL: ' + file.getUrl());
   xlog_('(the part_NN.json files in the folder are intermediate; you can ignore them)');
-  return { name: file.getName(), sizeKb: Math.round(file.getSize() / 1024), url: file.getUrl(),
+  return { id: file.getId(), name: file.getName(), sizeKb: Math.round(file.getSize() / 1024), url: file.getUrl(),
     downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId(), folderUrl: folder.getUrl(), log: EXPORT_LOG_ };
+}
+
+/** Reads a slice of an export file so the sidebar can build the download in the browser (no Drive download page involved). */
+function ui_readChunk(fileId, offset, len) {
+  var txt = DriveApp.getFileById(fileId).getBlob().getDataAsString();
+  return { total: txt.length, text: txt.substr(offset, len) };
 }
 
 // ---- sync
@@ -184,7 +199,9 @@ function ui_syncDry() {
   xlog_('Dry run: reading all tabs');
   var read = readAllTabs_();
   read.tabs.forEach(function (x) { xlog_('tab "' + x.tab + '": ' + (x.skipped ? 'SKIPPED (' + x.skipped + ')' : 'header row ' + x.headerRow + ', crew rows ' + x.crewRows + ', mapped ' + x.mapped.join(','))); });
-  xlog_('crew rows total=' + read.crews.length + ', section-header rows=' + read.skippedRows.length);
+  xlog_('crew rows total=' + read.crews.length + ', skipped rows (section headers, totals, markers)=' + read.skippedRows.length + ', ambiguous rows=' + read.ambiguous.length + ', cross-tab copies dropped=' + read.duplicates.length);
+  listIf_('sheet rows that are NOT synced (ambiguous: fix in the sheet)', read.ambiguous);
+  listIf_('copies dropped (same name + country + lead as an earlier tab)', read.duplicates);
   xlog_('Calling edge function: reconcile (read-only)');
   var diff = call_('reconcile', { crews: payload_(read) });
   xlog_('summary: ' + JSON.stringify(diff.summary));
@@ -196,7 +213,7 @@ function ui_syncDry() {
   logRun_('dry-run (panel)', read, diff);
   PropertiesService.getDocumentProperties().setProperty('LAST_DRY', JSON.stringify({ at: Date.now(), clean: !!diff.summary.zero_dup_zero_missing }));
   xlog_('Dry run done in ' + (Date.now() - t) + 'ms. Nothing was written.');
-  return { tabs: read.tabs, crews: read.crews.length, skippedRows: read.skippedRows.length, summary: Object.assign({ matched: diff.summary.matched }, diff.summary), log: EXPORT_LOG_ };
+  return { tabs: read.tabs, crews: read.crews.length, skippedRows: read.skippedRows.length, ambiguousRows: read.ambiguous.length, copiesDropped: read.duplicates.length, summary: Object.assign({ matched: diff.summary.matched }, diff.summary), log: EXPORT_LOG_ };
 }
 
 function listIf_(label, arr) {

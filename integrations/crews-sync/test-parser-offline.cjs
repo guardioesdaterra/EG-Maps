@@ -3,7 +3,7 @@ const d=JSON.parse(fs.readFileSync(process.argv[2]||'export.json'));
 const base=__dirname+'/apps-script/';
 let src=fs.readFileSync(base+'CrewsSync.gs','utf8');
 const si=fs.readFileSync(base+'SheetInspector.gs','utf8');
-const grab=n=>{const i=si.indexOf('function '+n+'(');let k=si.indexOf('{',i),dep=0,j=k;for(;j<si.length;j++){if(si[j]=='{')dep++;if(si[j]=='}'){dep--;if(!dep)break}}return si.slice(i,j+1)};
+const grab=n=>{const i=si.indexOf('function '+n+'(');const k=si.indexOf('{',i),dep=0,j=k;for(;j<si.length;j++){if(si[j]=='{')dep++;if(si[j]=='}'){dep--;if(!dep)break}}return si.slice(i,j+1)};
 src+=grab('detectHeaderRow_')+grab('richLinks_');
 const sheets=d.sheets.map(s=>{
   const disp=Array.from({length:s.rows},()=>Array(s.cols).fill(''));const lk={};

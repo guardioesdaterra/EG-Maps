@@ -24,7 +24,7 @@
           <div class="toast__icon" aria-hidden="true">
             <span v-if="toast.kind === 'success'">✓</span>
             <span v-else-if="toast.kind === 'warning'">⚠</span>
-            <span v-else-if="toast.kind === 'error'">✕</span>
+            <Icon v-else-if="toast.kind === 'error'" name="tabler:x" class="eg-close-icon" />
             <span v-else>ℹ</span>
           </div>
           <div class="toast__body">
@@ -45,7 +45,7 @@
             :aria-label="t('general.close')"
             @click="dismiss(toast.id)"
           >
-            ×
+            <Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" />
           </button>
         </div>
       </TransitionGroup>

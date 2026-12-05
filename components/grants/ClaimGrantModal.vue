@@ -8,7 +8,7 @@
               <h3 class="claim-modal-title">{{ t('grantsPortal.claimModalTitle') }}</h3>
               <p class="claim-modal-subtitle">{{ t('grantsPortal.claimModalSubtitle') }}</p>
             </div>
-            <button class="claim-close-btn" @click="$emit('close')" aria-label="Close">✕</button>
+            <button class="claim-close-btn" @click="$emit('close')" aria-label="Close"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
 
           <div class="claim-modal-body">

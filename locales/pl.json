@@ -289,7 +289,27 @@
     "about": "O gatunku",
     "ecosystem": "Ekosystem",
     "actions": "Działania",
-    "iucnProfile": "Profil IUCN"
+    "iucnProfile": "Profil IUCN",
+    "habitats": {
+      "Forest": "Las",
+      "Island": "Wyspa",
+      "Mountain": "Góry",
+      "Desert": "Pustynia",
+      "Wetland": "Mokradła",
+      "Freshwater": "Słodkowodne",
+      "Grassland": "Łąki",
+      "Marine": "Morskie",
+      "Alpine": "Alpejskie"
+    },
+    "threats": {
+      "Climate change": "Zmiana klimatu",
+      "Poaching": "Kłusownictwo",
+      "Invasive species": "Gatunki inwazyjne",
+      "Pollution": "Zanieczyszczenie",
+      "Disease": "Choroby",
+      "Habitat loss": "Utrata siedlisk",
+      "Bycatch": "Przyłów"
+    }
   },
   "crews": {
     "activeCrews": "Aktywne drużyny",

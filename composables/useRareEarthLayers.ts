@@ -813,9 +813,6 @@ export function addRareEarthConflictSites(map: MapLibreMap) {
  * Each level auto-switches based on zoom to show appropriate detail.
  */
 export function addWaterBasinsLayers(map: MapLibreMap, basinsL2: GeoJSON.FeatureCollection | null, basinsL3: GeoJSON.FeatureCollection | null, basinsL4: GeoJSON.FeatureCollection | null, basinsL5: GeoJSON.FeatureCollection | null, basinsL6: GeoJSON.FeatureCollection | null) {
-  if (!basinsL2?.features?.length && !basinsL3?.features?.length && !basinsL4?.features?.length && !basinsL5?.features?.length && !basinsL6?.features?.length) return
-  if (map.getSource(REE_SOURCE_BASINS)) return
-
   // Combine all basin levels into one source with a 'nivel' property for filtering
   const allFeatures: GeoJSON.Feature[] = []
   const addWithLevel = (fc: GeoJSON.FeatureCollection | null, nivel: number) => {
@@ -830,6 +827,15 @@ export function addWaterBasinsLayers(map: MapLibreMap, basinsL2: GeoJSON.Feature
   addWithLevel(basinsL4, 4)
   addWithLevel(basinsL5, 5)
   addWithLevel(basinsL6, 6)
+
+  if (!allFeatures.length) return
+  // Source already on the map (deep levels L5/L6 can arrive later via
+  // loadDeepBasins): merge into the existing source instead of skipping.
+  const existingSource = map.getSource(REE_SOURCE_BASINS) as maplibregl.GeoJSONSource | undefined
+  if (existingSource) {
+    existingSource.setData({ type: 'FeatureCollection', features: allFeatures })
+    return
+  }
 
   map.addSource(REE_SOURCE_BASINS, { type: 'geojson', data: { type: 'FeatureCollection', features: allFeatures } })
 

@@ -378,7 +378,7 @@
                     :aria-label="t('observatory.v2.panel.searchClear')"
                     @click="onUpdateSearchTerm('')"
                   >
-                    <Icon name="tabler:trash-x" />
+                    <Icon name="tabler:x" />
                   </button>
                 </div>
                 <!-- Claim suggestions (fly on click / Enter) -->

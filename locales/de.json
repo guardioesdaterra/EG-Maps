@@ -289,7 +289,27 @@
     "about": "Über",
     "ecosystem": "Ökosystem",
     "actions": "Aktionen",
-    "iucnProfile": "IUCN-Profil"
+    "iucnProfile": "IUCN-Profil",
+    "habitats": {
+      "Forest": "Wald",
+      "Island": "Insel",
+      "Mountain": "Gebirge",
+      "Desert": "Wüste",
+      "Wetland": "Feuchtgebiet",
+      "Freshwater": "Süßwasser",
+      "Grassland": "Grasland",
+      "Marine": "Meer",
+      "Alpine": "Alpin"
+    },
+    "threats": {
+      "Climate change": "Klimawandel",
+      "Poaching": "Wilderei",
+      "Invasive species": "Invasive Arten",
+      "Pollution": "Verschmutzung",
+      "Disease": "Krankheit",
+      "Habitat loss": "Lebensraumverlust",
+      "Bycatch": "Beifang"
+    }
   },
   "crews": {
     "activeCrews": "Aktive Crews",

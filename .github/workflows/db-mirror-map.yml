@@ -1,0 +1,39 @@
+# One-off: mirror static map data into Supabase (owner-approved). Manual only.
+# dry-run is read-only. apply snapshots first, writes, re-reads to verify. Never deletes.
+name: 🗄️ DB mirror · map data (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (read-only) or apply'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options: [dry-run, apply]
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Mirror
+        run: node scripts/mirror-map-to-db.mjs
+        env:
+          MODE: ${{ inputs.mode }}
+          SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Snapshot artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-mirror-snapshot-${{ inputs.mode }}
+          path: db-mirror-snapshot.json
+          if-no-files-found: ignore

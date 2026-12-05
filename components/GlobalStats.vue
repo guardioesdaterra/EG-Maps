@@ -42,7 +42,7 @@
           @click="closePanel"
           :title="t('stats.close')"
         >
-          <Icon name="tabler:trash-x" :class="isMobile ? 'h-5 w-5' : 'h-4 w-4'" />
+          <Icon name="tabler:x" :class="isMobile ? 'h-5 w-5' : 'h-4 w-4'" />
         </UiButton>
       </div>
     </div>

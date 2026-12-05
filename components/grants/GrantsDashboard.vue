@@ -38,7 +38,7 @@
               :aria-label="t('grantsPortal.clearSearch')"
               :title="t('grantsPortal.clearSearch')"
               @click="$emit('update:searchQuery', '')"
-            >✕</button>
+            ><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
           <template v-if="user">
             <div v-if="isManager" class="gstore-create-btn" role="button" tabindex="0" @click="emit('open-create-grant')" @keydown.enter="emit('open-create-grant')" :aria-label="t('grantsPortal.createGrant')">

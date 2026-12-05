@@ -106,7 +106,7 @@
         @click="tileProvider.toggleProvider()"
       >
         <span class="obs-menu-btn__wrap">
-          <Icon :name="tileProvider.isFallback.value ? 'tabler:mountain' : 'gis:satellite'" />
+          <Icon :name="tileProvider.isFallback.value ? 'tabler:satellite' : 'gis:satellite'" />
           <span v-if="tileProvider.autoFallback.value" class="obs-menu-btn__dot" aria-hidden="true" />
         </span>
       </button>

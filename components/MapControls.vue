@@ -58,7 +58,7 @@
           <UiButton
             variant="outline"
             size="icon"
-            :class="`map-tool-button ${showConnections ? 'map-tool-button-active' : ''} map-tool-button-bg`"
+            :class="`map-tool-button ${showConnections ? 'map-tool-button-active' : ''}`"
             @click="emit('toggle-connections')"
             :aria-label="showConnections ? t('mapControls.hideConnections') : t('mapControls.showConnections')"
             :aria-pressed="showConnections"
@@ -75,7 +75,7 @@
           <UiButton
             variant="outline"
             size="icon"
-            :class="`map-tool-button ${hexGridMode !== 'off' ? 'map-tool-button-active' : ''} map-tool-button-bg`"
+            :class="`map-tool-button ${hexGridMode !== 'off' ? 'map-tool-button-active' : ''}`"
             @click="emit('toggle-hex-grid')"
             :aria-label="hexGridModeLabel"
             :aria-pressed="hexGridMode !== 'off'"
@@ -92,7 +92,7 @@
           <UiButton
             variant="outline"
             size="icon"
-            :class="`map-tool-button ${showStylePanel ? 'map-tool-button-active' : ''} map-tool-button-bg`"
+            :class="`map-tool-button ${showStylePanel ? 'map-tool-button-active' : ''}`"
             @click="showStylePanel = !showStylePanel"
             :aria-label="`${t('mapControls.basemapStyle')}: ${t(currentStyleDef.labelKey)}`"
             :aria-expanded="showStylePanel"
@@ -226,7 +226,7 @@
           <div class="flex items-center gap-1">
             <span class="text-[clamp(10px,1.5vw,13px)] text-[var(--text-muted)] hidden sm:inline">ESC</span>
             <UiButton variant="ghost" size="icon" class="h-6 w-6 text-[var(--text-muted)] hover:text-[var(--text-primary)]" @click="closeSearch" :aria-label="t('general.close')">
-              <Icon name="tabler:trash-x" class="h-4 w-4" />
+              <Icon name="tabler:x" class="h-4 w-4" />
             </UiButton>
           </div>
         </div>
@@ -256,7 +256,7 @@
               @click="clearSearch"
               :aria-label="t('observatory.clearSearch')"
             >
-              <Icon name="tabler:trash-x" class="h-4 w-4" />
+              <Icon name="tabler:x" class="h-4 w-4" />
             </button>
           </div>
           <UiButton
@@ -895,14 +895,3 @@ function closeSearch() {
 }
 
 </script>
-
-<style scoped>
-.map-tool-button-bg {
-  background: rgba(0, 0, 0, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-}
-.map-tool-button-bg:hover {
-  background: rgba(0, 0, 0, 0.9) !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-}
-</style>

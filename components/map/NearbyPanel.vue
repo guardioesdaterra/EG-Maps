@@ -14,7 +14,7 @@
         <p class="nearby-eyebrow">{{ t('mapControls.nearbyPanel.eyebrow') }}</p>
         <h2 id="nearby-title">{{ t('mapControls.nearbyPanel.title') }}</h2>
       </div>
-      <button type="button" class="nearby-close" :aria-label="t('general.close')" @click="$emit('close')">×</button>
+      <button type="button" class="nearby-close" :aria-label="t('general.close')" @click="$emit('close')"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
     </header>
 
     <div v-if="!hasLocation" class="nearby-consent">

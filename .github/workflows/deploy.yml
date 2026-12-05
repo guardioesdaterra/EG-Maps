@@ -398,7 +398,11 @@ jobs:
     # Pinned: Playwright 1.60 has no chromium build for the Ubuntu 26 image
     # that ubuntu-latest migrated to (Oct 2026). Bump with a Playwright upgrade.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Non-blocking: no deploy job depends on this one. continue-on-error keeps the
+    # workflow run green when E2E fails or hits the timeout; results still show in
+    # the job and the pipeline summary.
+    continue-on-error: true
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
 

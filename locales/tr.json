@@ -289,7 +289,27 @@
     "about": "Hakkında",
     "ecosystem": "Ekosistem",
     "actions": "Eylemler",
-    "iucnProfile": "IUCN Profili"
+    "iucnProfile": "IUCN Profili",
+    "habitats": {
+      "Forest": "Orman",
+      "Island": "Ada",
+      "Mountain": "Dağ",
+      "Desert": "Çöl",
+      "Wetland": "Sulak alan",
+      "Freshwater": "Tatlı su",
+      "Grassland": "Otlak",
+      "Marine": "Deniz",
+      "Alpine": "Alpin"
+    },
+    "threats": {
+      "Climate change": "İklim değişikliği",
+      "Poaching": "Kaçak avcılık",
+      "Invasive species": "İstilacı türler",
+      "Pollution": "Kirlilik",
+      "Disease": "Hastalık",
+      "Habitat loss": "Habitat kaybı",
+      "Bycatch": "Yan avlanma"
+    }
   },
   "crews": {
     "activeCrews": "Aktif Ekipler",

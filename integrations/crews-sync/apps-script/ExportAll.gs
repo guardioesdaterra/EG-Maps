@@ -1,5 +1,6 @@
 /**
- * ExportAll.gs - read-only full export of the spreadsheet. No dialogs, no UI.
+ * ExportAll.gs - read-only full export of the spreadsheet (headless, verbose log).
+ * The visual panel (ControlPanel.gs) uses exportSheet_ from this file.
  *
  * USE:
  *  1. Extensions > Apps Script: paste this file (works alone), save.
@@ -15,15 +16,6 @@
  * counts, timings, file size, file id, URL). Errors are logged with the full stack.
  * The same log lines are also stored inside the JSON under "log".
  */
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('EG Crews')
-    .addItem('Export all data', 'exportAllData')
-    .addSeparator()
-    .addItem('Inspect all tabs (log)', 'inspectAll')
-    .addItem('Sync: dry run', 'syncDryRun')
-    .addToUi();
-}
-
 var EXPORT_LOG_ = [];
 function xlog_(msg) {
   var line = Utilities.formatDate(new Date(), 'UTC', 'HH:mm:ss.SSS') + ' ' + msg;

@@ -131,6 +131,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     permissions:
       contents: write # override repo-default read: needs to push to develop
+      pull-requests: write # conflict fallback opens a PR instead of failing
     steps:
       - name: 📥 Checkout (full history + both branches)
         uses: actions/checkout@v6
@@ -138,6 +139,8 @@ jobs:
           fetch-depth: 0
 
       - name: 🔄 Fast-forward or merge develop to master
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git fetch origin master develop
           MASTER_SHA=$(git rev-parse origin/master)
@@ -165,10 +168,30 @@ jobs:
 
           # Case 3: branches diverged → merge master into develop.
           git checkout develop
-          git merge --no-edit --no-ff origin/master -m "chore(sync): backport master into develop [skip ci → retrigger]"
-          git push origin develop
-          echo "🔀 Merged master ($MASTER_SHA) into develop"
-          echo "SYNC_OUTCOME=merged" >> "$GITHUB_ENV"
+          if git merge --no-edit --no-ff origin/master -m "chore(sync): backport master into develop [skip ci → retrigger]"; then
+            git push origin develop
+            echo "🔀 Merged master ($MASTER_SHA) into develop"
+            echo "SYNC_OUTCOME=merged" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          # Case 4: real merge conflict. Never fail the pipeline and never lose either side:
+          # push the unresolved merge as a branch and open (or reuse) a PR into develop for a human.
+          git merge --abort
+          BR="sync/master-into-develop-${MASTER_SHA:0:7}"
+          git checkout -b "$BR" origin/develop
+          git merge --no-edit -X ours origin/master -m "chore(sync): master into develop (conflicts auto-resolved to develop side, REVIEW)" || true
+          git add -A
+          git -c user.name="github-actions[bot]" commit -q -m "chore(sync): resolve leftover conflicts (develop side), REVIEW" || true
+          git push -f origin "$BR"
+          EXISTING=$(gh pr list --head "$BR" --base develop --json number --jq '.[0].number // empty')
+          if [ -z "$EXISTING" ]; then
+            gh pr create --base develop --head "$BR" \
+              --title "chore(sync): master into develop (conflict, review needed)" \
+              --body "Automatic backport hit a merge conflict. Conflicting hunks were taken from develop (-X ours): compare against master and re-apply anything master changed in conflicting files before merging."
+          fi
+          echo "⚠️ Conflict: opened/updated PR from $BR into develop"
+          echo "SYNC_OUTCOME=conflict-pr-opened" >> "$GITHUB_ENV"
 
       - name: 📝 Summary
         if: always()

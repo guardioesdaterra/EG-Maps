@@ -812,6 +812,13 @@ jobs:
         with:
           path: /tmp/site
 
+      - name: 📥 Checkout mirror script
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+          sparse-checkout-cone-mode: true
+          path: _ci
+
       - name: ☁️ Mirror to Cloudflare R2 (non-blocking)
         # Free-plan route for the backup mirror: runs on GitHub, so no Worker limits apply.
         # Never fails the deploy; skipped when the R2 secrets are not set.
@@ -824,7 +831,7 @@ jobs:
         run: |
           if [ -z "$R2_ACCESS_KEY_ID" ]; then echo "R2 secrets not set, skipping mirror"; exit 0; fi
           python3 -m pip install --quiet boto3
-          python3 scripts/ci/mirror-pages-to-r2.py /tmp/site
+          python3 _ci/scripts/ci/mirror-pages-to-r2.py /tmp/site
 
       - name: 📝 Summary
         if: always()

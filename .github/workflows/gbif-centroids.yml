@@ -3,6 +3,9 @@
 name: 🌍 GBIF species centroids (manual)
 
 on:
+  push:
+    branches: ['data/gbif-species-centroids']
+    paths: ['.github/workflows/gbif-centroids.yml']
   workflow_dispatch:
     inputs:
       mode:
@@ -27,12 +30,14 @@ jobs:
       - name: Query GBIF
         run: node scripts/gbif-species-centroids.mjs
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'dry-run' }}
       - name: Upload result
         uses: actions/upload-artifact@v4
         with:
-          name: gbif-centroids-${{ inputs.mode }}
-          path: public/data/species/gbif-centroids.json
+          name: gbif-centroids-${{ inputs.mode || 'dry-run' }}
+          path: |
+            public/data/species/gbif-centroids.json
+            public/data/species/gbif-report.json
       - name: Push branch (apply only)
         if: inputs.mode == 'apply'
         run: |

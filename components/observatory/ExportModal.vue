@@ -15,7 +15,7 @@
         <div class="p-5">
           <div class="flex items-center justify-between mb-4">
             <h2 id="export-modal-title" class="text-sm font-bold text-zinc-100 uppercase tracking-wider">{{ t('observatory.export.title') }}</h2>
-            <button type="button" class="text-zinc-500 hover:text-zinc-300 text-lg leading-none" :aria-label="t('observatory.export.close')" @click="$emit('close')">×</button>
+            <button type="button" class="text-zinc-500 hover:text-zinc-300 text-lg leading-none" :aria-label="t('observatory.export.close')" @click="$emit('close')"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
 
           <div class="space-y-4">

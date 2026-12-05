@@ -289,7 +289,27 @@
     "about": "О виде",
     "ecosystem": "Экосистема",
     "actions": "Действия",
-    "iucnProfile": "Профиль МСОП"
+    "iucnProfile": "Профиль МСОП",
+    "habitats": {
+      "Forest": "Лес",
+      "Island": "Остров",
+      "Mountain": "Горы",
+      "Desert": "Пустыня",
+      "Wetland": "Водно-болотные угодья",
+      "Freshwater": "Пресные воды",
+      "Grassland": "Луга",
+      "Marine": "Морская среда",
+      "Alpine": "Альпийская зона"
+    },
+    "threats": {
+      "Climate change": "Изменение климата",
+      "Poaching": "Браконьерство",
+      "Invasive species": "Инвазивные виды",
+      "Pollution": "Загрязнение",
+      "Disease": "Болезни",
+      "Habitat loss": "Потеря среды обитания",
+      "Bycatch": "Прилов"
+    }
   },
   "crews": {
     "activeCrews": "Активные команды",

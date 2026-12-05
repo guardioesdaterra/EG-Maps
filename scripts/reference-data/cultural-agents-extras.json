@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Pepe Bueno & Os Estranhos",
+    "source": "floresta_ativista",
+    "external_id": "113904",
+    "single_url": "https://rede.florestaativista.org/agente/113904/",
+    "lat": -22.9353917,
+    "lng": -47.09251,
+    "type_name": "individual"
+  },
+  {
+    "name": "GISELE RIBEIRO",
+    "source": "floresta_ativista",
+    "external_id": "173379",
+    "single_url": "https://rede.florestaativista.org/agente/173379/",
+    "lat": -22.8974276,
+    "lng": -47.0661447,
+    "type_name": "individual"
+  },
+  {
+    "name": "Anna Esteves",
+    "source": "floresta_ativista",
+    "external_id": "61414",
+    "single_url": "https://rede.florestaativista.org/agente/61414/",
+    "lat": -21.5565914,
+    "lng": -45.4340674,
+    "type_name": "individual"
+  },
+  {
+    "name": "Cine Lamparina",
+    "source": "mapa_cultura",
+    "external_id": "2784835",
+    "single_url": "https://mapa.cultura.gov.br/agente/2784835/",
+    "lat": -22.445709,
+    "lng": -46.3513465,
+    "type_name": "individual"
+  },
+  {
+    "name": "Lucas Barboza Vicente",
+    "source": "mapa_cultura",
+    "external_id": "289666",
+    "single_url": "https://mapa.cultura.gov.br/agente/289666/",
+    "lat": -22.0709856,
+    "lng": -46.5734039,
+    "type_name": "individual"
+  },
+  {
+    "name": "Mogi na cena",
+    "source": "mapa_cultura",
+    "external_id": "309385",
+    "single_url": "https://mapa.cultura.gov.br/agente/309385/",
+    "lat": -22.4098369,
+    "lng": -46.9511369,
+    "type_name": "individual"
+  },
+  {
+    "name": "Paulo Vinicius Bio Toledo",
+    "source": "mapa_cultura",
+    "external_id": "31192",
+    "single_url": "https://mapa.cultura.gov.br/agente/31192/",
+    "lat": -23.2413461023861,
+    "lng": -46.669921875,
+    "type_name": "individual"
+  },
+  {
+    "name": "Amev",
+    "source": "mapa_cultura",
+    "external_id": "315623",
+    "single_url": "https://mapa.cultura.gov.br/agente/315623/",
+    "lat": -22.9099384,
+    "lng": -47.0626332,
+    "type_name": "individual"
+  }
+]

@@ -13,7 +13,7 @@
         <div class="p-5">
           <div class="flex items-center justify-between mb-4">
             <h2 id="claim-report-title" class="text-sm font-bold text-[var(--text-primary)] uppercase tracking-wider">{{ t('observatory.claimReport.title') }}</h2>
-            <button type="button" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none" :aria-label="t('observatory.claimReport.close')" @click="$emit('close')">×</button>
+            <button type="button" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg leading-none" :aria-label="t('observatory.claimReport.close')" @click="$emit('close')"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
 
           <div v-if="claim" class="mb-4 p-3 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-color)]">

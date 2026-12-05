@@ -102,7 +102,7 @@
               :aria-expanded="actionsExpanded"
               @click="actionsExpanded = !actionsExpanded"
             >
-              <Icon :name="actionsExpanded ? 'tabler:trash-x' : 'tabler:settings'" />
+              <Icon :name="actionsExpanded ? 'tabler:x' : 'tabler:settings'" />
             </button>
             <Transition name="vulc-actions-expand">
               <nav v-show="actionsExpanded" class="vulc-actions-bubble__menu" :aria-label="t('observatory.v2.actions')">

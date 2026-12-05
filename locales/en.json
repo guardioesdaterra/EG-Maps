@@ -289,7 +289,27 @@
     "about": "About",
     "ecosystem": "Ecosystem",
     "actions": "Actions",
-    "iucnProfile": "IUCN Profile"
+    "iucnProfile": "IUCN Profile",
+    "habitats": {
+      "Forest": "Forest",
+      "Island": "Island",
+      "Mountain": "Mountain",
+      "Desert": "Desert",
+      "Wetland": "Wetland",
+      "Freshwater": "Freshwater",
+      "Grassland": "Grassland",
+      "Marine": "Marine",
+      "Alpine": "Alpine"
+    },
+    "threats": {
+      "Climate change": "Climate change",
+      "Poaching": "Poaching",
+      "Invasive species": "Invasive species",
+      "Pollution": "Pollution",
+      "Disease": "Disease",
+      "Habitat loss": "Habitat loss",
+      "Bycatch": "Bycatch"
+    }
   },
   "crews": {
     "activeCrews": "Active Crews",
@@ -395,7 +415,7 @@
     },
     "dangerPanel": {
       "title": "Top dangerous enterprises",
-      "processes": "processes",
+      "processes": "claims",
       "area": "ha",
       "showAll": "Show all {count}",
       "showLess": "Show top 20",
@@ -405,24 +425,24 @@
       "prevPage": "Previous page",
       "nextPage": "Next page",
       "critical": "critical",
-      "criticalDesc": "criticalDesc",
-      "flagCarpet": "flagCarpet",
-      "flagFewSubs": "flagFewSubs",
-      "flagHighVol": "flagHighVol",
-      "flagMultiUf": "flagMultiUf",
-      "flagRecentRush": "flagRecentRush",
-      "hideInfo": "hideInfo",
+      "criticalDesc": "Very high concentration of risk in this area.",
+      "flagCarpet": "Near-total coverage of the territory by mining claims",
+      "flagFewSubs": "A few substances dominate the claims",
+      "flagHighVol": "Very high volume of claims",
+      "flagMultiUf": "Claims across several states",
+      "flagRecentRush": "Recent rush of new claims",
+      "hideInfo": "Hide info",
       "high": "high",
-      "highDesc": "highDesc",
-      "infoFooter": "infoFooter",
-      "infoIntro": "infoIntro",
+      "highDesc": "Elevated risk in this area.",
+      "infoFooter": "Data based on public mining claims.",
+      "infoIntro": "This panel scores the intensity of mining claims in the region.",
       "medium": "medium",
-      "mediumDesc": "mediumDesc",
+      "mediumDesc": "Moderate risk in this area.",
       "report": "report",
-      "showOnMap": "showOnMap",
+      "showOnMap": "Show on map",
       "states": "states",
       "substances": "substances",
-      "whatIsThis": "whatIsThis"
+      "whatIsThis": "What is this?"
     },
     "military": {
       "headline": "The real interest: MILITARY SUPPLY CHAIN",
@@ -436,8 +456,8 @@
       "liveClaims": "critical claims",
       "liveArea": "critical area",
       "liveUs": "US-connected",
-      "title": "title",
-      "empty": "empty"
+      "title": "Military use",
+      "empty": "No records found"
     },
     "illegal": {
       "landSpec": "Land Speculation",
@@ -471,14 +491,14 @@
       "waterEx1": "Poços de Caldas: rationing 2024, Viridis plans to use 4 reservoirs",
       "waterEx2": "ISR: proven contamination in China by same method",
       "waterEx3": "São Francisco River: Zn, Cd, Cr contamination",
-      "title": "title",
-      "empty": "empty"
+      "title": "Illegal mining",
+      "empty": "No records found"
     },
     "envPanel": {
       "title": "Environmental risk by region",
       "flyTo": "Fly to {name}",
-      "empty": "empty",
-      "showAll": "showAll"
+      "empty": "No records found",
+      "showAll": "Show all"
     },
     "network": {
       "foxfireTitle": "Central Hub: Foxfire Metals",
@@ -491,14 +511,14 @@
       "cbmmBody": "Baosteel/CITIC/Anshan consortium holds 15% (US$1.95B). REE in niobium tailings — no specific regulation.",
       "relayout": "Re-layout",
       "clickHint": "Click a node to focus · Click empty space to clear",
-      "title": "title",
-      "empty": "empty"
+      "title": "Network",
+      "empty": "No records found"
     },
     "timelinePanel": {
       "title": "Claiming timeline (2000–2026)",
       "claims": "{count} claims",
       "cumulative": "cum. {count}",
-      "empty": "empty",
+      "empty": "No records found",
       "total": "total",
       "readStory": "Read the story",
       "hideStory": "Hide story",

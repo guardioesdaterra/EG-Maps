@@ -28,7 +28,7 @@
                 placeholder="Search..."
                 aria-label="Search claims"
               />
-              <button type="button" class="obs-datatable__close" aria-label="Close" @click="$emit('close')">×</button>
+              <button type="button" class="obs-datatable__close" aria-label="Close" @click="$emit('close')"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
             </div>
           </div>
           <div class="obs-datatable__body" ref="scrollContainer" @scroll="onScroll">

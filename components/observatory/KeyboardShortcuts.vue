@@ -11,7 +11,7 @@
         <div ref="panelRef" class="obs-shortcuts-panel" role="dialog" aria-modal="true" aria-labelledby="observatory-shortcuts-title" tabindex="-1">
           <div class="obs-shortcuts-panel__header">
             <h2 id="observatory-shortcuts-title" class="obs-shortcuts-panel__title">⌨️ Keyboard Shortcuts</h2>
-            <button type="button" class="obs-shortcuts-panel__close" aria-label="Close" @click="$emit('close')">×</button>
+            <button type="button" class="obs-shortcuts-panel__close" aria-label="Close" @click="$emit('close')"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
           <div class="obs-shortcuts-panel__body">
             <div v-for="group in shortcutGroups" :key="group.label" class="obs-shortcuts-panel__group">

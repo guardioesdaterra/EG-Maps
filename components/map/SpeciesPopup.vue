@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, nextTick } from 'vue'
 import type { Species } from '@/lib/types'
 import { useI18n } from '@/composables/useI18n'
 import { GROUP_COLORS } from '@/lib/map-utils'
@@ -8,13 +8,30 @@ import { getMarkerPlaceholder, getPopupImageUrl, preloadImage } from '@/lib/imag
 
 const props = defineProps<{
   species: Species | null
+  /** Language chosen with the popup language buttons; falls back to the site language. */
+  locale?: string
 }>()
 
-const { t, locale } = useI18n()
+const { t: siteT, locale: siteLocale } = useI18n()
+const locale = computed(() => props.locale || siteLocale.value)
+const nuxtApp = useNuxtApp()
+// Translate a UI label in the popup's own language (vue-i18n accepts a per-call locale).
+function t(key: string): string {
+  const i18n = (nuxtApp as Record<string, unknown>).$i18n as { t: (k: string, n: object, o: { locale: string }) => string } | undefined
+  if (!props.locale || props.locale === siteLocale.value || !i18n) return siteT(key)
+  return i18n.t(key, {}, { locale: props.locale })
+}
+
+// Translate with a fallback to the raw value when the key is missing.
+function tx(key: string, fallback: string): string {
+  const v = t(key)
+  return v && v !== key ? v : fallback
+}
 
 const imageSrc = ref('')
 const imageError = ref(false)
 const imageLoading = ref(true)
+const imgEl = ref<HTMLImageElement | null>(null)
 const preloadedUrl = ref<string | null>(null)
 
 const color = computed(() => {
@@ -38,7 +55,8 @@ const ecosystemNeeds = computed(() => content.value?.ecosystemNeeds ?? props.spe
 const actions = computed(() => content.value?.actions ?? props.species?.actions ?? '')
 const region = computed(() => content.value?.region ?? props.species?.region ?? '')
 
-const baseURL = (useRuntimeConfig().app.baseURL || '/').replace(/\/$/, '')
+// Keep the trailing slash: image-utils helpers build `${baseURL}images/...`.
+const baseURL = useRuntimeConfig().app.baseURL || '/'
 
 const fallbackPlaceholder = computed(() => getMarkerPlaceholder(props.species?.taxonomicGroup))
 
@@ -86,13 +104,19 @@ function resetImageState() {
   imageLoading.value = true
   preloadedUrl.value = null
   setupImage()
+  // If the species watcher re-runs after the image already loaded (same src), the
+  // browser fires no new load event and the photo would stay at opacity 0.
+  nextTick(() => {
+    const el = imgEl.value
+    if (el && el.complete && el.naturalWidth > 0) imageLoading.value = false
+  })
 }
 
 watch(() => props.species, () => {
   if (props.species) {
     resetImageState()
   }
-})
+}, { immediate: true })
 
 const endangermentLevel = computed(() => {
   const e = endangerment.value.toLowerCase()
@@ -123,13 +147,14 @@ const coords = computed(() => {
 </script>
 
 <template>
-  <article v-if="species" class="sp">
+  <article v-if="species" class="sp" :dir="locale === 'ar' ? 'rtl' : undefined">
     <div class="sp__grid">
       <!-- Left column: image -->
       <div class="sp__media">
         <figure v-if="imageSrc" class="sp__figure">
           <div v-if="imageLoading && !imageError" class="sp__shimmer" :style="{ '--shimmer-color': `color-mix(in srgb, ${color} 20%, transparent)` }" />
           <img
+            ref="imgEl"
             v-show="!imageError"
             :src="imageSrc"
             :alt="species.commonName"
@@ -169,7 +194,7 @@ const coords = computed(() => {
           </div>
           <div v-if="species.ecosystem" class="sp__chip">
             <Icon name="tabler:leaf" size="0.75rem" />
-            <span>{{ species.ecosystem }}</span>
+            <span>{{ tx(`species.habitats.${species.ecosystem}`, species.ecosystem) }}</span>
           </div>
           <div class="sp__chip">
             <Icon name="tabler:target" size="0.75rem" />
@@ -222,7 +247,7 @@ const coords = computed(() => {
                 class="sp__threat"
                 :style="{ borderColor: `color-mix(in srgb, ${ink} 40%, transparent)`, color: ink, background: `color-mix(in srgb, ${ink} 8%, transparent)` }"
               >
-                {{ threat }}
+                {{ tx(`species.threats.${threat}`, threat) }}
               </span>
             </div>
           </section>
@@ -273,10 +298,13 @@ const coords = computed(() => {
   min-height: clamp(12rem, 30vh, 18rem);
   overflow: hidden;
   background: var(--stat-card-bg);
+  display: flex;
+  flex-direction: column;
 }
 .sp__img {
   width: 100%;
-  height: 100%;
+  height: auto;
+  flex: 1 1 auto;
   object-fit: cover;
   display: block;
   transition: opacity 0.4s ease;
@@ -333,6 +361,7 @@ const coords = computed(() => {
   padding: 0.4rem 0.75rem;
   border-top: 1px solid var(--stat-card-border);
   margin: 0;
+  flex: none;
 }
 
 /* ── Endangerment badge ── */

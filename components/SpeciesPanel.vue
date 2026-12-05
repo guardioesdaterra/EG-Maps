@@ -12,11 +12,19 @@ import { gsap } from 'gsap'
 import type { SpeciesIndexItem } from '@/composables/useGeoJSONMarkers'
 import { useSpeciesPanel } from '@/composables/useSpeciesPanel'
 import { GROUP_COLORS } from '@/lib/map-utils'
+import { getThumbnailUrl } from '@/lib/image-utils'
 import { useI18n } from '@/composables/useI18n'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 
 const { t } = useI18n()
 const { isOpen, speciesList, coordinate, closePanel } = useSpeciesPanel()
+
+// Thumbnails live in the EG-Maps-images repo (thumb/<name>.webp); the raw
+// imageUrl points at a .jpg that is not deployed, so resolve via the helper.
+const baseURL = (useRuntimeConfig().app.baseURL || '/').replace(/\/$/, '')
+function panelThumb(imageUrl: string): string {
+  return getThumbnailUrl(imageUrl, 64, baseURL ? `${baseURL}/` : '/')
+}
 
 const panelRef = ref<HTMLElement | null>(null)
 const listRef = ref<HTMLElement | null>(null)
@@ -131,7 +139,7 @@ onBeforeUnmount(() => {
             @click="closePanel"
             :aria-label="t('general.close')"
           >
-            <Icon name="tabler:trash-x" class="h-4 w-4" />
+            <Icon name="tabler:x" class="h-4 w-4" />
           </button>
         </div>
 
@@ -151,7 +159,7 @@ onBeforeUnmount(() => {
             >
               <img
                 v-if="s.imageUrl"
-                :src="s.imageUrl"
+                :src="panelThumb(s.imageUrl)"
                 :alt="s.commonName"
                 class="w-full h-full object-cover"
                 loading="lazy"

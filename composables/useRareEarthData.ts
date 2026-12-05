@@ -120,6 +120,7 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     return new Promise(resolve => setTimeout(resolve, 0))
   }
   let loadToken = 0
+  let deepBasinsRequested = false
 
   // Keyed by points FeatureCollection identity: the same dataset is indexed
   // once for point normalization and again for polygon normalization (20.7k
@@ -261,6 +262,7 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     if (isLoading.value) return
     const token = ++loadToken
     const startingRegion = region.value
+    deepBasinsRequested = false
     isLoading.value = true
     loadPhase.value = 'points'
     loadProgress.value = 0
@@ -342,6 +344,28 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
   }
 
   /**
+   * Deep water-basin levels (L5/L6, ~7 MB combined) are NOT part of the eager
+   * load: they only render at zoom 10+, so they are fetched the first time the
+   * user zooms past the prefetch threshold. Same visible end state.
+   */
+  async function loadDeepBasins() {
+    if (deepBasinsRequested) return
+    deepBasinsRequested = true
+    const token = loadToken
+    const startingRegion = region.value
+    const alive = () => token === loadToken && region.value === startingRegion
+    if (!alive()) { deepBasinsRequested = false; return }
+    const base = normalizedBase()
+    const dir = startingRegion === 'pococaldas'
+      ? `${base}data/rare-earth/pococaldas/`
+      : `${base}data/rare-earth/`
+    await Promise.all([
+      loadResource('water_basins_l5', `${dir}bacias_nivel_5.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL5.value = data }),
+      loadResource('water_basins_l6', `${dir}bacias_nivel_6.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL6.value = data }),
+    ])
+  }
+
+  /**
    * Heavy secondary layers (polygons, protected areas, analysis, water,
    * cultural) load after first paint. Everything here is fail-soft
    * (recorded in resourceErrors) so one bad file can't blank the map.
@@ -399,8 +423,6 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
       loadResource('water_basins_l2', `${dir}bacias_nivel_2.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL2.value = data }),
       loadResource('water_basins_l3', `${dir}bacias_nivel_3.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL3.value = data }),
       loadResource('water_basins_l4', `${dir}bacias_nivel_4.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL4.value = data }),
-      loadResource('water_basins_l5', `${dir}bacias_nivel_5.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL5.value = data }),
-      loadResource('water_basins_l6', `${dir}bacias_nivel_6.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL6.value = data }),
       loadResource('cultural', `${dir}cultural-features.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) culturalData.value = data }),
       loadResource('mogiana', `${dir}mogiana_combined.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) mogianaData.value = data }),
     ])
@@ -468,6 +490,7 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     basinsDataL4,
     basinsDataL5,
     basinsDataL6,
+    loadDeepBasins,
     // Proposed Mogiana territory (proposed by Earth Guardians Brazil)
     mogianaData,
     features,

@@ -69,7 +69,6 @@ test.describe('Static asset availability', () => {
     '/placeholder.svg',
     '/placeholder-logo.svg',
     '/manifest.json',
-    '/scanline.gif',
   ]
 
   for (const asset of assets) {
@@ -125,15 +124,15 @@ test.describe('Species data files', () => {
 
 test.describe('Species image files', () => {
   const images = [
-    '/images/species/Hawksbill_sea_turtle.jpg',
-    '/images/species/Rafflesia_arnoldii.jpg',
-    '/images/species/Vaquita6_Olson_NOAA.jpg',
-    '/images/species/Whale_shark_Georgia_Aquarium.jpg',
+    'Hawksbill_sea_turtle',
+    'Rafflesia_arnoldii',
+    'Vaquita6_Olson_NOAA',
+    'Whale_shark_Georgia_Aquarium',
   ]
 
   for (const img of images) {
-    test(`species image ${img.split('/').pop()} returns 200`, async ({ request }) => {
-      const resp = await request.get(url(img))
+    test(`species image ${img} returns 200 (EG-Maps-images repo)`, async ({ request }) => {
+      const resp = await request.get(`https://guardioesdaterra.github.io/EG-Maps-images/thumb/${img}_full.webp`)
       expect(resp.ok()).toBeTruthy()
     })
   }

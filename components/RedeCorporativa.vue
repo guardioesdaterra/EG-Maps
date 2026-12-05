@@ -16,7 +16,7 @@
             <h2 id="rede-modal-title" class="rede-title">Rede Corporativa</h2>
             <p class="rede-subtitle">Enterprise connections in the Brazilian REE sector</p>
           </div>
-          <button class="rede-close" @click="close" aria-label="Close"><Icon name="tabler:trash-x" class="w-4 h-4" /></button>
+          <button class="rede-close" @click="close" aria-label="Close"><Icon name="tabler:x" class="w-4 h-4" /></button>
         </div>
 
         <div class="rede-canvas-wrap">
@@ -350,7 +350,7 @@ onUnmounted(() => {
   background: none; border: none; color: var(--text-muted); font-size: clamp(18px, 4vw, 24px);
   cursor: pointer; padding: 0 4px; line-height: 1;
 }
-.rede-close:hover { color: var(--bg-tertiary); }
+.rede-close:hover { color: var(--text-primary); }
 .rede-canvas-wrap {
   flex: 1; position: relative; min-height: clamp(280px, 50vh, 400px);
   margin: 0; overflow: hidden;

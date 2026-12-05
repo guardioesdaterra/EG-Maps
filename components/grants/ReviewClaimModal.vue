@@ -8,7 +8,7 @@
               <h3 class="review-modal-title">{{ t('grantsPortal.reviewClaimTitle') }}</h3>
               <p class="review-modal-subtitle">{{ t('grantsPortal.reviewClaimSubtitle') }}</p>
             </div>
-            <button class="review-close-btn" @click="$emit('close')" aria-label="Close">✕</button>
+            <button class="review-close-btn" @click="$emit('close')" aria-label="Close"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
 
           <div class="review-modal-body">

@@ -140,7 +140,7 @@ function updatePhases(value: Set<string>) {
           <div class="obs-search" role="search">
             <Icon name="tabler:search" class="obs-search__icon w-3 h-3" />
             <input v-model="controls.searchTerm.value" :placeholder="t('observatory.search')" class="obs-search__input" :aria-label="t('observatory.search')" @input="controls.debouncedFilter()">
-            <button v-if="controls.searchTerm.value" type="button" class="obs-search__clear" :aria-label="t('observatory.clearSearch')" @click="controls.searchTerm.value = ''; controls.debouncedFilter()">×</button>
+            <button v-if="controls.searchTerm.value" type="button" class="obs-search__clear" :aria-label="t('observatory.clearSearch')" @click="controls.searchTerm.value = ''; controls.debouncedFilter()"><Icon name="tabler:x" class="eg-close-icon" aria-hidden="true" /></button>
           </div>
 
           <div class="mt-2">
@@ -304,7 +304,7 @@ function updatePhases(value: Set<string>) {
           <button type="button" class="obs-bottombar__pin-btn obs-bottombar__pin-btn--emerald" :aria-label="t('observatory.myTerritory.flyTo')" @click="flyToUserPin">{{ t('observatory.myTerritory.flyTo') }}</button>
           <button type="button" class="obs-bottombar__pin-btn" :aria-label="t('observatory.myTerritory.share')" @click="copyPinUrl">{{ shareCopied ? t('observatory.myTerritory.copied') : t('observatory.myTerritory.share') }}</button>
           <button type="button" class="obs-bottombar__pin-btn obs-bottombar__pin-btn--danger" :aria-label="t('observatory.myTerritory.clear')" @click="clearPin">
-            <Icon name="tabler:trash-x" class="w-2.5 h-2.5" />
+            <Icon name="tabler:x" class="w-2.5 h-2.5" />
           </button>
         </div>
       </div>

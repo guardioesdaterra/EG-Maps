@@ -1,19 +1,19 @@
 /**
- * ExportAll.gs - read-only full export of the spreadsheet.
+ * ExportAll.gs - read-only full export of the spreadsheet. No dialogs, no UI.
  *
- * USE (3 steps):
- *  1. In the sheet: Extensions > Apps Script. Paste this file as ExportAll.gs
- *     (it works alone; SheetInspector.gs and CrewsSync.gs are optional). Save, reload the sheet.
- *  2. Menu "EG Crews" > "Export all data". Accept the permissions the first time
- *     (spreadsheet + Drive, to save the file).
- *  3. A dialog shows the Drive link and a Download button for export_*.json. Send that file.
+ * USE:
+ *  1. Extensions > Apps Script: paste this file (works alone), save.
+ *  2. Pick exportAllData in the function dropdown and press Run. Accept permissions once
+ *     (spreadsheet + Drive). The menu "EG Crews > Export all data" runs the same function.
+ *  3. Open View > Logs (Execution log). The last lines give the Drive file name, id and URL.
+ *     Open that URL, download the JSON and send it.
  *
- * Read-only: nothing is sent to Supabase or anywhere else. It only creates one
- * JSON file in your own Google Drive root. Nothing in the sheet is changed.
+ * Read-only: nothing is sent to Supabase or anywhere else. It creates one JSON file in
+ * the Drive root of the account running it. The sheet is never changed.
  *
- * Per tab it records: size, frozen rows/cols, hidden rows/cols, merged ranges, and for
- * every non-empty cell: value, displayed text, formula, note, hyperlinks (cell link and
- * each rich-text run link), number format, and whether the row/column is hidden.
+ * Verbose: every step is logged with Logger.log and console.log (tab, rows, columns,
+ * counts, timings, file size, file id, URL). Errors are logged with the full stack.
+ * The same log lines are also stored inside the JSON under "log".
  */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('EG Crews')
@@ -24,31 +24,74 @@ function onOpen() {
     .addToUi();
 }
 
+var EXPORT_LOG_ = [];
+function xlog_(msg) {
+  var line = Utilities.formatDate(new Date(), 'UTC', 'HH:mm:ss.SSS') + ' ' + msg;
+  EXPORT_LOG_.push(line);
+  Logger.log(line);
+  console.log(line);
+}
+
 function exportAllData() {
-  var ss = SpreadsheetApp.getActive();
-  var out = {
-    exported_at: new Date().toISOString(),
-    spreadsheet: { name: ss.getName(), id: ss.getId(), url: ss.getUrl(), timezone: ss.getSpreadsheetTimeZone() },
-    sheets: []
-  };
-  ss.getSheets().forEach(function (sh) { out.sheets.push(exportSheet_(sh)); });
-  out.summary = out.sheets.map(function (s) {
-    return { tab: s.name, rows: s.rows, cols: s.cols, non_empty_cells: s.cells.length,
-      with_links: s.cells.filter(function (c) { return c.links && c.links.length; }).length,
-      with_notes: s.cells.filter(function (c) { return c.note; }).length,
-      with_formulas: s.cells.filter(function (c) { return c.formula; }).length };
-  });
-  var stamp = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyyMMdd_HHmm');
-  var file = DriveApp.createFile('export_' + stamp + '.json', JSON.stringify(out, null, 1), 'application/json');
-  var id = file.getId();
-  var html = '<div style="font-family:sans-serif;font-size:14px">' +
-    '<p>Export done: <b>' + out.sheets.length + ' tabs</b>, ' +
-    out.summary.reduce(function (a, s) { return a + s.non_empty_cells; }, 0) + ' non-empty cells.</p>' +
-    '<p><a target="_blank" href="https://drive.google.com/uc?export=download&id=' + id + '">Download JSON</a><br>' +
-    '<a target="_blank" href="' + file.getUrl() + '">Open in Drive</a></p>' +
-    '<p style="color:#666">Read-only. Nothing was sent anywhere.</p></div>';
-  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(380).setHeight(190), 'Export all data');
-  return file.getUrl();
+  EXPORT_LOG_ = [];
+  var t0 = Date.now();
+  try {
+    xlog_('START exportAllData (read-only, nothing is sent anywhere)');
+    var ss = SpreadsheetApp.getActive();
+    xlog_('Spreadsheet: "' + ss.getName() + '" id=' + ss.getId() + ' tz=' + ss.getSpreadsheetTimeZone());
+    xlog_('URL: ' + ss.getUrl());
+    var sheets = ss.getSheets();
+    xlog_('Tabs found: ' + sheets.length);
+    var out = {
+      exported_at: new Date().toISOString(),
+      spreadsheet: { name: ss.getName(), id: ss.getId(), url: ss.getUrl(), timezone: ss.getSpreadsheetTimeZone() },
+      sheets: []
+    };
+    sheets.forEach(function (sh, idx) {
+      var t = Date.now();
+      xlog_('[' + (idx + 1) + '/' + sheets.length + '] tab "' + sh.getName() + '" reading...');
+      try {
+        var info = exportSheet_(sh);
+        out.sheets.push(info);
+        var st = stats_(info);
+        xlog_('[' + (idx + 1) + '/' + sheets.length + '] tab "' + info.name + '" done in ' + (Date.now() - t) + 'ms: rows=' + info.rows +
+          ' cols=' + info.cols + ' hidden_tab=' + info.hidden + ' frozen=' + info.frozen_rows + 'r/' + info.frozen_cols + 'c' +
+          ' non_empty=' + st.non_empty_cells + ' links=' + st.with_links + ' notes=' + st.with_notes +
+          ' formulas=' + st.with_formulas + ' merged=' + info.merged.length +
+          ' hidden_rows=' + info.hidden_rows.length + ' hidden_cols=' + info.hidden_cols.length);
+      } catch (e) {
+        xlog_('ERROR in tab "' + sh.getName() + '": ' + e + '\n' + (e && e.stack));
+        out.sheets.push({ name: sh.getName(), error: String(e), stack: e && e.stack });
+      }
+    });
+    out.summary = out.sheets.map(function (s) { return s.error ? { tab: s.name, error: s.error } : Object.assign({ tab: s.name, rows: s.rows, cols: s.cols }, stats_(s)); });
+    var totals = out.summary.reduce(function (a, s) {
+      a.cells += s.non_empty_cells || 0; a.links += s.with_links || 0; a.notes += s.with_notes || 0; a.formulas += s.with_formulas || 0; return a;
+    }, { cells: 0, links: 0, notes: 0, formulas: 0 });
+    xlog_('TOTALS: tabs=' + out.sheets.length + ' non_empty_cells=' + totals.cells + ' links=' + totals.links + ' notes=' + totals.notes + ' formulas=' + totals.formulas);
+    xlog_('Serializing JSON...');
+    out.log = EXPORT_LOG_;
+    var json = JSON.stringify(out, null, 1);
+    var stamp = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyyMMdd_HHmm');
+    var name = 'export_' + stamp + '.json';
+    xlog_('JSON size: ' + json.length + ' chars (' + Math.round(json.length / 1024) + ' KB). Saving to Drive root as ' + name);
+    var file = DriveApp.createFile(name, json, 'application/json');
+    xlog_('FILE name=' + file.getName() + ' id=' + file.getId() + ' size=' + file.getSize() + ' bytes');
+    xlog_('FILE URL: ' + file.getUrl());
+    xlog_('DOWNLOAD URL: https://drive.google.com/uc?export=download&id=' + file.getId());
+    xlog_('DONE in ' + (Date.now() - t0) + 'ms');
+    return file.getUrl();
+  } catch (e) {
+    xlog_('FATAL after ' + (Date.now() - t0) + 'ms: ' + e + '\n' + (e && e.stack));
+    throw e;
+  }
+}
+
+function stats_(s) {
+  return { non_empty_cells: s.cells.length,
+    with_links: s.cells.filter(function (c) { return c.links && c.links.length; }).length,
+    with_notes: s.cells.filter(function (c) { return c.note; }).length,
+    with_formulas: s.cells.filter(function (c) { return c.formula; }).length };
 }
 
 function exportSheet_(sh) {

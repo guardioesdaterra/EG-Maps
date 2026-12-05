@@ -1,26 +1,4 @@
-/**
- * SheetInspector.gs
- * Lists every tab of the master spreadsheet, the real data range of each tab,
- * every cell (display value, raw value, formula, note, hyperlinks, rich text runs).
- * Read-only. Nothing is sent anywhere. Paste next to CrewsSync.gs in the same project.
- *
- * Entry points (run from the Apps Script editor or the "EG Crews" menu):
- *   inspectAll()          -> writes a summary to the log and returns the inventory object
- *   dumpSheetCells(name)  -> returns every non-empty cell of one tab (rich)
- *   writeInventoryTab()   -> writes a compact inventory to a tab called _inventory
- */
 
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('EG Crews')
-    .addItem('Inspect all tabs (log)', 'inspectAll')
-    .addItem('Write inventory tab', 'writeInventoryTab')
-    .addItem('Sync: dry run', 'syncDryRun')
-    .addItem('Sync: apply (needs approval)', 'syncApply')
-    .addToUi();
-}
-
-/** Tabs that are machine tabs and never contain crews. */
-var INSPECTOR_SKIP_TABS_ = ['_inventory', '_sync_log'];
 
 function inspectAll() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();

@@ -35,13 +35,22 @@ var CS_ = {
     latitude: ['latitude', 'lat'],
     longitude: ['longitude', 'lng', 'lon', 'long'],
     // sensitive, sent in "private"
-    phone: ['phone', 'cell', 'cell phone', 'whatsapp', 'telefone', 'celular', 'mobile'],
-    email: ['email', 'e mail', 'contact email'],
-    members: ['members', 'member list', 'membros', 'team members'],
+    phone: ['phone', 'phone number s', 'phone number', 'cell', 'cell phone', 'whatsapp', 'telefone', 'celular', 'mobile'],
+    email: ['email', 'email s', 'e mail', 'contact email'],
+    members: ['members', 'member list', 'membros', 'team members', 'link to crew members list'],
+    lead: ['crew lead s', 'crew lead', 'crew leads', 'lead', 'leads', 'lider', 'lideres'],
     // links
-    link: ['website', 'link', 'instagram', 'social', 'social media', 'url']
+    link: ['website', 'website blog', 'link', 'instagram', 'facebook', 'twitter', 'youtube', 'social', 'social media', 'url']
   },
-  SENSITIVE: ['phone', 'email', 'members']
+  SENSITIVE: ['phone', 'email', 'members'],
+  // spelling variants seen in the real master sheet -> one canonical country (key = norm_ of the text)
+  COUNTRY_FIX: {
+    'cameroun': 'Cameroon', 'cameroon': 'Cameroon', 'mauricius': 'Mauritius', 'mauritius': 'Mauritius',
+    'usa': 'USA', 'usa turtle island': 'USA', 'united states': 'USA', 'us': 'USA',
+    'dr congo': 'DR Congo', 'congo dr': 'DR Congo', 'democratic republic of congo': 'DR Congo', 'democratic republic of the congo': 'DR Congo',
+    'central africa republic': 'Central African Republic', 'central africa r': 'Central African Republic', 'central african republic': 'Central African Republic',
+    'cote d ivoire': "C\u00f4te d'Ivoire", 'ivory coast': "C\u00f4te d'Ivoire", 'turkiye': 'Turkey'
+  }
 };
 
 function cfg_() {
@@ -76,10 +85,105 @@ function fieldFor_(header) {
   return null;
 }
 
-/** Reads every crew tab. Returns { crews: [...], tabs: [...], skippedRows: [...] }. */
+function fixCountry_(raw) {
+  var t = String(raw == null ? '' : raw).trim().replace(/\s+R\.?$/i, '');
+  if (!t) return null;
+  var k = norm_(t);
+  if (CS_.COUNTRY_FIX[k]) return CS_.COUNTRY_FIX[k];
+  // ALL CAPS or all lower -> Title Case, keep mixed case as typed
+  if (t === t.toUpperCase() || t === t.toLowerCase()) return t.toLowerCase().replace(/(^|[\s\-'])([a-z\u00e0-\u00ff])/g, function (m, p, c) { return p + c.toUpperCase(); });
+  return t;
+}
+
+/**
+ * Pure parser for ONE tab. Works on plain arrays so it can be tested offline.
+ *  display: 2D array of display values.  links: function(row0, col0) -> array of urls (or null).
+ * Row kinds: crew, section header (country label), status marker (ACTIVE/INACTIVE CREWS), total row,
+ * ambiguous (a lead or contact but no crew name, or a country label with a lead on the same row), noise.
+ */
+function parseTab_(display, linksAt, name) {
+  var headerRow = detectHeaderRow_(display);
+  var headers = display[headerRow - 1] || [];
+  var map = {}, machineCols = {}, linkCols = [];
+  headers.forEach(function (h, i) {
+    var t = String(h).trim();
+    if (CS_.MACHINE.indexOf(t) >= 0) { machineCols[t] = i + 1; return; }
+    var f = fieldFor_(t);
+    if (f && map[f] === undefined) map[f] = i;
+    if (f === 'link') linkCols.push(i);
+  });
+  var out = { headerRow: headerRow, headers: headers, map: map, machineCols: machineCols, crews: [], skipped: [], ambiguous: [] };
+  if (map.crew_name === undefined) { out.noNameColumn = true; return out; }
+  var ctx = '', status = 'active';
+  var contactCols = ['lead', 'email', 'phone'].map(function (f) { return map[f]; }).filter(function (i) { return i !== undefined; });
+  for (var r = headerRow; r < display.length; r++) {
+    var row = display[r];
+    var filled = [];
+    row.forEach(function (v, i) { if (String(v).trim() !== '' && !isMachine_(headers[i])) filled.push(i); });
+    if (!filled.length) continue;
+    var nameCell = String(row[map.crew_name] || '').trim();
+    var joined = filled.map(function (i) { return String(row[i]).trim(); }).join(' ');
+    var mk = /^(in)?active crews?$/i.exec(joined);
+    if (mk) { status = /^in/i.test(mk[0]) ? 'inactive' : 'active'; out.skipped.push({ tab: name, row: r + 1, reason: 'status marker', value: joined }); continue; }
+    if (/^totals?(\s+crews?)?$/i.test(nameCell)) { out.skipped.push({ tab: name, row: r + 1, reason: 'total row', value: nameCell }); continue; }
+    var hasContact = contactCols.some(function (i) { return String(row[i]).trim() !== ''; });
+    if (!nameCell) {
+      if (hasContact) out.ambiguous.push({ tab: name, row: r + 1, reason: 'row has a lead or contact but no crew name', country_context: ctx || null });
+      else out.skipped.push({ tab: name, row: r + 1, reason: 'no crew name', value: joined.slice(0, 30) });
+      continue;
+    }
+    // columns that carry real crew data (not the name, not links/urls)
+    var dataCols = filled.filter(function (i) {
+      return i !== map.crew_name && linkCols.indexOf(i) < 0 && !/^https?:\/\//i.test(String(row[i]).trim());
+    });
+    // Section header: only a name (and maybe links) on the row. Sets the country, is not a crew.
+    if (!dataCols.length && nameCell.length < 40) {
+      ctx = nameCell.replace(/\s+R\.?$/i, '');
+      out.skipped.push({ tab: name, row: r + 1, reason: 'section header', value: nameCell });
+      continue;
+    }
+    var geoFilled = ['country', 'state_province', 'city', 'town'].some(function (f) { return map[f] !== undefined && String(row[map[f]]).trim() !== ''; });
+    // ALL CAPS name with no country/state/city on the row (EGYPT R. / GAMBIA / LESOTHO A. ...): a country label
+    // that someone put a lead next to, not a crew name. Reported as ambiguous, never synced.
+    if (!geoFilled && nameCell === nameCell.toUpperCase() && /[A-Z]/.test(nameCell)) {
+      ctx = nameCell.replace(/\s+R\.?$/i, '');
+      out.ambiguous.push({ tab: name, row: r + 1, reason: 'country label with a lead but no crew data', value: nameCell });
+      continue;
+    }
+    var c = { source_sheet: name, source_row: r + 1, row_in_tab: r + 1, crew_name: nameCell.replace(/^EG\s+/i, ''), private: {}, links: [], status: status };
+    ['country', 'region', 'state_province', 'city', 'town'].forEach(function (f) { if (map[f] !== undefined) c[f] = String(row[map[f]]).trim() || null; });
+    if (map.status !== undefined && String(row[map.status]).trim()) c.status = String(row[map.status]).trim().toLowerCase();
+    if (c.country) c.country_raw = c.country;
+    if (!c.country && ctx) { c.country = ctx; c.country_from_header = true; c.country_raw = ctx; }
+    c.country = fixCountry_(c.country);
+    ['latitude', 'longitude'].forEach(function (f) {
+      if (map[f] === undefined) return;
+      var n = Number(String(row[map[f]]).replace(',', '.'));
+      if (String(row[map[f]]).trim() !== '' && isFinite(n)) c[f] = n;
+    });
+    CS_.SENSITIVE.forEach(function (f) {
+      if (map[f] === undefined) return;
+      var v = String(row[map[f]]).trim();
+      var l = linksAt(r, map[f]);
+      if (f === 'members' && l && l.length) v = l[0]; // the display text is "Click here", the useful part is the url
+      if (v) c.private[f] = v;
+    });
+    linkCols.forEach(function (i) {
+      (linksAt(r, i) || []).forEach(function (u) { c.links.push(u); });
+      var plain = String(row[i]).trim();
+      if (/^https?:\/\//i.test(plain)) c.links.push(plain);
+    });
+    if (map.lead !== undefined) c._lead = String(row[map.lead]).trim();
+    if (machineCols.eg_uid) c.sheet_uid = String(row[machineCols.eg_uid - 1] || '').trim() || null;
+    out.crews.push(c);
+  }
+  return out;
+}
+
+/** Reads every crew tab. Returns { crews, tabs, skippedRows, ambiguous, duplicates }. */
 function readAllTabs_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var crews = [], tabs = [], skipped = [];
+  var crews = [], tabs = [], skipped = [], ambiguous = [];
   ss.getSheets().forEach(function (sh) {
     var name = sh.getName();
     if (CS_.SKIP_TABS.indexOf(name) >= 0) return;
@@ -88,47 +192,21 @@ function readAllTabs_() {
     if (lastRow < 2 || lastCol < 1) return;
     var display = range.getDisplayValues();
     var rich = range.getRichTextValues();
-    var headerRow = detectHeaderRow_(display); // from SheetInspector.gs
-    var headers = display[headerRow - 1];
-    var map = {}, machineCols = {};
-    headers.forEach(function (h, i) {
-      var t = String(h).trim();
-      if (CS_.MACHINE.indexOf(t) >= 0) { machineCols[t] = i + 1; return; }
-      var f = fieldFor_(t);
-      if (f && map[f] === undefined) map[f] = i;
-      if (f === 'link') (map._links = map._links || []).push(i);
-    });
-    if (map.crew_name === undefined) { tabs.push({ tab: name, skipped: 'no crew name column', headers: headers }); return; }
-    var countryCtx = '';
-    var count = 0;
-    for (var r = headerRow; r < lastRow; r++) {
-      var row = display[r];
-      var nameCell = String(row[map.crew_name] || '').trim();
-      if (!nameCell) continue;
-      var othersFilled = row.some(function (v, i) { return i !== map.crew_name && String(v).trim() !== '' && !isMachine_(headers[i]); });
-      // Section header row, for example "KENYA" alone on a row: sets the country, is not a crew.
-      if (!othersFilled && nameCell === nameCell.toUpperCase() && nameCell.length < 40) { countryCtx = nameCell; skipped.push({ tab: name, row: r + 1, reason: 'section header', value: nameCell }); continue; }
-      var c = { source_sheet: name, source_row: r + 1, row_in_tab: r + 1, crew_name: nameCell.replace(/^EG\s+/i, ''), private: {}, links: [] };
-      ['country', 'region', 'state_province', 'city', 'town', 'status'].forEach(function (f) { if (map[f] !== undefined) c[f] = String(row[map[f]]).trim() || null; });
-      if (!c.country && countryCtx) { c.country = countryCtx; c.country_from_header = true; }
-      ['latitude', 'longitude'].forEach(function (f) {
-        if (map[f] === undefined) return;
-        var n = Number(String(row[map[f]]).replace(',', '.'));
-        if (String(row[map[f]]).trim() !== '' && isFinite(n)) c[f] = n;
-      });
-      CS_.SENSITIVE.forEach(function (f) { if (map[f] !== undefined && String(row[map[f]]).trim()) c.private[f] = String(row[map[f]]).trim(); });
-      (map._links || []).forEach(function (i) {
-        richLinks_(rich[r][i]).forEach(function (l) { c.links.push(l.url); });
-        var plain = String(row[i]).trim();
-        if (/^https?:\/\//i.test(plain)) c.links.push(plain);
-      });
-      if (machineCols.eg_uid) c.sheet_uid = String(display[r][machineCols.eg_uid - 1] || '').trim() || null;
-      crews.push(c);
-      count++;
-    }
-    tabs.push({ tab: name, headerRow: headerRow, crewRows: count, mapped: Object.keys(map).filter(function (k) { return k[0] !== '_'; }), hasMachineCols: Object.keys(machineCols).length });
+    var res = parseTab_(display, function (r, c) { return richLinks_(rich[r][c]).map(function (l) { return l.url; }); }, name);
+    if (res.noNameColumn) { tabs.push({ tab: name, skipped: 'no crew name column', headers: res.headers }); return; }
+    res.crews.forEach(function (c) { crews.push(c); });
+    res.skipped.forEach(function (x) { skipped.push(x); });
+    res.ambiguous.forEach(function (x) { ambiguous.push(x); });
+    tabs.push({ tab: name, headerRow: res.headerRow, crewRows: res.crews.length, mapped: Object.keys(res.map), hasMachineCols: Object.keys(res.machineCols).length });
   });
-  return { crews: crews, tabs: tabs, skippedRows: skipped };
+  // The English and French Africa tabs repeat some crews. Same name + country + lead = one crew, first tab wins.
+  var seen = {}, kept = [], duplicates = [];
+  crews.forEach(function (c) {
+    var k = norm_(c.crew_name) + '|' + norm_(c.country) + '|' + norm_(c._lead);
+    if (seen[k]) { duplicates.push({ tab: c.source_sheet, row: c.source_row, copy_of: seen[k].source_sheet + ' row ' + seen[k].source_row, crew: c.crew_name }); return; }
+    seen[k] = c; kept.push(c);
+  });
+  return { crews: kept, tabs: tabs, skippedRows: skipped, ambiguous: ambiguous, duplicates: duplicates };
 }
 
 function isMachine_(h) { return CS_.MACHINE.indexOf(String(h).trim()) >= 0; }
@@ -153,9 +231,14 @@ function assignUids_() {
     var uidCol = headers.indexOf('eg_uid') + 1;
     var nameCol = headers.map(fieldFor_).indexOf('crew_name') + 1;
     var vals = sh.getRange(headerRow + 1, 1, lastRow - headerRow, Math.max(uidCol, nameCol)).getValues();
+    // only real crew rows get a uid (never section headers, TOTAL rows, status markers or ambiguous rows)
+    var rich0 = range.getRichTextValues();
+    var parsed = parseTab_(display, function (r, c) { return richLinks_(rich0[r][c]).map(function (l) { return l.url; }); }, sh.getName());
+    var crewRow = {};
+    parsed.crews.forEach(function (c) { crewRow[c.source_row] = true; });
     var out = [];
-    vals.forEach(function (v) {
-      var hasName = String(v[nameCol - 1]).trim() !== '';
+    vals.forEach(function (v, idx) {
+      var hasName = !!crewRow[headerRow + 1 + idx];
       var uid = String(v[uidCol - 1] || '').trim();
       if (hasName && !uid) { uid = Utilities.getUuid(); assigned++; }
       out.push([uid]);
@@ -168,6 +251,7 @@ function assignUids_() {
 function payload_(read) {
   return read.crews.map(function (c) {
     var o = JSON.parse(JSON.stringify(c));
+    delete o._lead; // only used to tell apart crews with the same name
     return o;
   });
 }

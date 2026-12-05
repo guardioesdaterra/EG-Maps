@@ -46,7 +46,18 @@ const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } })
 function norm(s: unknown): string {
   return String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^eg /, '').replace(/[^a-z0-9]+/g, ' ').trim()
 }
-const keyOf = (name: unknown, country: unknown) => `${norm(name)}|${norm(country)}`
+// Spelling variants seen in the real master sheet and in the first DB import, one canonical country each.
+const COUNTRY_FIX: Record<string, string> = {
+  cameroun: 'cameroon', mauricius: 'mauritius', usa: 'usa', 'usa turtle island': 'usa', 'united states': 'usa', us: 'usa',
+  'dr congo': 'dr congo', 'congo dr': 'dr congo', 'democratic republic of congo': 'dr congo', 'democratic republic of the congo': 'dr congo',
+  'central africa republic': 'central african republic', 'central africa r': 'central african republic',
+  'cote d ivoire': 'ivory coast', 'ivory coast': 'ivory coast', turkiye: 'turkey',
+}
+function ncountry(s: unknown): string {
+  const n = norm(String(s ?? '').replace(/\s+R\.?$/i, ''))
+  return COUNTRY_FIX[n] ?? n
+}
+const keyOf = (name: unknown, country: unknown) => `${norm(name)}|${ncountry(country)}`
 
 function safeEqual(a: string, b: string): boolean {
   if (!a || !b || a.length !== b.length) return false
@@ -85,8 +96,8 @@ function matchAll(crews: SheetCrew[], db: DbCrew[]) {
     if (byU) m = { crew: c, db: byU, how: 'sheet_uid' }
     else {
       const sameName = (byName.get(norm(c.crew_name)) ?? []).filter((d) => !d.sheet_uid || !crews.some((x) => x.sheet_uid === d.sheet_uid))
-      const withCountry = sameName.filter((d) => norm(d.country) === norm(c.country) && norm(c.country) !== '')
-      const pool = withCountry.length ? withCountry : sameName.filter((d) => !norm(d.country) || !norm(c.country))
+      const withCountry = sameName.filter((d) => ncountry(d.country) === ncountry(c.country) && ncountry(c.country) !== '')
+      const pool = withCountry.length ? withCountry : sameName.filter((d) => !ncountry(d.country) || !ncountry(c.country))
       const free = pool.filter((d) => !used.has(d.id))
       if (free.length === 1) m = { crew: c, db: free[0], how: withCountry.length ? 'name+country' : 'name' }
       else if (free.length > 1) {
@@ -102,13 +113,19 @@ function matchAll(crews: SheetCrew[], db: DbCrew[]) {
   return { matches, used }
 }
 
+/** ALL CAPS text with no place data ("EGYPT R.", "GAMBIA"): a country label someone typed a lead next to. */
+function isCountryLabel(name: unknown): boolean {
+  const t = String(name ?? '').trim()
+  return /[A-Z]/.test(t) && t === t.toUpperCase()
+}
+
 /** Rows that are really section headers or totals (for example "USA", "Total"), imported as crews by the first mirror. Reported only, never deleted. */
 function nonCrewRows(db: DbCrew[]): DbCrew[] {
-  const countries = new Set(db.map((d) => norm(d.country)).filter(Boolean))
+  const countries = new Set(db.map((d) => ncountry(d.country)).filter(Boolean))
   return db.filter((d) => {
     const n = norm(d.crew_name)
     const noPlace = !d.country && !d.city && !d.state_province && !d.town
-    return noPlace && (['total', 'totals', 'totales', 'grand total'].includes(n) || countries.has(n))
+    return noPlace && (['total', 'totals', 'totales', 'grand total'].includes(n) || countries.has(ncountry(d.crew_name)) || isCountryLabel(d.crew_name))
   })
 }
 
@@ -152,7 +169,7 @@ function publicPatch(c: SheetCrew, db?: DbCrew): Json {
   }
   if (c.sheet_uid && (!db || db.sheet_uid !== c.sheet_uid)) patch.sheet_uid = c.sheet_uid
   if (c.source_sheet) { patch.source_sheet = c.source_sheet; patch.source_row = c.source_row }
-  patch.name_norm = norm(c.crew_name); patch.country_norm = norm(c.country ?? db?.country)
+  patch.name_norm = norm(c.crew_name); patch.country_norm = ncountry(c.country ?? db?.country)
   return patch
 }
 

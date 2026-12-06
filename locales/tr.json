@@ -501,6 +501,8 @@
       "mogianaTerritory": "Önerilen Mogiana Toprağı (Earth Guardians Brezilya)",
       "conservationUnits": "Koruma Birimleri",
       "bufferZones": "Tampon Bölgeler",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Korunan alanlar ve tampon bölgeler",
       "noProtectedSearch": "Eşleşen korunan alan yok.",
       "statusTitle": "Katman durumu",

@@ -449,8 +449,19 @@ async function main() {
   for (const c of loaded.claims) {
     const centroid = centroidOfRings(c.rings)
     if (!centroid) { noCentroid++; continue }
-    const distKm = haversineKm(OPTS.center.lng, OPTS.center.lat, centroid[0], centroid[1])
-    if (distKm > OPTS.radiusKm) continue
+    const centroidKm = haversineKm(OPTS.center.lng, OPTS.center.lat, centroid[0], centroid[1])
+    // Keep claims whose polygon reaches into the radius, not only those whose
+    // centroid is inside it: a large claim straddling the edge was dropped.
+    let distKm = centroidKm
+    if (distKm > OPTS.radiusKm) {
+      let nearest = Infinity
+      for (const ring of c.rings) for (const pt of ring) {
+        const d = haversineKm(OPTS.center.lng, OPTS.center.lat, pt[0], pt[1])
+        if (d < nearest) nearest = d
+      }
+      if (nearest > OPTS.radiusKm) continue
+      distKm = nearest
+    }
     const key = String(c.props.DSProcesso || c.props.PROCESSO || '')
     const prev = seen.get(key)
     if (!prev || distKm < prev.distKm) {

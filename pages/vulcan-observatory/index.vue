@@ -554,6 +554,36 @@
                   </div>
                   <span class="vulc-leftpanel__label">{{ t('observatory.layers.overlaps') }}</span>
                 </div>
+                <div
+                  class="vulc-leftpanel__check"
+                  role="checkbox"
+                  :aria-checked="controls.layerVis.value['anm_all'] === true"
+                  :aria-label="t('observatory.layers.anmAll')"
+                  tabindex="0"
+                  @click="controls.toggleLayer('anm_all')"
+                  @keydown.enter="controls.toggleLayer('anm_all')"
+                  @keydown.space.prevent="controls.toggleLayer('anm_all')"
+                >
+                  <div :class="['vulc-leftpanel__box', controls.layerVis.value['anm_all'] !== true && 'is-off']" style="--cb-c: #94a3b8">
+                    <Icon v-if="controls.layerVis.value['anm_all'] === true" name="tabler:square-check" class="w-2.5 h-2.5" />
+                  </div>
+                  <span class="vulc-leftpanel__label">{{ t('observatory.layers.anmAll') }}<template v-if="'anm_all' === 'anm_all' && anmMeta?.count"> ({{ anmMeta.count.toLocaleString() }})</template><template v-else-if="'anm_all' === 'anm_ree' && anmMeta?.ree_count"> ({{ anmMeta.ree_count.toLocaleString() }})</template></span>
+                </div>
+                <div
+                  class="vulc-leftpanel__check"
+                  role="checkbox"
+                  :aria-checked="controls.layerVis.value['anm_ree'] === true"
+                  :aria-label="t('observatory.layers.anmRee')"
+                  tabindex="0"
+                  @click="controls.toggleLayer('anm_ree')"
+                  @keydown.enter="controls.toggleLayer('anm_ree')"
+                  @keydown.space.prevent="controls.toggleLayer('anm_ree')"
+                >
+                  <div :class="['vulc-leftpanel__box', controls.layerVis.value['anm_ree'] !== true && 'is-off']" style="--cb-c: #ef4444">
+                    <Icon v-if="controls.layerVis.value['anm_ree'] === true" name="tabler:square-check" class="w-2.5 h-2.5" />
+                  </div>
+                  <span class="vulc-leftpanel__label">{{ t('observatory.layers.anmRee') }}<template v-if="'anm_ree' === 'anm_all' && anmMeta?.count"> ({{ anmMeta.count.toLocaleString() }})</template><template v-else-if="'anm_ree' === 'anm_ree' && anmMeta?.ree_count"> ({{ anmMeta.ree_count.toLocaleString() }})</template></span>
+                </div>
               </div>
 
               <hr class="vulc-leftpanel__divider">
@@ -664,7 +694,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
+import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
+import { syncAnmRegisterLayer, type AnmRegisterMeta } from '@/composables/useAnmRegisterLayer'
 import { useI18n } from '@/composables/useI18n'
 import { useVulcanObservatoryPage } from '@/composables/useVulcanObservatoryPage'
 
@@ -686,6 +717,10 @@ const ClaimsDataTable = defineAsyncComponent(() => import('@/components/observat
 const ClaimDetailModal = defineAsyncComponent(() => import('@/components/observatory/ClaimDetailModal.vue'))
 
 const { t } = useI18n()
+
+// Optional full ANM register layer (all substances) + rare-earth-only filter.
+const anmMeta = ref<AnmRegisterMeta | null>(null)
+const anmUrl = `${(useRuntimeConfig().app.baseURL || '/').replace(/\/?$/, '/')}data/rare-earth/pococaldas/anm-processos.geojson`
 
 useHead({
   title: 'Vulcan Observatory · Poços de Caldas | Earth Guardians',
@@ -764,6 +799,20 @@ const {
   culturalError,
   loadCulturalAgents,
 } = useVulcanObservatoryPage('pococaldas')
+
+watch(
+  () => [controls.mapRef.value, controls.layerVis.value['anm_all'], controls.layerVis.value['anm_ree']] as const,
+  async ([map, all, reeOnly]) => {
+    if (!map) return
+    try {
+      const meta = await syncAnmRegisterLayer(map as never, { visible: all === true, reeOnly: reeOnly === true, url: anmUrl })
+      if (meta) anmMeta.value = meta
+    } catch (e) {
+      console.warn('[anm-register] layer failed', e)
+    }
+  },
+  { immediate: true },
+)
 
 const { categoryStats, totalCount, activeFilterCount } = stats
 

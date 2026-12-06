@@ -192,6 +192,8 @@ export function useObservatoryControls(): ObservatoryControls {
   layerVis.value['cultural'] = true
   layerVis.value['sites'] = false
   layerVis.value['polygons'] = true
+  layerVis.value['anm_all'] = false
+  layerVis.value['anm_ree'] = false
   layerVis.value['water'] = true
   layerVis.value['network'] = true
   layerVis.value['cities'] = true

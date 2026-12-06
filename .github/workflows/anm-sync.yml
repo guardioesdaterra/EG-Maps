@@ -10,9 +10,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: anm-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -47,5 +52,6 @@ jobs:
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add public/data/rare-earth/pococaldas/
             git commit -m "chore(data): daily ANM Vulcan sync" -m "Via Daily ANM Vulcan sync workflow (scripts/sync-anm-vulcan.mjs). See scripts/output/anm-sync-report.json in the workflow run artifacts for added/removed claims."
+            git pull --rebase -q origin "${GITHUB_REF_NAME}"
             git push
           fi

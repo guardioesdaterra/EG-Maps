@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: anm-sync
@@ -55,3 +56,13 @@ jobs:
             git pull --rebase --autostash -q origin "${GITHUB_REF_NAME}"
             git push
           fi
+
+      # Pushes made with the default token do not start the Pages deploy, so
+      # ask for it explicitly when new data was committed.
+      - name: Redeploy Pages with the new data
+        run: |
+          if [ "$(git log -1 --format=%s)" = "chore(data): daily ANM Vulcan sync" ]; then
+            gh workflow run deploy.yml --ref "${GITHUB_REF_NAME}"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}

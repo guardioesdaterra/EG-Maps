@@ -492,6 +492,8 @@
       "protectedSearch": "Áreas protegidas y zonas de amortiguamiento",
       "noProtectedSearch": "Sin coincidencias en áreas protegidas.",
       "overlaps": "Reclamos superpuestos",
+      "anmAll": "ANM: todos los procesos de la región (registro público)",
+      "anmRee": "Solo tierras raras",
       "polygons": "Polígonos",
       "hydrography": "Hidrografía",
       "conflictZones": "Zonas de conflicto",

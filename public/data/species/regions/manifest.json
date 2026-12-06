@@ -1,32 +1,32 @@
 {
   "Amazon": {
     "file": "amazon.json",
-    "count": 719,
+    "count": 354,
     "sizeKB": 5175
   },
   "Atlantic Forest": {
     "file": "atlantic-forest.json",
-    "count": 717,
+    "count": 1046,
     "sizeKB": 5330
   },
   "Cerrado": {
     "file": "cerrado.json",
-    "count": 720,
+    "count": 897,
     "sizeKB": 5176
   },
   "Caatinga": {
     "file": "caatinga.json",
-    "count": 577,
+    "count": 383,
     "sizeKB": 4155
   },
   "Pantanal": {
     "file": "pantanal.json",
-    "count": 287,
+    "count": 270,
     "sizeKB": 2076
   },
   "Pampas": {
     "file": "pampas.json",
-    "count": 289,
+    "count": 359,
     "sizeKB": 2062
   },
   "South Atlantic": {
@@ -36,17 +36,17 @@
   },
   "Amazon Basin": {
     "file": "amazon-basin.json",
-    "count": 144,
+    "count": 61,
     "sizeKB": 1052
   },
   "Paraná Basin": {
     "file": "paran-basin.json",
-    "count": 144,
+    "count": 193,
     "sizeKB": 1056
   },
   "São Francisco Basin": {
     "file": "s-o-francisco-basin.json",
-    "count": 144,
+    "count": 178,
     "sizeKB": 1078
   }
 }

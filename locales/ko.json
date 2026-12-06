@@ -501,6 +501,8 @@
       "mogianaTerritory": "제안된 모지아나 지역 (Earth Guardians 브라질)",
       "conservationUnits": "보전 단위",
       "bufferZones": "완충 지대",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "보호 구역 및 완충 지대",
       "noProtectedSearch": "일치하는 보호 구역이 없습니다.",
       "statusTitle": "레이어 상태",

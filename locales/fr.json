@@ -489,6 +489,8 @@
       "quilombolaTerritories": "Territoires quilombolas",
       "conservationUnits": "Unités de conservation",
       "bufferZones": "Zones tampons",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Aires protégées et zones tampons",
       "noProtectedSearch": "Aucune aire protégée trouvée.",
       "overlaps": "Chevauchements",

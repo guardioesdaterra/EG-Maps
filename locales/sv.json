@@ -501,6 +501,8 @@
       "mogianaTerritory": "Föreslaget Mogiana-territorium (Earth Guardians Brasilien)",
       "conservationUnits": "Skyddsområden",
       "bufferZones": "Buffertzoner",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Skyddade områden & buffertzoner",
       "noProtectedSearch": "Inga skyddade områden matchar.",
       "statusTitle": "Lagerstatus",

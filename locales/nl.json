@@ -499,6 +499,8 @@
       "protectedAreas": "Beschermde gebieden",
       "conservationUnits": "Natuurbeschermingseenheden",
       "bufferZones": "Bufferzones",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Beschermde gebieden en bufferzones",
       "noProtectedSearch": "Geen beschermde gebieden gevonden.",
       "statusTitle": "Laagstatus",

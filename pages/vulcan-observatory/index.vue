@@ -567,7 +567,7 @@
                   <div :class="['vulc-leftpanel__box', controls.layerVis.value['anm_all'] !== true && 'is-off']" style="--cb-c: #94a3b8">
                     <Icon v-if="controls.layerVis.value['anm_all'] === true" name="tabler:square-check" class="w-2.5 h-2.5" />
                   </div>
-                  <span class="vulc-leftpanel__label">{{ t('observatory.layers.anmAll') }}<template v-if="'anm_all' === 'anm_all' && anmMeta?.count"> ({{ anmMeta.count.toLocaleString() }})</template><template v-else-if="'anm_all' === 'anm_ree' && anmMeta?.ree_count"> ({{ anmMeta.ree_count.toLocaleString() }})</template></span>
+                  <span class="vulc-leftpanel__label">{{ t('observatory.layers.anmAll') }}<template v-if="anmMeta?.count"> ({{ anmMeta.count.toLocaleString() }})</template></span>
                 </div>
                 <div
                   class="vulc-leftpanel__check"
@@ -582,7 +582,7 @@
                   <div :class="['vulc-leftpanel__box', controls.layerVis.value['anm_ree'] !== true && 'is-off']" style="--cb-c: #ef4444">
                     <Icon v-if="controls.layerVis.value['anm_ree'] === true" name="tabler:square-check" class="w-2.5 h-2.5" />
                   </div>
-                  <span class="vulc-leftpanel__label">{{ t('observatory.layers.anmRee') }}<template v-if="'anm_ree' === 'anm_all' && anmMeta?.count"> ({{ anmMeta.count.toLocaleString() }})</template><template v-else-if="'anm_ree' === 'anm_ree' && anmMeta?.ree_count"> ({{ anmMeta.ree_count.toLocaleString() }})</template></span>
+                  <span class="vulc-leftpanel__label">{{ t('observatory.layers.anmRee') }}<template v-if="anmMeta?.ree_count"> ({{ anmMeta.ree_count.toLocaleString() }})</template></span>
                 </div>
               </div>
 

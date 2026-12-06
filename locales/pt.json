@@ -25,7 +25,7 @@
     "projectGrantsTitle": "Subvenções",
     "projectGrantsDesc": "Subvenções lideradas por jovens, mapeadas com beneficiários diretos e indiretos, a partir de dados de projetos de EG.",
     "speciesTitle": "Espécies ameaçadas",
-    "speciesDesc": "Descubra espécies criticamente ameaçadas e seus habitats ao redor do mundo.",
+    "speciesDesc": "Descubra espécies Criticamente em Perigo e seus habitats ao redor do mundo.",
     "observatoryTitle": "Observatório Vulcan",
     "observatoryDesc": "Reivindicações de mineração de terras raras no Brasil — invasão de capital, redes corporativas, interesses militares e impacto socioambiental.",
     "activeCrewsTitle": "Mapa de equipes",
@@ -59,12 +59,12 @@
     "ctaGrants": "Explorar Subvenções",
     "exploreTitle": "Explore os mapas",
     "exploreDesc": "Mapas interativos 2D e globos 3D visualizando subvenções, equipes, campanhas e espécies ameaçadas em todo o mundo.",
-    "subtitleMore": "EG-Maps é o app de mapas de EarthGuardians.org. Encontre uma equipe, uma subvenção, um registro de espécie ou um projeto — e aja com quem está por trás.",
+    "subtitleMore": "EG-Maps é o app de mapas de EarthGuardians.org. Encontre uma equipe, uma subvenção, espécies ameaçadas ou um projeto — e aja com quem está por trás.",
     "ourWork": "Nossos Mapas",
     "ourWorkDesc": "Equipes lideradas por jovens, mapeadas com os dados do seu trabalho",
     "campaignsTitle": "Campanhas",
     "campaignsDesc": "Campanhas de EG e os mapas por trás delas, incluindo o mapa de espécies ameaçadas criado para o Dia da Biodiversidade.",
-    "campaignsKicker": "Dia da Biodiversidade · mapa de espécies incluído",
+    "campaignsKicker": "Dia da Biodiversidade · Espécies Ameaçadas",
     "crewProjectsTitle": "Projetos em Grande Escala",
     "crewProjectsDesc": "Conheça a diversidade do trabalho das Crews: restauração de ecossistemas, agricultura regenerativa, educação climática, artivismo e fortalecimento das comunidades.",
     "vulcanTitle": "Observatório Vulcan",
@@ -321,9 +321,9 @@
     "projectsOfCrew": "Subsídios de projetos relacionados com esta equipa",
     "projectsOfCrewHint": "Ligadas a esta equipa por local, nome ou proximidade",
     "projectsOfRegion": "Subsídios de projetos de {region}",
-    "projectsOfRegionHint": "Ligadas a equipas de toda a região",
-    "crewsInRegion": "Equipas em {region}",
-    "crewsInRegionHint": "Todas as equipas desta região — selecione uma para ver detalhes",
+    "projectsOfRegionHint": "Ligadas a equipes de toda a região",
+    "crewsInRegion": "Equipes em {region}",
+    "crewsInRegionHint": "Todas as equipes desta região — selecione uma para ver detalhes",
     "ownProjectsTitle": "Projeto próximo da equipa",
     "flyToProject": "Voar para",
     "ownProjectsRegionTitle": "Projetos das equipas no local",
@@ -929,7 +929,7 @@
     "view2dMap": "Ver mapa 2D",
     "view3dGlobe": "Ver globo 3D",
     "endangeredSpecies": "Espécies ameaçadas",
-    "endangeredSpeciesDesc": "Descubra espécies criticamente ameaçadas e seus habitats ao redor do mundo. A base contém {speciesCount} espécies em {groupCount} grupos taxonômicos com metadados completos.",
+    "endangeredSpeciesDesc": "Descubra espécies Criticamente em Perigo e seus habitats ao redor do mundo. A base contém {speciesCount} espécies em {groupCount} grupos taxonômicos com metadados completos.",
     "projects": "Projetos",
     "directBeneficiaries": "Beneficiários diretos",
     "indirectBeneficiaries": "Beneficiários indiretos",
@@ -1010,9 +1010,9 @@
     "exploreResources": "Explorar recursos",
     "seeCrewNetwork": "Ver a rede de equipes",
     "connectionTitle": "Dos dados de espécies à ação das equipes",
-    "connectionDesc": "Como o mapa do Dia da Biodiversidade vira trabalho local: confira um registro de espécie, entre para a rede de equipes, apoie um projeto.",
+    "connectionDesc": "Como o mapa do Dia da Biodiversidade vira trabalho local: confira uma ficha de espécie ameaçada, entre para a rede de equipes, apoie um projeto.",
     "discover": "Confira o mapa",
-    "discoverDesc": "Registros de espécies com habitats, ameaças e status em 7 grupos taxonômicos — o dataset criado para o Dia da Biodiversidade.",
+    "discoverDesc": "Registros de espécies ameaçadas com habitats, ameaças e status em 7 grupos taxonômicos — o dataset criado para o Dia da Biodiversidade.",
     "organize": "Entre para uma equipe",
     "organizeDesc": "Equipes são grupos liderados por jovens com mentoria, subvenções de projetos e formações. Encontre a sua no mapa de equipes.",
     "act": "Apoie um projeto",
@@ -1118,7 +1118,7 @@
     "biodiversityTags": "Mapa da guarda · Biodiversidade",
     "cleanupKicker": "Plano 2026 · 19 de setembro",
     "cleanupTitle": "Dia Mundial da Limpeza",
-    "cleanupDesc": "Uma limpeza mundial liderada por Crews locais e organizações parceiras, com comunidades recolhendo resíduos e cuidando de seus espaços.",
+    "cleanupDesc": "Uma limpeza mundial liderada por equipes locais e organizações parceiras, com comunidades recolhendo resíduos e cuidando de seus espaços.",
     "cleanupStat1": "15 mutirões de limpeza · meta de 75 sacos de lixo",
     "cleanupStat2": "100 participantes · meta de 10 campos de futebol",
     "cleanupStat3": "US$ 200 previstos para materiais de limpeza",
@@ -1835,7 +1835,7 @@
     },
     "endangeredSpecies3d": {
       "title": "Espécies Ameaçadas — Globo 3D",
-      "description": "Globo 3D de habitats de espécies criticamente ameaçadas."
+      "description": "Globo 3D de habitats de espécies Criticamente em Perigo."
     },
     "endangeredSpecies2d": {
       "title": "Espécies Ameaçadas — 2D",
@@ -1854,7 +1854,7 @@
   },
   "tools": {
     "title": "Ferramentas",
-    "subtitle": "Ferramentas práticas para Crews e comunidades Earth Guardians",
+    "subtitle": "Ferramentas práticas para equipes e comunidades Earth Guardians",
     "comingSoon": "Mais ferramentas em breve...",
     "agroecologicalGarden": {
       "title": "Horta Agroecológica",
@@ -2150,7 +2150,7 @@
     },
     "crewOutreach": {
       "title": "Planejador de visitas",
-      "description": "Planeje visitas e campanhas entre Crews com rotas e contatos."
+      "description": "Planeje visitas e campanhas entre equipes com rotas e contatos."
     },
     "openTool": "Abrir {name}",
     "open": "Abrir ferramenta"

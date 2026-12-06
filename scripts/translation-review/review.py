@@ -100,6 +100,8 @@ def main():
         if re.search(r'inhabiting marine|marine ecosystems', e.get('description','').lower()) and re.search(r'reforestation|forest', e.get('actions', '').lower()):
             flag('source-context', 'medium', r['id'], 'en', 'marine species but action text mentions forests/reforestation; fix the English source, then retranslate')
     # ---- UI locales
+    gl = json.load(open(os.path.join(HERE, 'glossary.json'), encoding='utf-8'))
+    allow_verbatim = set(gl.get('allow_verbatim_keys', []))
     base = json.load(open(os.path.join(ROOT, 'locales/en.json'), encoding='utf-8'))
     bf = dict(flat(base))
     for l in LANGS:
@@ -110,21 +112,23 @@ def main():
             if k not in lf: flag('ui-missing-key', 'high', 'ui:' + k, l, 'key absent'); continue
             s, e = lf[k], bf[k]
             if sorted(PH.findall(s)) != sorted(PH.findall(e)): flag('ui-placeholder', 'high', 'ui:' + k, l, 'placeholders differ', {'en': e[:120], 'tr': s[:120]})
-            if s == e and len(e) > 12 and re.search('[a-z]{4}', e) and l not in ('de','nl','sv','it','fr','es','pt','pl','tr'):
-                flag('ui-untranslated', 'medium', 'ui:' + k, l, e[:80])
-            if l in SCRIPT and re.search('[A-Za-z]{4}', s) and not re.search(SCRIPT[l], s) and len(s) > 12:
-                flag('ui-wrong-script', 'medium', 'ui:' + k, l, s[:80])
+            if k not in allow_verbatim:
+                if s == e and len(e) > 12 and re.search('[a-z]{4}', e) and l not in ('de','nl','sv','it','fr','es','pt','pl','tr'):
+                    flag('ui-untranslated', 'medium', 'ui:' + k, l, e[:80])
+                if l in SCRIPT and re.search('[A-Za-z]{4}', s) and not re.search(SCRIPT[l], s) and len(s) > 12:
+                    flag('ui-wrong-script', 'medium', 'ui:' + k, l, s[:80])
         for k in lf:
             if k not in bf: flag('ui-extra-key', 'low', 'ui:' + k, l, 'not in en')
-    # ---- glossary check (curated terms must appear)
-    gl = json.load(open(os.path.join(HERE, 'glossary.json'), encoding='utf-8'))
+    # ---- glossary check (curated terms must appear; any listed variant counts)
     for term, per in gl['terms'].items():
         for l, want in per.items():
+            wants = want if isinstance(want, list) else [want]
             for k, e in bf.items():
+                if k in allow_verbatim: continue
                 if re.search(r'\b' + re.escape(term) + r'\b', e, re.I):
                     s = dict(flat(json.load(open(os.path.join(ROOT, 'locales', l + '.json'), encoding='utf-8')))).get(k, '') if os.path.exists(os.path.join(ROOT, 'locales', l + '.json')) else ''
-                    if s and want.lower() not in s.lower():
-                        flag('glossary', 'medium', 'ui:' + k, l, f'"{term}" should be "{want}"')
+                    if s and not any(w.lower() in s.lower() for w in wants):
+                        flag('glossary', 'medium', 'ui:' + k, l, f'"{term}" should be one of {wants}')
     # ---- output
     flags.sort(key=lambda f: ({'high': 0, 'medium': 1, 'low': 2}[f['severity']], f['kind']))
     out = os.environ.get('REPORT_DIR', os.path.join(HERE, 'out'))

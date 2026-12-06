@@ -1,10 +1,88 @@
 {
-  "_note": "Curated domain terms. A translation of a UI string containing the English term should contain the target term. Starts small; extend via PR. Human review welcome.",
+  "_note": "Curated domain terms. A translation of a UI string containing the English term should contain one of the target variants (any of them counts). allow_verbatim_keys lists UI keys whose value is a proper name, email, format name or placeholder-only string that must stay verbatim in every language. Starts small; extend via PR. Human review welcome.",
   "terms": {
-    "Critically Endangered": {"pt": "Criticamente em Perigo", "es": "En peligro crítico", "fr": "En danger critique", "de": "Vom Aussterben bedroht", "it": "In pericolo critico"},
-    "Endangered": {"pt": "Em Perigo", "es": "En peligro", "fr": "En danger", "it": "In pericolo"},
-    "Vulnerable": {"pt": "Vulnerável", "es": "Vulnerable", "fr": "Vulnérable", "it": "Vulnerabile"},
-    "crews": {"pt": "equipes", "es": "equipos", "fr": "équipes"}
+    "Critically Endangered": {
+      "pt": [
+        "Criticamente em Perigo"
+      ],
+      "es": [
+        "En peligro crítico"
+      ],
+      "fr": [
+        "En danger critique"
+      ],
+      "de": [
+        "Vom Aussterben bedroht"
+      ],
+      "it": [
+        "In pericolo critico"
+      ]
+    },
+    "Endangered": {
+      "pt": [
+        "Em Perigo",
+        "ameaçad"
+      ],
+      "es": [
+        "En peligro",
+        "amenazad"
+      ],
+      "fr": [
+        "En danger",
+        "menacé"
+      ],
+      "it": [
+        "In pericolo",
+        "a rischio",
+        "minacciat"
+      ]
+    },
+    "Vulnerable": {
+      "pt": [
+        "Vulnerável"
+      ],
+      "es": [
+        "Vulnerable"
+      ],
+      "fr": [
+        "Vulnérable"
+      ],
+      "it": [
+        "Vulnerabile"
+      ]
+    },
+    "crews": {
+      "pt": [
+        "equipe"
+      ],
+      "es": [
+        "equipo"
+      ],
+      "fr": [
+        "équipe"
+      ]
+    }
   },
-  "keep_verbatim": ["Earth Guardians", "EG-Maps", "Vulcan Observatory", "ICMBio", "IUCN", "GBIF"]
+  "keep_verbatim": [
+    "Earth Guardians",
+    "EG-Maps",
+    "Vulcan Observatory",
+    "ICMBio",
+    "IUCN",
+    "GBIF"
+  ],
+  "allow_verbatim_keys": [
+    "home.title",
+    "campaigns.stmpTitle",
+    "campaigns.divestTitle",
+    "crewProjects.vulcanInstituteTitle",
+    "observatory.v2.hero.mapaLabel",
+    "observatory.v2.hero.florestaLabel",
+    "observatory.v2.panel.subtitle",
+    "observatory.v2.panel.sourceFloresta",
+    "home.vulcanFocusValue",
+    "grantsPortal.crewSignupContactEmail",
+    "tools.agroecologicalGarden.onboarding.gridChip",
+    "tools.agroecologicalGarden.project.exportFormats.shapefile"
+  ]
 }

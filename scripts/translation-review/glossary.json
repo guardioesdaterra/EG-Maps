@@ -1,0 +1,10 @@
+{
+  "_note": "Curated domain terms. A translation of a UI string containing the English term should contain the target term. Starts small; extend via PR. Human review welcome.",
+  "terms": {
+    "Critically Endangered": {"pt": "Criticamente em Perigo", "es": "En peligro crítico", "fr": "En danger critique", "de": "Vom Aussterben bedroht", "it": "In pericolo critico"},
+    "Endangered": {"pt": "Em Perigo", "es": "En peligro", "fr": "En danger", "it": "In pericolo"},
+    "Vulnerable": {"pt": "Vulnerável", "es": "Vulnerable", "fr": "Vulnérable", "it": "Vulnerabile"},
+    "crews": {"pt": "equipes", "es": "equipos", "fr": "équipes"}
+  },
+  "keep_verbatim": ["Earth Guardians", "EG-Maps", "Vulcan Observatory", "ICMBio", "IUCN", "GBIF"]
+}

@@ -50,3 +50,4 @@ public/data/species/iucn.json
 # opencode local config (contains provider API keys)
 .opencode.local.json
 opencode.local.json
+scripts/translation-review/out/

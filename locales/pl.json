@@ -501,6 +501,8 @@
       "mogianaTerritory": "Proponowane Terytorium Mogiana (Earth Guardians Brazylia)",
       "conservationUnits": "Jednostki ochrony przyrody",
       "bufferZones": "Strefy buforowe",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Obszary chronione i strefy buforowe",
       "noProtectedSearch": "Brak pasujących obszarów chronionych.",
       "statusTitle": "Status warstw",

@@ -501,6 +501,8 @@
       "mogianaTerritory": "Territorio Mogiana proposto (Earth Guardians Brasile)",
       "conservationUnits": "Unità di conservazione",
       "bufferZones": "Zone cuscinetto",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Aree protette e zone cuscinetto",
       "noProtectedSearch": "Nessuna area protetta corrisponde.",
       "statusTitle": "Stato dei livelli",

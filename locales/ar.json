@@ -499,6 +499,8 @@
       "protectedAreas": "المناطق المحمية",
       "conservationUnits": "وحدات الحفظ",
       "bufferZones": "مناطق عازلة",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "المناطق المحمية والمناطق العازلة",
       "noProtectedSearch": "لا توجد مناطق محمية مطابقة.",
       "statusTitle": "حالة الطبقة",

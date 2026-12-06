@@ -501,6 +501,8 @@
       "mogianaTerritory": "Предлагаемая территория Моджиана (Earth Guardians Бразилия)",
       "conservationUnits": "Природоохранные территории",
       "bufferZones": "Буферные зоны",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Охраняемые территории и буферные зоны",
       "noProtectedSearch": "Нет совпадений среди охраняемых территорий.",
       "statusTitle": "Статус слоя",

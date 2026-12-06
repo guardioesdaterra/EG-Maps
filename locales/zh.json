@@ -499,6 +499,8 @@
       "protectedAreas": "保护区",
       "conservationUnits": "保护单元",
       "bufferZones": "缓冲区",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "保护区和缓冲区",
       "noProtectedSearch": "没有匹配的保护区。",
       "statusTitle": "图层状态",

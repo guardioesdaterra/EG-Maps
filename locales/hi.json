@@ -499,6 +499,8 @@
       "protectedAreas": "संरक्षित क्षेत्र",
       "conservationUnits": "संरक्षण इकाइयाँ",
       "bufferZones": "बफ़र ज़ोन",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "संरक्षित क्षेत्र और बफ़र ज़ोन",
       "noProtectedSearch": "कोई मेल खाता संरक्षित क्षेत्र नहीं।",
       "statusTitle": "परत की स्थिति",

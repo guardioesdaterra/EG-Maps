@@ -499,6 +499,8 @@
       "protectedAreas": "Schutzgebiete",
       "conservationUnits": "Schutzgebiete",
       "bufferZones": "Pufferzonen",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Schutzgebiete & Pufferzonen",
       "noProtectedSearch": "Keine protected area matches.",
       "statusTitle": "Ebenenstatus",

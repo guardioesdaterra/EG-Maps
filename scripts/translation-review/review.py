@@ -113,6 +113,8 @@ def main():
             s, e = lf[k], bf[k]
             if sorted(PH.findall(s)) != sorted(PH.findall(e)): flag('ui-placeholder', 'high', 'ui:' + k, l, 'placeholders differ', {'en': e[:120], 'tr': s[:120]})
             if k not in allow_verbatim:
+                if re.match(r'^[a-z][a-z0-9]*([A-Z][a-z0-9]*)+$', s):
+                    flag('ui-raw-key', 'high', 'ui:' + k, l, 'value is the raw camelCase key')
                 if s == e and len(e) > 12 and re.search('[a-z]{4}', e) and l not in ('de','nl','sv','it','fr','es','pt','pl','tr'):
                     flag('ui-untranslated', 'medium', 'ui:' + k, l, e[:80])
                 if l in SCRIPT and re.search('[A-Za-z]{4}', s) and not re.search(SCRIPT[l], s) and len(s) > 12:

@@ -24,7 +24,7 @@
  *
  * Usage:
  *   node scripts/sync-anm-vulcan.mjs [--out DIR] [--source zip|arcgis|auto]
- *     [--radius-km 50] [--center lng,lat] [--ufs SP,MG] [--dry-run]
+ *     [--radius-km 55] [--center lng,lat] [--ufs SP,MG] [--dry-run]
  *     [--no-download] [--tmp DIR] [--keep-tmp]
  *     [--with-overlaps PROTECTED OUT] [--report PATH]
  */
@@ -125,7 +125,7 @@ const flag = (name) => args.includes(name)
 const OPTS = {
   out: resolve(ROOT, opt('--out', 'public/data/rare-earth/pococaldas')),
   source: opt('--source', 'auto'),
-  radiusKm: Number(opt('--radius-km', '50')),
+  radiusKm: Number(opt('--radius-km', '55')),
   center: (() => {
     const c = opt('--center', `${VULCAN.lng},${VULCAN.lat}`).split(',').map(Number)
     return { lng: c[0], lat: c[1] }

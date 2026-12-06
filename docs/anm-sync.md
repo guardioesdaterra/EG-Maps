@@ -1,7 +1,7 @@
 # ANM Vulcan sync — sources & daily job
 
 Vulcan center: **21°54'47.66"S 46°32'30.81"W** → `(-46.5418917, -21.9132389)`,
-50 km radius (covers Poços de Caldas + Caldas MG and the SP border strip:
+55 km radius (covers Poços de Caldas + Caldas MG and the SP border strip:
 Águas da Prata, São João da Boa Vista side).
 
 ## Where each page's infos come from (Playwright sniff, 2026-09-14)

@@ -28,6 +28,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+import urllib.parse
 
 try:
     import urllib.request
@@ -35,7 +36,6 @@ try:
 except ImportError:
     print("ERROR: urllib not available", file=sys.stderr)
     sys.exit(1)
-
 
 # ──────────────────────────────────────────────────────────────
 # CONFIG
@@ -56,6 +56,20 @@ FLORESTA_ATIVISTA_URL = (
     "&%40select=id%2Ctype%2Cname%2Clocation%2CsingleUrl"
     "&location=%21EQ%28%5B0%2C0%5D%29"
 )
+
+# Profile photos: downloaded from the source instance's public files API
+# (the same public avatar shown on the agent's profile page). Only public
+# profile photos are fetched; source URL + credit are recorded per profile.
+PHOTOS_DIR = OUTPUT_DIR / "photos"
+PHOTO_SOURCES = {
+    "mapa_cultura": "https://mapa.cultura.gov.br",
+    "floresta_ativista": "https://rede.florestaativista.org",
+}
+PHOTO_CREDIT = {
+    "mapa_cultura": "Mapa Cultura BR (perfil público)",
+    "floresta_ativista": "Rede Floresta Ativista (perfil público)",
+}
+PHOTO_DELAY_S = 0.15
 
 # Poços de Caldas center for regional filtering
 CENTER_LAT = -21.914138005195028
@@ -252,6 +266,89 @@ def fetch_floresta_ativista_agents() -> list[dict]:
 
 
 # ──────────────────────────────────────────────────────────────
+# PROFILE PHOTOS
+# ──────────────────────────────────────────────────────────────
+def _fetch_one_photo(agent: dict) -> bool:
+    """Fetch one agent's avatar (thread worker). Returns True when a photo is set."""
+    base = PHOTO_SOURCES.get(agent["source"])
+    ext_id = agent.get("external_id")
+    if not base or not ext_id:
+        return False
+    cache = _photo_probe_cache()
+    key = f"{agent['source']}:{ext_id}"
+    if key in cache:
+        info = cache[key]
+        if not info:
+            return False
+        url, mime = info["url"], info["mime"]
+    else:
+        data = fetch_json(f"{base}/api/agent/find?id=EQ({ext_id})&%40select=id%2Cfiles", timeout=20)
+        row = data[0] if isinstance(data, list) and data else None
+        files = (row or {}).get("files") or {}
+        avatar = files.get("avatar") or {}
+        url = avatar.get("url") or ""
+        mime = avatar.get("mimeType") or ""
+        cache[key] = {"url": url, "mime": mime} if url and mime.startswith("image/") else None
+        _save_photo_probe_cache()
+    if not url or not mime.startswith("image/"):
+        return False
+    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}.get(mime, ".jpg")
+    fname = f"{agent['source']}-{ext_id}{ext}"
+    dest = PHOTOS_DIR / fname
+    if not dest.exists():
+        try:
+            parts = urllib.parse.urlsplit(url)
+            safe_url = urllib.parse.urlunsplit(parts._replace(path=urllib.parse.quote(parts.path)))
+            req = urllib.request.Request(safe_url, headers={"User-Agent": "EG-Maps/1.0 (cultural-agents-sync)"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                dest.write_bytes(resp.read())
+        except Exception as e:
+            print(f"  Photo download failed for {agent['source']}:{ext_id}: {e}", file=sys.stderr)
+            return False
+    agent["photo"] = f"photos/{fname}"
+    agent["photo_source_url"] = url
+    agent["photo_credit"] = PHOTO_CREDIT.get(agent["source"], "Perfil público")
+    return True
+
+
+_PROBE_CACHE: dict = {}
+_PROBE_CACHE_PATH = PHOTOS_DIR / "probe-cache.json"
+
+def _photo_probe_cache() -> dict:
+    global _PROBE_CACHE
+    if not _PROBE_CACHE and _PROBE_CACHE_PATH.exists():
+        try:
+            _PROBE_CACHE.update(json.loads(_PROBE_CACHE_PATH.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+    return _PROBE_CACHE
+
+def _save_photo_probe_cache() -> None:
+    try:
+        _PROBE_CACHE_PATH.write_text(json.dumps(_PROBE_CACHE), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def fetch_profile_photos(agents: list[dict], limit: int = 10000) -> None:
+    """Download each agent's public avatar from its source instance.
+
+    Uses the instance's own public API (/api/agent/find?@select=files) - the
+    same file the profile page shows. Stores image under photos/ and records
+    photo (relative path), photo_source_url and photo_credit on the agent.
+    """
+    import concurrent.futures
+    PHOTOS_DIR.mkdir(parents=True, exist_ok=True)
+    done = 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        futures = [pool.submit(_fetch_one_photo, a) for a in agents[:limit]]
+        for fut in concurrent.futures.as_completed(futures):
+            if fut.result():
+                done += 1
+    print(f"  Downloaded/confirmed {done} profile photos")
+
+
+# ──────────────────────────────────────────────────────────────
 # TRANSFORMS
 # ──────────────────────────────────────────────────────────────
 def deduplicate_agents(agents: list[dict]) -> list[dict]:
@@ -307,6 +404,9 @@ def agent_to_geojson_feature(agent: dict) -> dict:
             "source": agent["source"],
             "source_id": agent["external_id"],
             "single_url": agent.get("single_url", ""),
+            "photo": agent.get("photo"),
+            "photo_source_url": agent.get("photo_source_url"),
+            "photo_credit": agent.get("photo_credit"),
             "status": "active",
             "description": (
                 f"Cultural agent from {agent['source'].replace('_', ' ').title()}"
@@ -372,6 +472,10 @@ def main() -> int:
     print(f"\nTotal raw agents: {len(all_agents)}")
     unique_agents = deduplicate_agents(all_agents)
     print(f"After dedup: {len(unique_agents)}")
+
+    # 2b. Public profile photos (avatars) from the source instances
+    print("\nFetching public profile photos...")
+    fetch_profile_photos(unique_agents)
 
     # Agents that exist in the Supabase vulcan_observatory table but are no longer
     # returned by the upstream sources. Kept here so the static map matches the DB.

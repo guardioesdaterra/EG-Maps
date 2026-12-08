@@ -35,7 +35,7 @@ export function useVulcanObservatoryPage(initialRegion: DataRegion = 'pococaldas
     debouncedFilter, updateFilter,
   } = controls
 
-  const { pointsData: _rawPointsData, polygonsData: _rawPolygonsData, protectedData: _rawProtectedData, waterData: _rawWaterData, culturalData: _rawCulturalData, basinsDataL2, basinsDataL3, basinsDataL4, basinsDataL5, basinsDataL6, loadDeepBasins, mogianaData, features: allFeatures, speculatorIndex, deepAnalysis, layerCounts, overlapSummary, protectedSummary, waterThreats, waterSummary, resourceErrors, isLoading, loadPhase, loadProgress, error, load: loadRareEarthData, loadFullBrazil, isRegional } = useRareEarthData(baseURL, initialRegion)
+  const { pointsData: _rawPointsData, polygonsData: _rawPolygonsData, protectedData: _rawProtectedData, waterData: _rawWaterData, culturalData: _rawCulturalData, basinsDataL2, basinsDataL3, basinsDataL4, basinsDataL5, basinsDataL6, mogianaData, features: allFeatures, speculatorIndex, deepAnalysis, layerCounts, overlapSummary, protectedSummary, waterThreats, waterSummary, resourceErrors, isLoading, loadPhase, loadProgress, error, load: loadRareEarthData, loadFullBrazil, isRegional } = useRareEarthData(baseURL, initialRegion)
 
   const { combinedData: culturalAgentsCombined, sourceCounts, load: loadCulturalAgents, isLoading: culturalLoading, error: culturalError, sourceErrors: culturalSourceErrors } = useCulturalAgentsData(baseURL)
 
@@ -106,16 +106,8 @@ export function useVulcanObservatoryPage(initialRegion: DataRegion = 'pococaldas
   // the user at the Full Brazil action instead of a silent clamp.
   let boundsHintShown = false
 
-  // Deep basin levels (L5/L6) render from zoom 10 up; prefetch from 9 so the
-  // ~7 MB is only downloaded when the user actually heads there.
-  const DEEP_BASINS_PREFETCH_ZOOM = 9
   function handleMapInit(map: maplibregl.Map) {
     controls.onMapInit(map)
-    const maybeLoadDeepBasins = () => {
-      if (map.getZoom() >= DEEP_BASINS_PREFETCH_ZOOM) void loadDeepBasins()
-    }
-    map.on('zoomend', maybeLoadDeepBasins)
-    maybeLoadDeepBasins()
     try {
       const container = map.getContainer() as HTMLElement | null
       if (container) controls.mapContainerRef.value = container
@@ -426,7 +418,7 @@ export function useVulcanObservatoryPage(initialRegion: DataRegion = 'pococaldas
     protectedSummary, waterThreats, waterSummary, foreignHolders, pinThreats,
     resourceErrors, lastSync,
     isLoading, loadPhase, loadProgress, error,
-    loadRareEarthData, loadFullBrazil, isRegional, loadDeepBasins,
+    loadRareEarthData, loadFullBrazil, isRegional,
     showRedeCorporativa, showDownload, showUserContribution, showAll,
     showClaimDetail, claimDetailProps, claimDetailContext, closeClaimDetail,
     userPin, userPinShared, pinPickerMode, shareCopied,

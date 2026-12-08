@@ -86,6 +86,10 @@
     var url = new URL(routePath, originBase);
     url.searchParams.set('embed', 'true');
     url.searchParams.set('hideAll', 'true');
+    // Optional gesture gate: data-interactive="click" shows a tap-to-activate
+    // veil inside the embed so the host page keeps its scroll (docs/embed-mode.md).
+    var interactive = attr(container, 'data-interactive', '');
+    if (interactive) url.searchParams.set('interactive', interactive);
 
     var minHeight = parseInt(attr(container, 'data-min-height', String(config.minHeight)), 10) || config.minHeight;
     var loading = attr(container, 'data-loading', config.loading);
@@ -154,13 +158,27 @@
       }
     }
 
+    // Report host-viewport visibility so an off-screen embed can pause
+    // rendering work (the embed validates origin + source before acting).
+    var visibilityObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      visibilityObserver = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!iframe.contentWindow) return;
+          iframe.contentWindow.postMessage({ source: 'eg-host', type: 'host:visibility', payload: { visible: entries[i].isIntersecting } }, url.origin);
+        }
+      }, { threshold: 0 });
+      visibilityObserver.observe(iframe);
+    }
+
     var instance = {
       iframe: iframe,
       status: status,
       onMessage: onMessage,
       onFrameLoad: onFrameLoad,
       onFrameError: onFrameError,
-      timeout: timeout
+      timeout: timeout,
+      visibilityObserver: visibilityObserver
     };
     container[EMBED_ATTRIBUTE] = instance;
     container.setAttribute('data-eg-loading', 'true');
@@ -179,6 +197,7 @@
     var instance = container[EMBED_ATTRIBUTE];
     if (!instance) return;
     if (instance.timeout !== null) window.clearTimeout(instance.timeout);
+    if (instance.visibilityObserver) instance.visibilityObserver.disconnect();
     window.removeEventListener('message', instance.onMessage);
     instance.iframe.removeEventListener('load', instance.onFrameLoad);
     instance.iframe.removeEventListener('error', instance.onFrameError);

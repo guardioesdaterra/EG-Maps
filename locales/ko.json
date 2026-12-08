@@ -886,6 +886,10 @@
     "initializingVisualization": "대화형 시각화 초기화 중...",
     "activeCrewsGlobe": "3D 크루 지도 로딩 중"
   },
+  "embed": {
+    "tapToInteract": "탭하여 조작",
+    "openFullMap": "전체 지도 열기"
+  },
   "error": {
     "pageNotFound": "페이지를 찾을 수 없음",
     "somethingWrong": "문제가 발생했습니다",
@@ -1605,7 +1609,14 @@
         "noControl": "상단 헤더와 지도 컨트롤(검색, 필터, 전체 화면)을 숨깁니다. 하단 도크 탐색은 계속 표시됩니다.",
         "hideAll": "지구/지도와 Earth Guardians 로고를 제외한 모든 것을 숨깁니다. 헤더, 도크, 컨트롤 또는 범례가 없습니다.",
         "controls": "모든 컨트롤을 강제로 표시하도록 포함/제어 없음 모드를 재정의합니다. 포함된 컨텍스트에서 완전한 상호작용을 원할 때 유용합니다.",
-        "lang": "인터페이스 언어(예: es, fr, pt)를 설정합니다."
+        "lang": "인터페이스 언어(예: es, fr, pt)를 설정합니다.",
+        "header": "header=0은 통합 헤더(뷰 전환, 내비게이션, 테마)를 숨기고 지도 컨트롤은 그대로 둡니다.",
+        "panels": "panels=0은 필터 패널, 종 패널, 가져오기 위젯을 숨깁니다.",
+        "legend": "legend=0은 데이터 범례 버블을 숨깁니다.",
+        "controlsOff": "controls=0은 지도 컨트롤 바와 줌 컨트롤을 완전히 숨깁니다.",
+        "interactive": "interactive=click은 탭하여 활성화하는 베일 뒤에 제스처를 잠가 호스트 페이지의 스크롤을 유지합니다. interactive=none은 잠금을 유지하고 전체 지도 링크를 표시합니다.",
+        "theme": "theme=light|dark|auto는 초기 테마, region=slug는 크루 지역 필터, zoom=0..1은 초기 줌을 설정합니다.",
+        "embedModeDoc": "임베드 모드 전체 레퍼런스와 레시피: 리포지토리의 docs/embed-mode.md."
       },
       "autoHide": {
         "title": "자동 숨기기 동작",

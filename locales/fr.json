@@ -886,6 +886,10 @@
     "initializingVisualization": "Initialisation de la visualisation interactive...",
     "activeCrewsGlobe": "Chargement de la carte 3D des équipes"
   },
+  "embed": {
+    "tapToInteract": "Toucher pour interagir",
+    "openFullMap": "Ouvrir la carte complète"
+  },
   "error": {
     "pageNotFound": "Page non trouvée",
     "somethingWrong": "Une erreur est survenue",
@@ -1605,7 +1609,14 @@
         "noControl": "Masque l'en-tête supérieur et les contrôles de la carte (recherche, filtres, plein écran). La navigation du dock en bas reste visible.",
         "hideAll": "Masque tout sauf le globe/la carte et le logo Earth Guardians. Pas d'en-tête, de dock, de contrôles ni de légendes.",
         "controls": "Remplace le mode embed/no-control pour afficher tous les contrôles. Utile lorsque vous souhaitez une interactivité complète dans un contexte intégré.",
-        "lang": "Définit la langue de l'interface (par ex., es, fr, pt)."
+        "lang": "Définit la langue de l'interface (par ex., es, fr, pt).",
+        "header": "header=0 masque l'en-tête unifié (bascule de vue, navigation, thème) sans toucher aux contrôles de la carte.",
+        "panels": "panels=0 masque les panneaux de filtres, le panneau des espèces et le widget d'import.",
+        "legend": "legend=0 masque la bulle de légende des données.",
+        "controlsOff": "controls=0 masque entièrement la barre de contrôles et le contrôle de zoom.",
+        "interactive": "interactive=click verrouille les gestes derrière un voile d'activation pour que la page hôte garde son défilement ; interactive=none les garde verrouillés et renvoie vers la carte complète.",
+        "theme": "theme=light|dark|auto définit le thème initial, region=slug définit le filtre régional initial de la carte, zoom=0..1 définit le zoom initial.",
+        "embedModeDoc": "Référence complète du mode embed avec recettes : docs/embed-mode.md dans le dépôt."
       },
       "autoHide": {
         "title": "Comportement de masquage automatique",

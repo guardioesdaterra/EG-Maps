@@ -84,6 +84,9 @@ export function useUiStore() {
   function initLocale() {
     if (!import.meta.client) return
     locale.value = getInitialLocale()
+    // Keep <html lang/dir> in sync without rewriting the saved preference.
+    document.documentElement.setAttribute('lang', locale.value)
+    document.documentElement.setAttribute('dir', locale.value === 'ar' ? 'rtl' : 'ltr')
   }
 
   function setLocale(value: SupportedLocale) {

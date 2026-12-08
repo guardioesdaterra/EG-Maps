@@ -17,18 +17,33 @@ const localeIds: Locale[] = ['en', 'es', 'pt', 'fr', 'ja', 'zh', 'ar', 'hi', 'nl
 
 export function useI18n() {
   const nuxtApp = useNuxtApp()
-  const i18n = (nuxtApp as Record<string, unknown>).$i18n as { t: (_key: string, ..._args: unknown[]) => string; locale: import('vue').Ref<string> } | undefined
+  const i18n = (nuxtApp as Record<string, unknown>).$i18n as { t: (_key: string, ..._args: unknown[]) => string; locale: import('vue').Ref<string>; loadLocaleMessages?: (_locale: string) => Promise<void> } | undefined
 
   const ui = useUiStore()
 
   const vt = i18n?.t ?? ((k: string): string => k)
   const vLocale = i18n?.locale ?? ref<Locale>('en')
 
+  // Only `en` (the fallback) ships with the first load. Other catalogs are
+  // fetched on demand, so fetch the target catalog before switching to it.
+  // Until it arrives the UI keeps showing English, then updates reactively.
+  function applyLocale(next: string) {
+    if (vLocale.value === next) return
+    const load = i18n?.loadLocaleMessages
+    if (!load || next === 'en') {
+      vLocale.value = next
+      return
+    }
+    load.call(i18n, next).catch(() => undefined).finally(() => {
+      vLocale.value = next
+    })
+  }
+
   if (import.meta.client) {
     watch(
       ui.locale,
       (val) => {
-        if (val && vLocale.value !== val) vLocale.value = val
+        if (val) applyLocale(val)
       },
     )
   }

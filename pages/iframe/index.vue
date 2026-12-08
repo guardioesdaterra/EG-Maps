@@ -303,6 +303,13 @@
               <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">hideAll=true</code> — {{ t('iframe.usage.queryParams.hideAll') }}</li>
               <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">controls=true</code> — {{ t('iframe.usage.queryParams.controls') }}</li>
               <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">lang=es</code> — {{ t('iframe.usage.queryParams.lang') }}</li>
+              <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">header=0</code> — {{ t('iframe.usage.queryParams.header') }}</li>
+              <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">panels=0</code> — {{ t('iframe.usage.queryParams.panels') }}</li>
+              <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">legend=0</code> — {{ t('iframe.usage.queryParams.legend') }}</li>
+              <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">controls=0</code> — {{ t('iframe.usage.queryParams.controlsOff') }}</li>
+              <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">interactive=click|none</code> — {{ t('iframe.usage.queryParams.interactive') }}</li>
+              <li><code class="bg-[var(--bg-tertiary)] px-1.5 py-0.5 rounded text-xs">theme=dark</code> — {{ t('iframe.usage.queryParams.theme') }}</li>
+              <li>{{ t('iframe.usage.queryParams.embedModeDoc') }}</li>
             </ul>
           </div>
           <div>

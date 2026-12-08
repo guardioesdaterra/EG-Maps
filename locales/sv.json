@@ -906,6 +906,10 @@
     "initializingVisualization": "Initierar interaktiv visualisering...",
     "activeCrewsGlobe": "Laddar 3D-kartan över Crews"
   },
+  "embed": {
+    "tapToInteract": "Tryck för att interagera",
+    "openFullMap": "Öppna hela kartan"
+  },
   "error": {
     "pageNotFound": "Sidan hittades inte",
     "somethingWrong": "Något gick fel",
@@ -1625,7 +1629,14 @@
         "noControl": "Döljer den övre rubriken och kartkontrollerna (sökning, filter, helskärm). Den nedre dockningsnavigeringen förblir synlig.",
         "hideAll": "Döljer allt utom jordklotet/kartan och Earth Guardians logotyp. Ingen rubrik, docka, kontroller eller legender.",
         "controls": "Åsidosätter läget för inbäddning/ingen kontroll för att tvinga fram alla kontroller. Användbart när du vill ha full interaktivitet i ett inbäddat sammanhang.",
-        "lang": "Ställer in gränssnittsspråket (t.ex. es, fr, pt)."
+        "lang": "Ställer in gränssnittsspråket (t.ex. es, fr, pt).",
+        "header": "header=0 döljer det enhetliga sidhuvudet (vyväxling, navigering, tema) utan att röra kartkontrollerna.",
+        "panels": "panels=0 döljer filterpaneler, artpanelen och importwidgeten.",
+        "legend": "legend=0 döljer datalegends-bubblan.",
+        "controlsOff": "controls=0 döljer kartans kontrollfält och zoomkontroll helt.",
+        "interactive": "interactive=click låser gester bakom en tryck-för-att-aktivera-slöja så att värdsidan behåller sin scroll; interactive=none håller dem låsta och länkar till hela kartan.",
+        "theme": "theme=light|dark|auto ställer in starttema, region=slug ställer in initialt crewregionsfilter, zoom=0..1 ställer in initial zoom.",
+        "embedModeDoc": "Fullständig embed-referens med recept: docs/embed-mode.md i repot."
       },
       "autoHide": {
         "title": "Automatiskt dölj beteende",

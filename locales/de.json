@@ -906,6 +906,10 @@
     "initializingVisualization": "Interaktive Visualisierung wird initialisiert...",
     "activeCrewsGlobe": "3D-Crews-Karte wird geladen"
   },
+  "embed": {
+    "tapToInteract": "Tippen zum Interagieren",
+    "openFullMap": "Vollständige Karte öffnen"
+  },
   "error": {
     "pageNotFound": "Seite nicht gefunden",
     "somethingWrong": "Etwas ist schiefgelaufen",
@@ -1625,7 +1629,14 @@
         "noControl": "Versteckt die obere Kopfzeile und die Kartensteuerelemente (Suche, Filter, Vollbild). Die Navigation im unteren Dock bleibt sichtbar.",
         "hideAll": "Versteckt alles außer dem Globus/der Karte und dem Earth Guardians-Logo. Keine Kopfzeile, kein Dock, keine Steuerelemente oder Legenden.",
         "controls": "Überschreibt den Einbettungs-/Keine-Kontroll-Modus, um die Anzeige aller Steuerelemente zu erzwingen. Nützlich, wenn Sie vollständige Interaktivität in einem eingebetteten Kontext wünschen.",
-        "lang": "Legt die Sprache der Benutzeroberfläche fest (z. B. es, fr, pt)."
+        "lang": "Legt die Sprache der Benutzeroberfläche fest (z. B. es, fr, pt).",
+        "header": "header=0 blendet die einheitliche Kopfzeile (Ansichtswechsel, Navigation, Thema) aus, ohne die Kartensteuerung anzufassen.",
+        "panels": "panels=0 blendet Filterpanels, das Artenpanel und das Import-Widget aus.",
+        "legend": "legend=0 blendet die Datenlegenden-Blase aus.",
+        "controlsOff": "controls=0 blendet die Kartensteuerleiste und den Zoom-Regler vollständig aus.",
+        "interactive": "interactive=click sperrt Gesten hinter einem Tippen-zum-Aktivieren-Schleier, damit die Host-Seite scrollbar bleibt; interactive=none hält sie gesperrt und verlinkt auf die Vollkarte.",
+        "theme": "theme=light|dark|auto setzt das Startthema, region=slug den initialen Crew-Regionsfilter, zoom=0..1 den initialen Zoom.",
+        "embedModeDoc": "Vollständige Embed-Referenz mit Beispielen: docs/embed-mode.md im Repository."
       },
       "autoHide": {
         "title": "Verhalten beim automatischen Ausblenden",

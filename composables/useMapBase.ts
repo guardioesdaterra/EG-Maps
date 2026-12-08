@@ -41,9 +41,13 @@ import type { SpeciesIndexItem } from '@/composables/useGeoJSONMarkers'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { ParticleQualityConfig } from '@/lib/map-effects'
 import { useAppRuntime } from '@/composables/useAppRuntime'
+import { useEmbedMode } from '@/composables/useEmbedMode'
 import { parseMapShareState, serializeMapShareState, buildMapShareUrl } from '@/lib/map-state'
 import { exportMapToImage, buildMapExportCollection, downloadMapGeoJSON, mapExportFilename, type ExportLegendItem } from '@/lib/map-export'
 import { getProjectMapColor } from '@/lib/colors'
+
+/** Origins allowed to drive embed visibility pausing (same-origin always allowed). */
+const HOST_VISIBILITY_TRUSTED_ORIGINS = ['https://earthguardians.org', 'https://www.earthguardians.org']
 
 export interface ClusterResultItem {
   id: string
@@ -129,7 +133,7 @@ export interface MapBaseConfig {
 export function useMapBase(config: MapBaseConfig) {
   const { isGlobe, props, mapContainerRef, hexCanvasRef, onStyleLoad, onMapReady, onBeforeCleanup } = config
 
-  const { t, locale, localeNames } = useI18n()
+  const { t, locale, localeNames, setLocale } = useI18n()
   const route = useRoute()
   const router = useRouter()
   function mapQueryValue(name: string): unknown {
@@ -253,9 +257,10 @@ export function useMapBase(config: MapBaseConfig) {
       checkViewportSize()
     })
   }
+  const embedMode = useEmbedMode()
   const hideControls = computed(() => {
     if (controlsForced.value) return false
-    return isEmbed.value || noControl.value || isSmallViewport.value
+    return isEmbed.value || noControl.value || isSmallViewport.value || embedMode.controlsOff.value
   })
 
   const hexGridPoints = computed<GeoPoint[]>(() => {
@@ -964,6 +969,45 @@ export function useMapBase(config: MapBaseConfig) {
     }
   }
 
+  /* ── embed interaction gate + host visibility ─────────────────────── */
+
+  // Click-to-activate state: `always` boots interactive; `click` waits for the
+  // veil's activate event; `none` never unlocks (the veil links to full map).
+  const embedActivated = ref(embedMode.interactive.value === 'always')
+
+  function setMapInteractionLock(m: maplibregl.Map, locked: boolean) {
+    const handlers = [m.scrollZoom, m.boxZoom, m.dragPan, m.dragRotate, m.keyboard, m.doubleClickZoom, m.touchZoomRotate, m.touchPitch]
+    for (const h of handlers) {
+      try {
+        if (locked) h.disable()
+        else h.enable()
+      } catch { /* handler may be absent on custom builds */ }
+    }
+  }
+
+  function activateEmbed() {
+    if (embedActivated.value) return
+    embedActivated.value = true
+    if (map) setMapInteractionLock(map, false)
+  }
+
+  // Host pages (squarespace-embed.js launcher, Vulcan EgMapFrame) report
+  // iframe viewport visibility so an off-screen embed stops moving/rendering.
+  const hostVisible = ref(true)
+  function onHostVisibilityMessage(e: MessageEvent) {
+    const data = e.data as { source?: string; type?: string; payload?: { visible?: boolean } } | undefined
+    if (!data || data.source !== 'eg-host' || data.type !== 'host:visibility') return
+    if (typeof window === 'undefined' || e.source !== window.parent) return
+    if (e.origin !== window.location.origin && !HOST_VISIBILITY_TRUSTED_ORIGINS.includes(e.origin)) return
+    const visible = data.payload?.visible !== false
+    hostVisible.value = visible
+    if (!visible) {
+      try { map?.stop() } catch { /* map may be mid-teardown */ }
+    }
+  }
+
+  let embedVisibilityObserver: IntersectionObserver | null = null
+
   /* ── map init ─────────────────────────────────────────────────────── */
 
   function initMap(force = false) {
@@ -1089,9 +1133,13 @@ export function useMapBase(config: MapBaseConfig) {
         })
       )
 
-      if (!isGlobe && !isMobile.value && !hideAll.value) {
+      if (!isGlobe && !isMobile.value && !hideAll.value && !embedMode.controlsOff.value) {
         created.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left')
       }
+
+      // Click-to-activate embeds (?interactive=click|none) boot with every
+      // gesture handler disabled; EmbedGate lifts the veil on activation.
+      if (!embedActivated.value) setMapInteractionLock(created, true)
 
       let styleLoadFired = false
       // The watcher skips echoes of the applied style so a single toggle
@@ -1280,6 +1328,26 @@ export function useMapBase(config: MapBaseConfig) {
     isMounted = true
     checkViewportSize()
     window.addEventListener('resize', scheduleViewportCheck, { passive: true })
+
+    // Embed boot params: theme/lang override the stored preference so hosts
+    // control the embedded look (?theme=light|dark|auto, ?lang=<locale>).
+    if (embedMode.theme.value) runtime.setTheme(embedMode.theme.value as 'auto' | 'light' | 'dark')
+    if (embedMode.lang.value) setLocale(embedMode.lang.value as never)
+
+    // Off-screen embeds stop moving/rendering: same-origin hosts are covered
+    // by IntersectionObserver, cross-origin hosts by the visibility message.
+    window.addEventListener('message', onHostVisibilityMessage)
+    if (typeof IntersectionObserver !== 'undefined' && mapContainerRef.value) {
+      embedVisibilityObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) {
+            try { map?.stop() } catch { /* map may be mid-teardown */ }
+          }
+        }
+      }, { threshold: 0 })
+      embedVisibilityObserver.observe(mapContainerRef.value)
+    }
+
     await offlineTiles.init()
     if (!isMounted) return
     showFilterPanel.value = false
@@ -1300,6 +1368,9 @@ export function useMapBase(config: MapBaseConfig) {
     marker.cleanup()
     window.removeEventListener('resize', onResize)
     window.removeEventListener('resize', scheduleViewportCheck)
+    window.removeEventListener('message', onHostVisibilityMessage)
+    embedVisibilityObserver?.disconnect()
+    embedVisibilityObserver = null
     if (viewportResizeFrame !== null) {
       window.cancelAnimationFrame(viewportResizeFrame)
       viewportResizeFrame = null
@@ -1409,6 +1480,7 @@ export function useMapBase(config: MapBaseConfig) {
 
   return {
     t, locale, localeNames, baseURL, isMobile, isEmbed, hideControls, noControl, hideAll,
+    embedMode, embedActivated, activateEmbed, hostVisible,
     speciesPanel,
     projectsData, speciesIndexData, crewsData, crewLocationsData, visibleCrewLocations,
     filteredProjectsList, filteredSpeciesList, visibleProjects, visibleSpecies,

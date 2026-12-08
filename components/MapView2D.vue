@@ -70,6 +70,7 @@
     </div>
 
     <div ref="mapContainerRef" tabindex="0" role="region" :aria-label="t('globe.view2D')" :aria-busy="isLoading" class="absolute top-0 right-0 bottom-0 w-auto transition-[left] duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400" :style="{ left: clusterPanelOpen ? 'min(360px, 88vw)' : '0', zIndex: 'var(--z-map-base)' }" />
+    <EmbedGate v-if="embedMode.interactive.value !== 'always'" :mode="embedMode.interactive.value" @activate="activateEmbed" />
     <Teleport to="body">
       <ClusterResultsPanel
         v-if="clusterPanelOpen"
@@ -83,12 +84,12 @@
 
     
 
-    <ProjectFilterPanel v-if="activeDataset === 'project-grants' && showFilterPanel" :projects="projectsData" @filter-change="handleProjectFilterChange" @close="showFilterPanel = false" />
-    <SpeciesFilterPanel v-if="activeDataset === 'endangered-species' && showFilterPanel" ref="speciesFilterPanelRef" :species="speciesIndexData" @filter-change="handleFilterChange" @group-selection-change="handleSpeciesGroupSelection" @close="showFilterPanel = false" />
+    <ProjectFilterPanel v-if="activeDataset === 'project-grants' && showFilterPanel && !embedMode.panelsOff.value" :projects="projectsData" @filter-change="handleProjectFilterChange" @close="showFilterPanel = false" />
+    <SpeciesFilterPanel v-if="activeDataset === 'endangered-species' && showFilterPanel && !embedMode.panelsOff.value" ref="speciesFilterPanelRef" :species="speciesIndexData" @filter-change="handleFilterChange" @group-selection-change="handleSpeciesGroupSelection" @close="showFilterPanel = false" />
 
-    <DataBubble v-if="!hideAll && activeDataset !== 'vulcan-observatory'" :mode="activeDataset === 'endangered-species' ? 'species' : activeDataset === 'active-crews' ? 'crews' : 'projects'" :selected-groups="selectedSpeciesGroups" :selected-crew-statuses="selectedCrewStatuses" :projects="visibleProjects" :crews="crewsData" :crew-locations="crewLocationsData" position-top="auto" :position-bottom="isMobile ? 'clamp(5.5rem,12vh,7rem)' : 'clamp(1rem, 4vh, 2rem)'" @toggle-group="toggleLegendGroup" @toggle-crew-status="toggleCrewStatus" />
+    <DataBubble v-if="!hideAll && !embedMode.legendOff.value && activeDataset !== 'vulcan-observatory'" :mode="activeDataset === 'endangered-species' ? 'species' : activeDataset === 'active-crews' ? 'crews' : 'projects'" :selected-groups="selectedSpeciesGroups" :selected-crew-statuses="selectedCrewStatuses" :projects="visibleProjects" :crews="crewsData" :crew-locations="crewLocationsData" position-top="auto" :position-bottom="isMobile ? 'clamp(5.5rem,12vh,7rem)' : 'clamp(1rem, 4vh, 2rem)'" @toggle-group="toggleLegendGroup" @toggle-crew-status="toggleCrewStatus" />
 
-    <MapControls v-if="activeDataset !== 'vulcan-observatory' && !hideAll" :is-globe-view="false" :show-hex-grid="showHexGrid" :hex-grid-mode="hexGridMode" :geo-hex-stats="geoHexStats" :show-connections="showConnections" :share-copied="shareCopied" :dataset="activeDataset" :projects="activeDataset === 'project-grants' ? visibleProjects : undefined" :crews="activeDataset === 'active-crews' ? crewsData : undefined" :species="activeDataset === 'endangered-species' ? speciesIndexData : undefined" :filter-open="showFilterPanel" :is-embed="hideControls" @toggle-hex-grid="toggleHexGridMode" @toggle-connections="toggleConnections" @toggle-filter="!hideControls && (showFilterPanel = !showFilterPanel)" @search-open-change="handleSearchOpenChange" @navigate="navigateToLocation" @share="shareMap" @export="exportMapImage" @export-data="exportVisibleData" :style="{ zIndex: 'var(--z-map-ui-controls)' }" />
+    <MapControls v-if="activeDataset !== 'vulcan-observatory' && !hideAll && !embedMode.controlsOff.value" :is-globe-view="false" :show-hex-grid="showHexGrid" :hex-grid-mode="hexGridMode" :geo-hex-stats="geoHexStats" :show-connections="showConnections" :share-copied="shareCopied" :dataset="activeDataset" :projects="activeDataset === 'project-grants' ? visibleProjects : undefined" :crews="activeDataset === 'active-crews' ? crewsData : undefined" :species="activeDataset === 'endangered-species' ? speciesIndexData : undefined" :filter-open="showFilterPanel" :is-embed="hideControls" @toggle-hex-grid="toggleHexGridMode" @toggle-connections="toggleConnections" @toggle-filter="!hideControls && (showFilterPanel = !showFilterPanel)" @search-open-change="handleSearchOpenChange" @navigate="navigateToLocation" @share="shareMap" @export="exportMapImage" @export-data="exportVisibleData" :style="{ zIndex: 'var(--z-map-ui-controls)' }" />
 
     <Transition name="fade">
       <div v-if="hasError" class="absolute inset-0 bg-black/95 backdrop-blur-sm flex flex-col items-center justify-center text-white z-[var(--z-map-error-overlay)]" role="alert" aria-live="assertive">
@@ -140,8 +141,8 @@
 
     </Teleport>
 
-    <SpeciesPanel @species-selected="handleSpeciesSelected" />
-    <ImportDataWidget v-if="!hideAll" />
+    <SpeciesPanel v-if="!embedMode.panelsOff.value" @species-selected="handleSpeciesSelected" />
+    <ImportDataWidget v-if="!hideAll && !embedMode.panelsOff.value" />
   </div>
 </template>
 
@@ -155,6 +156,7 @@ import { useSpeciesIndex } from '~/composables/useSpeciesData'
 import { useMapCustomLayers } from '~/composables/useMapCustomLayers'
 import { useAppRuntime } from '~/composables/useAppRuntime'
 import ImportDataWidget from '~/components/ImportDataWidget.vue'
+import EmbedGate from '~/components/EmbedGate.vue'
 import ClusterResultsPanel, { type ClusterResultItem } from '~/components/map/ClusterResultsPanel.vue'
 import NearbyPanel from '~/components/map/NearbyPanel.vue'
 import MapRuntimeError from '~/components/map/MapRuntimeError.vue'
@@ -251,6 +253,7 @@ useHead({
 
 const {
   t, localeNames, baseURL, isMobile, isEmbed, hideControls, noControl, hideAll,
+  embedMode, activateEmbed,
   projectsData, speciesIndexData, visibleProjects, crewsData, crewLocationsData, visibleCrewLocations,
   activeDataset, selectedSpeciesGroups, selectedCrewStatuses, toggleCrewStatus,
   hasError, errorMessage, noWebglSupport, shareCopied, shareMap, exportMapImage, exportVisibleData,

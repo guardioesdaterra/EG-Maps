@@ -98,7 +98,7 @@
     </header>
 
     
-    <div v-if="layoutControlsReady && showDock && !hideAll && !isEgGrantsRoute && !isToolsRoute" data-map-popup-safe-area="bottom" class="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] xs:bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-1/2 z-[9999] max-w-[calc(100vw-1rem)] xs:max-w-[calc(100vw-1.5rem)] -translate-x-1/2">
+    <div v-if="layoutControlsReady && showDock && !hideAll && !embedPanelsOff && !isEgGrantsRoute && !isToolsRoute" data-map-popup-safe-area="bottom" class="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] xs:bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-1/2 z-[9999] max-w-[calc(100vw-1rem)] xs:max-w-[calc(100vw-1.5rem)] -translate-x-1/2">
       <div :class="dockShellClass">
         <div class="flex items-center gap-1">
           <GooeyNav :items="navItems" />
@@ -211,6 +211,7 @@ import { useI18n as useAppI18n, type Locale } from '@/composables/useI18n'
 import { useCustomData } from '@/composables/useCustomData'
 import { useMapTileProvider } from '@/composables/useMapTileProvider'
 import { canonicalizeMapLayoutPath, isMapLayoutRoute } from '@/lib/map-routes'
+import { useEmbedMode } from '@/composables/useEmbedMode'
 import { getTool, toolIdFromHash, toolRoute } from '@/lib/tools'
 
 const route = useRoute()
@@ -325,10 +326,14 @@ function queryFlagIsTrue(name: string): boolean {
 const noControl = computed(() => queryFlagIsTrue('no-control'))
 const hideAll = computed(() => queryFlagIsTrue('hideAll'))
 const controlsForced = computed(() => queryFlagIsTrue('controls'))
+// Embed chrome params (?header=0 / ?panels=0) — see docs/embed-mode.md.
+const embedMode = useEmbedMode()
+const embedHeaderOff = computed(() => embedMode.headerOff.value)
+const embedPanelsOff = computed(() => embedMode.panelsOff.value)
 const isVulcanRoute = computed(() => route.path.startsWith('/vulcan-observatory'))
 const isEgGrantsRoute = computed(() => route.path.startsWith('/eg-grants'))
 const isToolsRoute = computed(() => route.path === '/tools' || route.path.startsWith('/tools/'))
-const showUnifiedHeader = computed(() => layoutControlsReady.value && (isMapRoute.value || route.path === '/info') && !noControl.value && !hideAll.value && !controlsForced.value && !isVulcanRoute.value)
+const showUnifiedHeader = computed(() => layoutControlsReady.value && (isMapRoute.value || route.path === '/info') && !noControl.value && !hideAll.value && !controlsForced.value && !isVulcanRoute.value && !embedHeaderOff.value)
 const showViewToggle = computed(() => isMapRoute.value && !noControl.value && !hideAll.value && !controlsForced.value)
 
 const view2DRoute = computed(() => {

@@ -1,0 +1,50 @@
+# TEMPORARY branch-only helper for the perf work: builds this branch and
+# uploads the static site as an artifact for local Lighthouse measurement
+# and visual verification. MUST be deleted from this branch before the
+# branch merges into dev — it is not part of the shipped change.
+name: Perf preview build (temporary, branch-only)
+
+on:
+  push:
+    branches: [perf/data-rendering]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-preview-build
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  build:
+    name: Build static site artifact
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Build (GitHub Pages baseURL)
+        env:
+          NUXT_APP_BASE_URL: /EG-Maps/
+          NUXT_PUBLIC_MAPTILER_API_KEY: ${{ secrets.NUXT_PUBLIC_MAPTILER_API_KEY }}
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: pnpm build
+
+      - name: Upload built site
+        uses: actions/upload-artifact@v6
+        with:
+          name: perf-preview-site
+          path: .output/public/
+          retention-days: 3

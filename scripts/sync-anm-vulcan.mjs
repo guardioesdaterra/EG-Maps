@@ -24,7 +24,7 @@
  *
  * Usage:
  *   node scripts/sync-anm-vulcan.mjs [--out DIR] [--source zip|arcgis|auto]
- *     [--radius-km 50] [--center lng,lat] [--ufs SP,MG] [--dry-run]
+ *     [--radius-km 55] [--center lng,lat] [--ufs SP,MG] [--dry-run]
  *     [--no-download] [--tmp DIR] [--keep-tmp]
  *     [--with-overlaps PROTECTED OUT] [--report PATH]
  */
@@ -125,7 +125,7 @@ const flag = (name) => args.includes(name)
 const OPTS = {
   out: resolve(ROOT, opt('--out', 'public/data/rare-earth/pococaldas')),
   source: opt('--source', 'auto'),
-  radiusKm: Number(opt('--radius-km', '50')),
+  radiusKm: Number(opt('--radius-km', '55')),
   center: (() => {
     const c = opt('--center', `${VULCAN.lng},${VULCAN.lat}`).split(',').map(Number)
     return { lng: c[0], lat: c[1] }
@@ -138,7 +138,59 @@ const OPTS = {
   keepTmp: flag('--keep-tmp'),
   withOverlaps: opt('--with-overlaps', null), // "PROTECTED_GEOJSON:OUT_GEOJSON"
   report: opt('--report', null),
+  // Full regional register (all substances) inside a lon/lat rectangle.
+  // "minLng,minLat,maxLng,maxLat"; --rect off disables the extra output.
+  rect: (() => {
+    const r = opt('--rect', '-47.1,-22.4,-46.1,-21.6')
+    if (r === 'off') return null
+    const v = r.split(',').map(Number)
+    if (v.length !== 4 || v.some(n => !Number.isFinite(n))) throw new Error('--rect needs minLng,minLat,maxLng,maxLat')
+    return { minLng: v[0], minLat: v[1], maxLng: v[2], maxLat: v[3] }
+  })(),
 }
+
+
+// ── rectangle intersection (exact, not bbox-only) ──────────────────────
+function pointInRing(x, y, ring) {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+  }
+  return inside
+}
+function segsCross(ax, ay, bx, by, cx, cy, dx, dy) {
+  const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx)
+  if (d === 0) return false
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d
+  const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1
+}
+/** True when any ring of the claim touches or overlaps the rectangle. */
+function ringsIntersectRect(rings, r) {
+  const edges = [
+    [r.minLng, r.minLat, r.maxLng, r.minLat], [r.maxLng, r.minLat, r.maxLng, r.maxLat],
+    [r.maxLng, r.maxLat, r.minLng, r.maxLat], [r.minLng, r.maxLat, r.minLng, r.minLat],
+  ]
+  for (const ring of rings) {
+    if (ring.length < 3) continue
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+    for (const [x, y] of ring) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x
+      if (y < minY) minY = y; if (y > maxY) maxY = y
+      if (x >= r.minLng && x <= r.maxLng && y >= r.minLat && y <= r.maxLat) return true
+    }
+    if (maxX < r.minLng || minX > r.maxLng || maxY < r.minLat || minY > r.maxLat) continue
+    if (pointInRing(r.minLng, r.minLat, ring)) return true // rect inside polygon
+    for (let i = 1; i < ring.length; i++) {
+      for (const e of edges) {
+        if (segsCross(ring[i - 1][0], ring[i - 1][1], ring[i][0], ring[i][1], e[0], e[1], e[2], e[3])) return true
+      }
+    }
+  }
+  return false
+}
+const round5 = (n) => Math.round(n * 1e5) / 1e5
 
 // ── geo helpers ────────────────────────────────────────────────────────
 function haversineKm(aLng, aLat, bLng, bLat) {
@@ -378,11 +430,45 @@ function arcgisGet(params) {
     }).on('error', reject)
   })
 }
+
+// Cross-check against the official layer: ask the server itself which
+// OBJECTIDs intersect the rectangle (resultOffset is unsupported, but
+// returnIdsOnly + objectIds chunks are), then compare unique process numbers.
+async function officialRectCheck(ourProcessos) {
+  if (!OPTS.rect) return null
+  const r = OPTS.rect
+  const out = { checked: false }
+  try {
+    const base = { geometry: `${r.minLng},${r.minLat},${r.maxLng},${r.maxLat}`, geometryType: 'esriGeometryEnvelope', inSR: '4326', spatialRel: 'esriSpatialRelIntersects' }
+    const idRes = await arcgisGet({ ...base, where: '1=1', returnIdsOnly: 'true', f: 'json' })
+    const ids = idRes.objectIds || []
+    const procs = new Set()
+    for (let i = 0; i < ids.length; i += 400) {
+      const d = await arcgisGet({ where: '1=1', objectIds: ids.slice(i, i + 400).join(','), outFields: 'PROCESSO', returnGeometry: 'false', f: 'json' })
+      for (const f of d.features || []) if (f.attributes?.PROCESSO) procs.add(f.attributes.PROCESSO)
+    }
+    const ours = new Set(ourProcessos)
+    out.checked = true
+    out.polygons = ids.length
+    out.unique_processes = procs.size
+    out.missing_in_ours = [...procs].filter(p => !ours.has(p)).length
+    out.extra_in_ours = [...ours].filter(p => !procs.has(p)).length
+    if (out.missing_in_ours || out.extra_in_ours) console.warn(`[sync] WARN rect mismatch vs official: -${out.missing_in_ours} +${out.extra_in_ours}`)
+  } catch (e) {
+    out.error = String(e.message).slice(0, 120)
+    console.warn(`[sync] official rect cross-check skipped: ${out.error}`)
+  }
+  return out
+}
 async function loadArcgisSource() {
   // Envelope with margin, then exact haversine filter downstream.
   const mLat = (OPTS.radiusKm * 1.2) / 111.2
   const mLng = (OPTS.radiusKm * 1.2) / (111.2 * Math.cos((OPTS.center.lat * Math.PI) / 180))
   const env = [OPTS.center.lng - mLng, OPTS.center.lat - mLat, OPTS.center.lng + mLng, OPTS.center.lat + mLat]
+  if (OPTS.rect) {
+    env[0] = Math.min(env[0], OPTS.rect.minLng); env[1] = Math.min(env[1], OPTS.rect.minLat)
+    env[2] = Math.max(env[2], OPTS.rect.maxLng); env[3] = Math.max(env[3], OPTS.rect.maxLat)
+  }
   const claims = []
   // Quad-split recursion: robust without resultOffset (objectIdField is null).
   const queue = [env]
@@ -443,14 +529,50 @@ async function main() {
     }
   }
 
+  // Full regional register (every substance) inside the rectangle. Written
+  // next to the REE dataset so one collection feeds both sites; the REE
+  // flag lets the UI offer a rare-earth filter button.
+  const rectItems = []
+  if (OPTS.rect) {
+    // One process can own several polygons: keep them all (MultiPolygon).
+    const byKey = new Map()
+    for (const c of loaded.claims) {
+      if (!ringsIntersectRect(c.rings, OPTS.rect)) continue
+      const key = String(c.props.PROCESSO || c.props.DSProcesso || '')
+      if (!key) continue
+      const g = byKey.get(key)
+      if (g) g.polys.push(c.rings)
+      else byKey.set(key, { c, polys: [c.rings] })
+    }
+    for (const { c, polys } of byKey.values()) {
+      const ctr = centroidOfRings(polys.flat())
+      if (!ctr) continue
+      const [category] = classifySubs(c.props.SUBS)
+      rectItems.push({ c, polys, ctr, category })
+    }
+    rectItems.sort((a, b) => String(a.c.props.PROCESSO).localeCompare(String(b.c.props.PROCESSO)))
+    console.log(`[sync] rect: ${rectItems.length} processes (${rectItems.filter(i => i.category !== 'unknown').length} REE-family)`)
+  }
+
   // Filter + dedupe by DSProcesso||PROCESSO (border claims can repeat per UF).
   const seen = new Map()
   let noCentroid = 0
   for (const c of loaded.claims) {
     const centroid = centroidOfRings(c.rings)
     if (!centroid) { noCentroid++; continue }
-    const distKm = haversineKm(OPTS.center.lng, OPTS.center.lat, centroid[0], centroid[1])
-    if (distKm > OPTS.radiusKm) continue
+    const centroidKm = haversineKm(OPTS.center.lng, OPTS.center.lat, centroid[0], centroid[1])
+    // Keep claims whose polygon reaches into the radius, not only those whose
+    // centroid is inside it: a large claim straddling the edge was dropped.
+    let distKm = centroidKm
+    if (distKm > OPTS.radiusKm) {
+      let nearest = Infinity
+      for (const ring of c.rings) for (const pt of ring) {
+        const d = haversineKm(OPTS.center.lng, OPTS.center.lat, pt[0], pt[1])
+        if (d < nearest) nearest = d
+      }
+      if (nearest > OPTS.radiusKm) continue
+      distKm = nearest
+    }
     const key = String(c.props.DSProcesso || c.props.PROCESSO || '')
     const prev = seen.get(key)
     if (!prev || distKm < prev.distKm) {
@@ -586,6 +708,7 @@ async function main() {
     radiusKm: OPTS.radiusKm,
     perUf: loaded.perUf,
     inRadius: items.length,
+    rectProcesses: rectItems.length,
     categories: catHist,
     added: added.length,
     removed: removed.length,
@@ -603,6 +726,59 @@ async function main() {
   writeFileSync(join(OPTS.out, 'polygons.geojson'), JSON.stringify({ type: 'FeatureCollection', features: polyFeatures }))
   writeFileSync(join(OPTS.out, 'points.geojson'), JSON.stringify({ type: 'FeatureCollection', features: pointFeatures }))
   writeFileSync(analysisPath, JSON.stringify(analysis, null, 1))
+  if (OPTS.rect) {
+    // Guard: a sudden collapse means a partial ANM answer, not real change.
+    const prevPath = join(OPTS.out, 'anm-processos.json')
+    if (existsSync(prevPath)) {
+      try {
+        const prevN = JSON.parse(readFileSync(prevPath, 'utf8')).meta?.count || 0
+        if (prevN > 200 && rectItems.length < prevN * 0.7) {
+          throw new Error(`rect register dropped ${prevN} -> ${rectItems.length} (>30%), refusing to overwrite`)
+        }
+      } catch (e) { if (String(e.message).startsWith('rect register')) throw e }
+    }
+    const fetchedAt = now
+    const rows = rectItems.map(({ c, polys, ctr, category }) => {
+      const p = c.props
+      return {
+        processo: String(p.PROCESSO ?? ''),
+        ds: String(p.DSProcesso ?? ''),
+        fase: String(p.FASE ?? ''),
+        substancia: String(p.SUBS ?? ''),
+        nome: String(p.NOME ?? ''),
+        uso: String(p.USO ?? ''),
+        uf: String(p.UF ?? c.uf ?? ''),
+        ano: Number(p.ANO ?? 0),
+        area_ha: Number(p.AREA_HA ?? 0),
+        ultimo_evento: String(p.ULT_EVENTO ?? ''),
+        category,
+        ree: category !== 'unknown',
+        poligonos: polys.length,
+        lon: round5(ctr[0]),
+        lat: round5(ctr[1]),
+      }
+    })
+    const official = await officialRectCheck(rectItems.map(i => String(i.c.props.PROCESSO)))
+    const meta = {
+      source: 'ANM SIGMINE dados_anm layer 0 (processos minerarios ativos)',
+      fetched_at: fetchedAt,
+      source_url: 'https://geo.anm.gov.br/arcgis/rest/services/SIGMINE/dados_anm/MapServer/0',
+      note: 'count = unique processes; a process can own several polygons (official.polygons counts polygons). ree = REE-family substance per classifySubs.',
+      bbox: [OPTS.rect.minLng, OPTS.rect.minLat, OPTS.rect.maxLng, OPTS.rect.maxLat],
+      count: rows.length,
+      official,
+      ree_count: rows.filter(r => r.ree).length,
+      schema: 'processo,ds,fase,substancia,nome,uso,uf,ano,area_ha,ultimo_evento,category,ree,poligonos,lon,lat',
+    }
+    writeFileSync(prevPath, JSON.stringify({ meta, processes: rows }))
+    const geo = rectItems.map(({ polys, category }, i) => ({
+      type: 'Feature',
+      properties: { processo: rows[i].processo, fase: rows[i].fase, substancia: rows[i].substancia, nome: rows[i].nome, ree: rows[i].ree, category },
+      geometry: { type: 'MultiPolygon', coordinates: polys.map(rings => rings.map(r => r.map(pt => [round5(pt[0]), round5(pt[1])]))) },
+    }))
+    writeFileSync(join(OPTS.out, 'anm-processos.geojson'), JSON.stringify({ type: 'FeatureCollection', meta, features: geo }))
+    console.log(`[sync] wrote anm-processos.json + anm-processos.geojson (${rows.length}, ${meta.ree_count} REE)`)
+  }
   console.log(`[sync] wrote polygons.geojson (${polyFeatures.length}) + points.geojson (${pointFeatures.length}) + deep_analysis.json`)
 
   // Optional overlaps recompute (true-geometry rule: boundary intersection

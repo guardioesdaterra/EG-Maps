@@ -66,10 +66,12 @@ export default defineNuxtPlugin(() => {
     onSelect: () => { dark.toggle() },
   })
 
-  const LOCALES = ['en', 'es', 'fr', 'pt', 'ar', 'hi', 'ja', 'zh'] as const
+  const LOCALES = ['en', 'es', 'fr', 'pt', 'ar', 'hi', 'ja', 'zh', 'nl', 'de', 'it', 'ko', 'pl', 'ru', 'sv', 'tr'] as const
   const LOCALE_NAMES: Record<typeof LOCALES[number], string> = {
     en: 'English', es: 'Español', fr: 'Français', pt: 'Português',
     ar: 'العربية', hi: 'हिन्दी', ja: '日本語', zh: '中文',
+    nl: 'Nederlands', de: 'Deutsch', it: 'Italiano', ko: '한국어',
+    pl: 'Polski', ru: 'Русский', sv: 'Svenska', tr: 'Türkçe',
   }
   for (const code of LOCALES) {
     register({

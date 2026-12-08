@@ -543,6 +543,8 @@
       "protectedSearch": "Protected areas & buffer zones",
       "noProtectedSearch": "No protected area matches.",
       "overlaps": "Overlapping claims",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "polygons": "Polygons",
       "hydrography": "Hydrography",
       "conflictZones": "Conflict Zones",

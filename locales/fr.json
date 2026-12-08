@@ -59,12 +59,12 @@
     "ctaGrants": "Explorer les Subventions",
     "exploreTitle": "Explorez les cartes",
     "exploreDesc": "Cartes interactives 2D et globes 3D visualisant subventions, équipes, campagnes et espèces menacées dans le monde entier.",
-    "subtitleMore": "EG-Maps est l'appli carto d'EarthGuardians.org. Trouvez une équipe, une subvention, une fiche espèce ou un projet — puis agissez avec celles et ceux qui les portent.",
+    "subtitleMore": "EG-Maps est l'appli carto d'EarthGuardians.org. Trouvez une équipe, une subvention, des espèces menacées ou un projet — puis agissez avec celles et ceux qui les portent.",
     "ourWork": "Nos Cartes",
     "ourWorkDesc": "Des équipes menées par les jeunes, cartographiées avec les données de leur travail",
     "campaignsTitle": "Campagnes",
     "campaignsDesc": "Les campagnes d'EG et les cartes qui les accompagnent — dont la carte des espèces menacées créée pour la Journée de la biodiversité.",
-    "campaignsKicker": "Journée de la biodiversité · carte des espèces incluse",
+    "campaignsKicker": "Journée de la biodiversité · Espèces menacées",
     "crewProjectsTitle": "Grande échelle",
     "crewProjectsDesc": "Découvrez la diversité des actions des équipes : restauration des écosystèmes, agriculture régénératrice, éducation au climat, artivisme et résilience communautaire.",
     "vulcanTitle": "Observatoire Vulcan",
@@ -489,6 +489,8 @@
       "quilombolaTerritories": "Territoires quilombolas",
       "conservationUnits": "Unités de conservation",
       "bufferZones": "Zones tampons",
+      "anmAll": "ANM: all claims in the region (public register)",
+      "anmRee": "Rare earths only",
       "protectedSearch": "Aires protégées et zones tampons",
       "noProtectedSearch": "Aucune aire protégée trouvée.",
       "overlaps": "Chevauchements",
@@ -1012,9 +1014,9 @@
     "exploreResources": "Explorer les ressources",
     "seeCrewNetwork": "Voir le réseau des équipes",
     "connectionTitle": "Des données sur les espèces à l'action des équipes",
-    "connectionDesc": "Comment la carte de la Journée de la biodiversité devient un travail local : consultez une fiche espèce, rejoignez le réseau des équipes, soutenez un projet.",
+    "connectionDesc": "Comment la carte de la Journée de la biodiversité devient un travail local : consultez une fiche d'espèce menacée, rejoignez le réseau des équipes, soutenez un projet.",
     "discover": "Consultez la carte",
-    "discoverDesc": "Fiches espèces avec habitats, menaces et statuts dans 7 groupes taxonomiques — le dataset créé pour la Journée de la biodiversité.",
+    "discoverDesc": "Fiches d'espèces menacées avec habitats, menaces et statuts dans 7 groupes taxonomiques — le dataset créé pour la Journée de la biodiversité.",
     "organize": "Rejoignez une équipe",
     "organizeDesc": "Les équipes sont des groupes menés par les jeunes avec mentorat, subventions de projet et formations. Trouvez la vôtre sur la carte des équipes.",
     "act": "Soutenez un projet",
@@ -1120,7 +1122,7 @@
     "biodiversityTags": "Carte de la sauvegarde · Biodiversité",
     "cleanupKicker": "Plan 2026 · 19 septembre",
     "cleanupTitle": "Journée mondiale du nettoyage de la planète",
-    "cleanupDesc": "Un nettoyage à l'échelle mondiale mené par les Crews locaux et des organisations partenaires, où les communautés ramassent les déchets et prennent soin de leurs lieux de vie.",
+    "cleanupDesc": "Un nettoyage à l'échelle mondiale mené par les équipes locales et des organisations partenaires, où les communautés ramassent les déchets et prennent soin de leurs lieux de vie.",
     "cleanupStat1": "15 nettoyages · 75 sacs de déchets visés",
     "cleanupStat2": "100 participants · 10 terrains de football visés",
     "cleanupStat3": "200 $ prévus pour le matériel de nettoyage",
@@ -1863,7 +1865,7 @@
   },
   "tools": {
     "title": "Outils",
-    "subtitle": "Des outils pratiques pour les Crews et les communautés d'Earth Guardians",
+    "subtitle": "Des outils pratiques pour les équipes et les communautés d'Earth Guardians",
     "comingSoon": "D'autres outils arrivent bientôt…",
     "agroecologicalGarden": {
       "title": "Jardin agroécologique",
@@ -2159,7 +2161,7 @@
     },
     "crewOutreach": {
       "title": "Planificateur de tournées",
-      "description": "Planifiez visites et campagnes entre Crews avec itinéraires et contacts."
+      "description": "Planifiez visites et campagnes entre équipes avec itinéraires et contacts."
     },
     "openTool": "Ouvrir {name}",
     "open": "Ouvrir l'outil"

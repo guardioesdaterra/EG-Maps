@@ -41,6 +41,8 @@ const META_KEY = 'cache' as const
 const MAX_CACHE_ENTRIES = 10000
 export const MAX_TILE_BYTES = 10 * 1024 * 1024
 const MAX_ZOOM = 24
+/** Eviction runs at most once per window after tile writes settle. */
+const EVICT_DEBOUNCE_MS = 3000
 /** Parallel tile fetches during a region download. */
 const PREFETCH_CONCURRENCY = 8
 /** Hard ceiling on one prefetch run — protects memory and the job array. */
@@ -395,7 +397,9 @@ export function useOfflineTiles(apiKey?: string) {
       const ok = await writeOnce()
       if (!ok) return true
       storageFull.value = false
-      await maybeEvict()
+      // Eviction scans the whole store (count + cursor). Running it after every
+      // tile write made a zoom burst queue dozens of full-store transactions.
+      scheduleEvict()
       return true
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err)
@@ -408,6 +412,12 @@ export function useOfflineTiles(apiKey?: string) {
       // IndexedDB unavailable — memory cache remains populated.
       return true
     }
+  }
+
+  let evictTimer: ReturnType<typeof setTimeout> | null = null
+  function scheduleEvict() {
+    if (evictTimer) return
+    evictTimer = setTimeout(() => { evictTimer = null; void maybeEvict() }, EVICT_DEBOUNCE_MS)
   }
 
   async function hasTile(z: number, x: number, y: number): Promise<boolean> {

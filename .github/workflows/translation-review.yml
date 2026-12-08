@@ -1,0 +1,20 @@
+# Translation review: weekly, read-only analysis. Uploads the report and
+# writes it to the job summary. Never pushes; fixes come as PRs from fix branches.
+name: Translation review
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/translation-review/review.py
+      - run: cat scripts/translation-review/out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translation-review-report
+          path: scripts/translation-review/out/

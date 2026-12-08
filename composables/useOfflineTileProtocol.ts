@@ -56,8 +56,10 @@ export function registerOfflineTileProtocol(cache: OfflineTileCache) {
         if (contentLength > MAX_TILE_BYTES) throw new Error('Tile exceeds the local cache size limit')
         const data = await response.arrayBuffer()
         if (data.byteLength > MAX_TILE_BYTES) throw new Error('Tile exceeds the local cache size limit')
-        // Cache-through: only expose in memory after a successful IDB write.
-        await activeCache.setTile(z, x, y, data, contentType)
+        // setTile fills the in-memory cache synchronously, so later reads hit it.
+        // The IndexedDB write is durable storage only: do not hold the tile back
+        // for it (a zoom burst would wait on dozens of serialized transactions).
+        void activeCache.setTile(z, x, y, data, contentType).catch(() => { /* memory cache still holds the tile */ })
         return { data }
       }
       throw new Error(`Tile request failed (${response.status})`)

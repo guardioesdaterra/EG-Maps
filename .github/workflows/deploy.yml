@@ -137,10 +137,13 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          # The default token cannot push commits that touch .github/workflows. To backport those too,
+          # add a repo secret SYNC_PAT (fine-grained PAT, Contents + Workflows + Pull requests: write).
+          token: ${{ secrets.SYNC_PAT || github.token }}
 
       - name: 🔄 Fast-forward or merge develop to master
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.SYNC_PAT || github.token }}
         run: |
           git fetch origin master develop
           MASTER_SHA=$(git rev-parse origin/master)
@@ -169,7 +172,7 @@ jobs:
           # Case 3: branches diverged → merge master into develop.
           git checkout develop
           if git merge --no-edit --no-ff origin/master -m "chore(sync): backport master into develop [skip ci → retrigger]"; then
-            git push origin develop
+            git push origin develop || { echo "::warning::push to develop rejected (workflow-file changes need the SYNC_PAT secret). Merge master into develop by hand."; echo "SYNC_OUTCOME=push-rejected-needs-SYNC_PAT" >> "$GITHUB_ENV"; exit 0; }
             echo "🔀 Merged master ($MASTER_SHA) into develop"
             echo "SYNC_OUTCOME=merged" >> "$GITHUB_ENV"
             exit 0
@@ -811,6 +814,27 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: /tmp/site
+
+      - name: 📥 Checkout mirror script
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/ci
+          sparse-checkout-cone-mode: true
+          path: _ci
+
+      - name: ☁️ Mirror to Cloudflare R2 (non-blocking)
+        # Free-plan route for the backup mirror: runs on GitHub, so no Worker limits apply.
+        # Never fails the deploy; skipped when the R2 secrets are not set.
+        continue-on-error: true
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'eg-backup' }}
+        run: |
+          if [ -z "$R2_ACCESS_KEY_ID" ]; then echo "R2 secrets not set, skipping mirror"; exit 0; fi
+          python3 -m pip install --quiet boto3
+          python3 _ci/scripts/ci/mirror-pages-to-r2.py /tmp/site
 
       - name: 📝 Summary
         if: always()

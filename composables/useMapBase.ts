@@ -1106,10 +1106,15 @@ export function useMapBase(config: MapBaseConfig) {
         maxTileCacheSize: qs.maxTileCacheSize,
         maxTileCacheZoomLevels: qs.maxTileCacheZoomLevels,
         antialias: qs.antialiasing,
+        // Mobile/embed only: cap the backing-store pixel ratio (a dpr-3 phone
+        // renders 2.25x the pixels of dpr 2). Desktop keeps the native ratio.
+        ...((isMobile.value || isEmbed.value) && typeof window !== 'undefined'
+          ? { pixelRatio: Math.min(window.devicePixelRatio || 1, Math.min(qs.dprCap, 2)) }
+          : {}),
         preferCanvas: true,
         crossSourceCollisions: false,
         maxPitch: qs.antialiasing ? 60 : 45,
-      } as maplibregl.MapOptions & { antialias?: boolean; preferCanvas?: boolean; crossSourceCollisions?: boolean; maxPitch?: number })
+      } as maplibregl.MapOptions & { antialias?: boolean; pixelRatio?: number; preferCanvas?: boolean; crossSourceCollisions?: boolean; maxPitch?: number })
       setMapInstance(created)
       created.on('moveend', () => {
         publishMapBounds()

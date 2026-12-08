@@ -7,6 +7,7 @@
  */
 import { onBeforeUnmount } from 'vue'
 import type { Ref } from 'vue'
+import { watchVisibility } from '~/lib/visibility-pause'
 
 interface ThreeChild {
   userData?: { baseOpacity?: number; phase?: number }
@@ -341,7 +342,9 @@ export function useThreeGlobe(
     })
 
     let time = 0
+    let pausedByVisibility = false
     const animate = () => {
+      if (pausedByVisibility) { rafId = 0; return }
       rafId = requestAnimationFrame(animate)
       time += 0.016
       scene.rotation.y += (mouseX - scene.rotation.y) * 0.05
@@ -368,6 +371,18 @@ export function useThreeGlobe(
     }
     let rafId = requestAnimationFrame(animate)
 
+    // Pause the render loop while the canvas cannot be seen (tab hidden or
+    // scrolled out of the viewport); resume without touching any state.
+    const stopVisibilityWatch = watchVisibility(canvas, (visible) => {
+      if (!visible) {
+        pausedByVisibility = true
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0 }
+      } else if (pausedByVisibility) {
+        pausedByVisibility = false
+        if (!rafId) rafId = requestAnimationFrame(animate)
+      }
+    })
+
     const resizeHandler = () => {
       camera.aspect = window.innerWidth / window.innerHeight
       camera.updateProjectionMatrix()
@@ -381,7 +396,8 @@ export function useThreeGlobe(
       canvas.removeEventListener('touchstart', touchStartHandler)
       canvas.removeEventListener('touchmove', touchMoveHandler)
       canvas.removeEventListener('touchend', touchEndHandler)
-      cancelAnimationFrame(rafId)
+      stopVisibilityWatch()
+      if (rafId) cancelAnimationFrame(rafId)
       ctx.revert()
       panels.forEach((p) => {
         p.geometry.dispose()

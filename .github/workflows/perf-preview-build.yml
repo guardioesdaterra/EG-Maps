@@ -38,7 +38,7 @@ jobs:
       - name: Build (GitHub Pages baseURL)
         env:
           NUXT_APP_BASE_URL: /EG-Maps/
-          NUXT_PUBLIC_MAPTILER_API_KEY: ${{ secrets.NUXT_PUBLIC_MAPTILER_API_KEY }}
+          NUXT_PUBLIC_MAPTILER_API_KEY: ''  # empty on purpose: the real key is domain-restricted and blocks local preview; fallback land style suffices for layer verification
           NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm build
 

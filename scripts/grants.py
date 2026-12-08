@@ -5095,7 +5095,7 @@ _INTL_2026_ROWS_B = [
   "Save Our Seas Foundation Small Grants support marine conservation, research and education projects worldwide. Applications are currently closed and reopen mid-May 2027; Keystone Grants reopen mid-March 2028. Applications via the SOSF grant portal."),
  ("FAU-LAC Apoyos de Respuesta Rapida - Women, Trans and Intersex Defenders (Latin America and Caribbean)",
   "Fondo de Accion Urgente para America Latina y el Caribe (FAU-LAC)",
-  "https://es.faulac.org/apoyos/", "",
+  "https://es.faulac.org/26-apoyos/", "",
   "", "", "", "USD", "LATAM",
   ["women human rights defenders", "rapid response", "land and territory", "latin america"], "unknown",
   "FAU-LAC rapid-response grants (Apoyos de Respuesta Rapida) are open 365 days a year through the SIGUEME online system for organizations, movements and collectives of women, trans and intersex defenders in Latin America and the Caribbean, including defenders of land and territory."),

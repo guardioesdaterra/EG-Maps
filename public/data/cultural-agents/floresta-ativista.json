@@ -172,7 +172,7 @@
         "source_id": "8625",
         "single_url": "https://rede.florestaativista.org/agente/8625/",
         "photo": "photos/floresta_ativista-8625.jpg",
-        "photo_source_url": "https://rede.florestaativista.org/files/agent/8625/img-5461.jpg",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/8625/15052026-img-8805-foto-aline-carvalho.jpg",
         "photo_credit": "Rede Floresta Ativista (perfil público)",
         "status": "active",
         "description": "Cultural agent from Floresta Ativista"
@@ -180,8 +180,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -47.768500558598,
-          -21.215530320796
+          -47.7695758,
+          -21.2147472
         ]
       }
     },
@@ -1077,8 +1077,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -46.3804666,
-          -22.7077135
+          -46.3316198,
+          -22.7175917
         ]
       }
     },

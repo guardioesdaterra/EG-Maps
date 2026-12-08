@@ -131,6 +131,7 @@ function safeRemoveSource(map: MapLibreMap, id: string) {
 export function cleanupRareEarthLayers(map: MapLibreMap) {
   REE_LAYER_IDS.forEach(id => safeRemoveLayer(map, id))
   REE_SOURCE_IDS.forEach(id => safeRemoveSource(map, id))
+  basinsUploadedLevels.delete(map)
   cleanupWaterLayers(map)
   cleanupCulturalLayers(map)
 }
@@ -808,20 +809,27 @@ export function addRareEarthConflictSites(map: MapLibreMap) {
   })
 }
 
-/** Water basins (nivel 2-6) with zoom-based visibility switching.
- * Level 2: outermost zoom (0-5), Level 6: max zoom (12+)
- * Each level auto-switches based on zoom to show appropriate detail.
+/**
+ * Basin levels already uploaded to each map's REE_SOURCE_BASINS source.
+ * Levels 5-6 load lazily (zoom-triggered, see useRareEarthData), so the
+ * source can be created with the eager levels and merged in place later.
  */
-export function addWaterBasinsLayers(map: MapLibreMap, basinsL2: GeoJSON.FeatureCollection | null, basinsL3: GeoJSON.FeatureCollection | null, basinsL4: GeoJSON.FeatureCollection | null, basinsL5: GeoJSON.FeatureCollection | null, basinsL6: GeoJSON.FeatureCollection | null) {
-  if (!basinsL2?.features?.length && !basinsL3?.features?.length && !basinsL4?.features?.length && !basinsL5?.features?.length && !basinsL6?.features?.length) return
-  if (map.getSource(REE_SOURCE_BASINS)) return
+const basinsUploadedLevels = new WeakMap<MapLibreMap, Set<number>>()
 
-  // Combine all basin levels into one source with a 'nivel' property for filtering
-  const allFeatures: GeoJSON.Feature[] = []
+function combineBasinFeatures(
+  basinsL2: GeoJSON.FeatureCollection | null,
+  basinsL3: GeoJSON.FeatureCollection | null,
+  basinsL4: GeoJSON.FeatureCollection | null,
+  basinsL5: GeoJSON.FeatureCollection | null,
+  basinsL6: GeoJSON.FeatureCollection | null,
+): { features: GeoJSON.Feature[]; levels: Set<number> } {
+  const features: GeoJSON.Feature[] = []
+  const levels = new Set<number>()
   const addWithLevel = (fc: GeoJSON.FeatureCollection | null, nivel: number) => {
-    if (fc?.features) {
+    if (fc?.features?.length) {
+      levels.add(nivel)
       for (const f of fc.features) {
-        allFeatures.push({ ...f, properties: { ...f.properties, nivel } })
+        features.push({ ...f, properties: { ...f.properties, nivel } })
       }
     }
   }
@@ -830,8 +838,38 @@ export function addWaterBasinsLayers(map: MapLibreMap, basinsL2: GeoJSON.Feature
   addWithLevel(basinsL4, 4)
   addWithLevel(basinsL5, 5)
   addWithLevel(basinsL6, 6)
+  return { features, levels }
+}
 
-  map.addSource(REE_SOURCE_BASINS, { type: 'geojson', data: { type: 'FeatureCollection', features: allFeatures } })
+/** Water basins (nivel 2-6) with zoom-based visibility switching.
+ * Level 2: outermost zoom (0-5), Level 6: max zoom (12+)
+ * Each level auto-switches based on zoom to show appropriate detail.
+ * Levels arriving after the source exists are merged in place via setData
+ * (callers always pass every level loaded so far, so the merge is complete).
+ */
+export function addWaterBasinsLayers(map: MapLibreMap, basinsL2: GeoJSON.FeatureCollection | null, basinsL3: GeoJSON.FeatureCollection | null, basinsL4: GeoJSON.FeatureCollection | null, basinsL5: GeoJSON.FeatureCollection | null, basinsL6: GeoJSON.FeatureCollection | null) {
+  if (!basinsL2?.features?.length && !basinsL3?.features?.length && !basinsL4?.features?.length && !basinsL5?.features?.length && !basinsL6?.features?.length) return
+
+  const combined = combineBasinFeatures(basinsL2, basinsL3, basinsL4, basinsL5, basinsL6)
+
+  const existingSource = map.getSource(REE_SOURCE_BASINS) as maplibregl.GeoJSONSource | undefined
+  if (existingSource) {
+    // Lazy level arrived (L5/L6): upload the merged set only when it adds a
+    // level the map does not have yet; otherwise leave the source untouched.
+    const uploaded = basinsUploadedLevels.get(map) ?? new Set<number>()
+    let hasNewLevel = false
+    for (const nivel of combined.levels) {
+      if (!uploaded.has(nivel)) { hasNewLevel = true; break }
+    }
+    if (hasNewLevel) {
+      existingSource.setData({ type: 'FeatureCollection', features: combined.features })
+      basinsUploadedLevels.set(map, combined.levels)
+    }
+    return
+  }
+
+  map.addSource(REE_SOURCE_BASINS, { type: 'geojson', data: { type: 'FeatureCollection', features: combined.features } })
+  basinsUploadedLevels.set(map, combined.levels)
 
   // Level 2: outermost (zoom 0-5)
   map.addLayer({

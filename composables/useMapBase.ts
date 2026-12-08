@@ -1109,7 +1109,7 @@ export function useMapBase(config: MapBaseConfig) {
         // Mobile/embed only: cap the backing-store pixel ratio (a dpr-3 phone
         // renders 2.25x the pixels of dpr 2). Desktop keeps the native ratio.
         ...((isMobile.value || isEmbed.value) && typeof window !== 'undefined'
-          ? { pixelRatio: Math.min(window.devicePixelRatio || 1, Math.min(qs.dprCap, 2)) }
+          ? { pixelRatio: Math.min(window.devicePixelRatio || 1, Math.max(1.5, Math.min(qs.dprCap, 2))) }
           : {}),
         preferCanvas: true,
         crossSourceCollisions: false,

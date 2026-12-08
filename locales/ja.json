@@ -886,6 +886,10 @@
     "initializingVisualization": "インタラクティブ可視化を初期化中...",
     "activeCrewsGlobe": "3Dクルーマップを読み込み中"
   },
+  "embed": {
+    "tapToInteract": "タップして操作",
+    "openFullMap": "フルマップを開く"
+  },
   "error": {
     "pageNotFound": "ページが見つかりません",
     "somethingWrong": "問題が発生しました",
@@ -1605,7 +1609,14 @@
         "noControl": "上部ヘッダーとマップコントロール（検索、フィルター、フルスクリーン）を非表示にします。下部のドックナビゲーションは表示されたままです。",
         "hideAll": "グローブ/マップとEarth Guardiansのロゴ以外をすべて非表示にします。ヘッダー、ドック、コントロール、凡例はありません。",
         "controls": "embed/no-controlモードをオーバーライドして、すべてのコントロールを表示します。埋め込みコンテキストでフルインタラクティビティが必要な場合に便利です。",
-        "lang": "インターフェース言語を設定します（例：es、fr、pt）。"
+        "lang": "インターフェース言語を設定します（例：es、fr、pt）。",
+        "header": "header=0 は統合ヘッダー（表示切替・ナビ・テーマ）を隠し、マップ操作には触れません。",
+        "panels": "panels=0 はフィルターパネル・種パネル・インポートウィジェットを隠します。",
+        "legend": "legend=0 はデータ凡例バブルを隠します。",
+        "controlsOff": "controls=0 はマップコントロールバーとズームコントロールを完全に隠します。",
+        "interactive": "interactive=click はタップで有効化するベールの後ろにジェスチャーをロックし、ホストページのスクロールを維持します。interactive=none はロックを維持し、フルマップへのリンクを表示します。",
+        "theme": "theme=light|dark|auto は初期テーマ、region=slug はクルー地域フィルター、zoom=0..1 は初期ズームを設定します。",
+        "embedModeDoc": "埋め込みモードの完全なリファレンスとレシピ：リポジトリの docs/embed-mode.md。"
       },
       "autoHide": {
         "title": "自動非表示動作",

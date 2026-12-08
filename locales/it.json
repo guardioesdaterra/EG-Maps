@@ -886,6 +886,10 @@
     "initializingVisualization": "Inizializzazione visualizzazione interattiva...",
     "activeCrewsGlobe": "Caricamento della mappa 3D dei team"
   },
+  "embed": {
+    "tapToInteract": "Tocca per interagire",
+    "openFullMap": "Apri mappa completa"
+  },
   "error": {
     "pageNotFound": "Pagina non trovata",
     "somethingWrong": "Qualcosa è andato storto",
@@ -1605,7 +1609,14 @@
         "noControl": "Nasconde l'intestazione superiore e i controlli della mappa (ricerca, filtri, schermo intero). La navigazione nel dock inferiore rimane visibile.",
         "hideAll": "Nasconde tutto tranne il globo/mappa e il logo dei Guardiani della Terra. Nessuna intestazione, dock, controlli o legende.",
         "controls": "Esegue l'override della modalità incorporata/nessun controllo per forzare la visualizzazione di tutti i controlli. Utile quando si desidera un'interattività completa in un contesto incorporato.",
-        "lang": "Imposta la lingua dell'interfaccia (ad esempio, es, fr, pt)."
+        "lang": "Imposta la lingua dell'interfaccia (ad esempio, es, fr, pt).",
+        "header": "header=0 nasconde l'intestazione unificata (cambio vista, navigazione, tema) senza toccare i controlli della mappa.",
+        "panels": "panels=0 nasconde i pannelli filtro, il pannello specie e il widget di importazione.",
+        "legend": "legend=0 nasconde il fumetto della legenda dati.",
+        "controlsOff": "controls=0 nasconde completamente la barra dei controlli e il controllo zoom.",
+        "interactive": "interactive=click blocca i gesti dietro un velo di attivazione al tocco così la pagina ospite mantiene lo scroll; interactive=none li mantiene bloccati e collega alla mappa completa.",
+        "theme": "theme=light|dark|auto imposta il tema iniziale, region=slug imposta il filtro regionale iniziale della mappa, zoom=0..1 lo zoom iniziale.",
+        "embedModeDoc": "Riferimento completo della modalità embed con ricette: docs/embed-mode.md nel repository."
       },
       "autoHide": {
         "title": "Comportamento di nascondimento automatico",

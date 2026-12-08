@@ -492,13 +492,15 @@ function loadMapLocaleCopy(locale: typeof MAP_TITLE_LOCALES[number]): MapLocaleC
 }
 
 async function setAppLocale(page: Page, locale: string) {
-  const didSetLocale = await page.evaluate((nextLocale) => {
+  const didSetLocale = await page.evaluate(async (nextLocale) => {
     const root = document.querySelector('#__nuxt') as (HTMLElement & {
-      __vue_app__?: { config?: { globalProperties?: { $i18n?: { locale?: string | { value?: string } } } } }
+      __vue_app__?: { config?: { globalProperties?: { $i18n?: { locale?: string | { value?: string }; setLocale?: (_l: string) => Promise<void> } } } }
     }) | null
     const i18n = root?.__vue_app__?.config?.globalProperties?.$i18n
     if (!i18n?.locale) return false
-    if (typeof i18n.locale === 'string') i18n.locale = nextLocale
+    // Catalogs load on demand; setLocale fetches the catalog before switching.
+    if (typeof i18n.setLocale === 'function') await i18n.setLocale(nextLocale)
+    else if (typeof i18n.locale === 'string') i18n.locale = nextLocale
     else i18n.locale.value = nextLocale
     return true
   }, locale)

@@ -6,6 +6,7 @@
 import { onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
 import { Renderer, Program, Mesh, Triangle, Vec2 } from 'ogl';
 import { useDarkMode } from '@/composables/useDarkMode';
+import { watchVisibility } from '@/lib/visibility-pause';
 
 interface DarkVeilProps {
   hueShift?: number;
@@ -16,6 +17,8 @@ interface DarkVeilProps {
   warpAmount?: number;
   resolutionScale?: number;
   opacity?: number;
+  /** false renders a single static frame (same path as reduced-motion). */
+  animate?: boolean;
 }
 
 const props = withDefaults(defineProps<DarkVeilProps>(), {
@@ -26,7 +29,8 @@ const props = withDefaults(defineProps<DarkVeilProps>(), {
   scanlineFrequency: 0.3,
   warpAmount: 5,
   resolutionScale: 1,
-  opacity: 1
+  opacity: 1,
+  animate: true
 });
 
 const { isDark } = useDarkMode();
@@ -115,16 +119,20 @@ let renderer: Renderer | null = null;
 let program: Program | null = null;
 let mesh: Mesh | null = null;
 let frame: number | null = null;
+let stopVisibilityWatch: (() => void) | null = null;
 let start: number = 0;
 let lastFrameTime: number = 0;
 // The CPPN fragment shader is extremely ALU-heavy per pixel; 30fps is
 // visually identical for a slow ambient background and halves GPU cost.
 const FRAME_INTERVAL_MS = 1000 / 30;
 
+// Static when the user prefers reduced motion or when the parent says the
+// veil is occluded (full-viewport map routes): one frame, no rAF loop.
 const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
+  !props.animate ||
+  (typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 const cleanup = () => {
   if (frame) {
@@ -132,7 +140,8 @@ const cleanup = () => {
     frame = null;
   }
   window.removeEventListener('resize', resize);
-  document.removeEventListener('visibilitychange', onVisibilityChange);
+  stopVisibilityWatch?.();
+  stopVisibilityWatch = null;
 };
 
 const resize = () => {
@@ -193,9 +202,10 @@ const stopLoop = () => {
   }
 };
 
-const onVisibilityChange = () => {
-  if (document.hidden) {
-    // Fully stop GPU work while the tab is hidden.
+// Pause when the tab is hidden OR the canvas is off-screen (including an
+// off-screen embed iframe); resume only when visible and motion is allowed.
+const onVisibilityChange = (visible: boolean) => {
+  if (!visible) {
     stopLoop();
   } else if (!prefersReducedMotion()) {
     startLoop();
@@ -237,7 +247,7 @@ onMounted(() => {
   mesh = new Mesh(gl, { geometry, program });
 
   window.addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  stopVisibilityWatch = watchVisibility(canvas, onVisibilityChange);
   resize();
 
   start = performance.now();
@@ -276,6 +286,12 @@ watch(
     }
   }
 );
+
+watch(() => props.animate, (on) => {
+  if (!program) return;
+  if (on && !prefersReducedMotion() && !document.hidden) startLoop();
+  else { stopLoop(); renderOnce(); }
+});
 
 watch(isDark, () => {
   if (program) {

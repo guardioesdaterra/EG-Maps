@@ -1,5 +1,5 @@
 {
- "last_sync": "2026-12-07T20:01:34.965Z",
+ "last_sync": "2026-12-08T18:54:51.728Z",
  "data_source": "ANM SIGMINE public dump (SP.zip + MG.zip shapefiles)",
  "sync_frequency": "daily",
  "sync_url": "https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/",
@@ -250,7 +250,7 @@
   "total_claims_100km": 284,
   "total_claims_50km": 238,
   "total_claims_25km": 169,
-  "total_area_ha": 150575.26
+  "total_area_ha": 150575.03
  },
- "generated": "2026-12-07T20:01:34.965Z"
+ "generated": "2026-12-08T18:54:51.728Z"
 }

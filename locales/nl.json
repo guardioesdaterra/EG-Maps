@@ -886,6 +886,10 @@
     "initializingVisualization": "Interactieve visualisatie initialiseren...",
     "activeCrewsGlobe": "3D-kaart met Crews laden"
   },
+  "embed": {
+    "tapToInteract": "Tik om te interacteren",
+    "openFullMap": "Volledige kaart openen"
+  },
   "error": {
     "pageNotFound": "Pagina niet gevonden",
     "somethingWrong": "Er is iets misgegaan",
@@ -1605,7 +1609,14 @@
         "noControl": "Verbergt de bovenste header en kaartbesturingen (zoeken, filters, volledig scherm). De onderste dock-navigatie blijft zichtbaar.",
         "hideAll": "Verbergt alles behalve de globe/kaart en het Earth Guardians-logo. Geen header, dock, besturingen of legendes.",
         "controls": "Overschrijft de embed/no-control modus om alle besturingen te tonen. Handig wanneer je volledige interactiviteit wilt in een ingebedde context.",
-        "lang": "Stelt de interfacetaal in (bijv. es, fr, pt)."
+        "lang": "Stelt de interfacetaal in (bijv. es, fr, pt).",
+        "header": "header=0 verbergt de uniforme kop (weergavewissel, navigatie, thema) zonder de kaartbediening aan te raken.",
+        "panels": "panels=0 verbergt filterpanelen, het soortenpaneel en de importwidget.",
+        "legend": "legend=0 verbergt de gegevenslegenda-bubbel.",
+        "controlsOff": "controls=0 verbergt de kaartbedieningsbalk en zoomknop volledig.",
+        "interactive": "interactive=click vergrendelt gebaren achter een tik-om-te-activeren-laag zodat de hostpagina blijft scrollen; interactive=none houdt ze vergrendeld en linkt naar de volledige kaart.",
+        "theme": "theme=light|dark|auto stelt het startthema in, region=<slug> stelt het initiële crewregiofilter in, zoom=0..1 stelt de initiële zoom in.",
+        "embedModeDoc": "Volledige embed-referentie met recepten: docs/embed-mode.md in de repository."
       },
       "autoHide": {
         "title": "Automatisch verbergen gedrag",

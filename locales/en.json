@@ -886,6 +886,10 @@
     "initializingVisualization": "Initializing interactive visualization...",
     "activeCrewsGlobe": "Loading 3D Crews Map"
   },
+  "embed": {
+    "tapToInteract": "Tap to interact",
+    "openFullMap": "Open full map"
+  },
   "error": {
     "pageNotFound": "Page not found",
     "somethingWrong": "Something went wrong",
@@ -1800,7 +1804,14 @@
         "noControl": "Hides the top header and map controls (search, filters, fullscreen). The bottom dock navigation remains visible.",
         "hideAll": "Hides everything except the globe/map and the Earth Guardians logo. No header, dock, controls, or legends.",
         "controls": "Overrides embed/no-control mode to force-show all controls. Useful when you want full interactivity in an embedded context.",
-        "lang": "Sets the interface language (e.g., es, fr, pt)."
+        "lang": "Sets the interface language (e.g., es, fr, pt).",
+        "header": "header=0 hides the unified header (view toggle, nav, theme toggle) without touching the map controls.",
+        "panels": "panels=0 hides filter panels, the species panel, and the import widget.",
+        "legend": "legend=0 hides the data legend bubble.",
+        "controlsOff": "controls=0 hides the map control bar and zoom control entirely.",
+        "interactive": "interactive=click locks gestures behind a tap-to-activate veil so the host page keeps its scroll; interactive=none keeps them locked and links to the full map.",
+        "theme": "theme=light|dark|auto sets the boot theme, region=<slug> sets the initial region filter, zoom=0..1 sets the initial zoom.",
+        "embedModeDoc": "Full embed reference with lean-embed recipes: docs/embed-mode.md in the repository."
       },
       "autoHide": {
         "title": "Auto-Hide Behavior",

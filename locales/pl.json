@@ -886,6 +886,10 @@
     "initializingVisualization": "Inicjalizacja interaktywnej wizualizacji...",
     "activeCrewsGlobe": "Ładowanie mapy 3D ekip"
   },
+  "embed": {
+    "tapToInteract": "Dotknij, aby wchodzić w interakcję",
+    "openFullMap": "Otwórz pełną mapę"
+  },
   "error": {
     "pageNotFound": "Nie znaleziono strony",
     "somethingWrong": "Coś poszło nie tak",
@@ -1605,7 +1609,14 @@
         "noControl": "Ukrywa górny nagłówek i elementy sterujące mapy (wyszukiwanie, filtry, tryb pełnoekranowy). Nawigacja dolnego doku pozostaje widoczna.",
         "hideAll": "Ukrywa wszystko oprócz globusa/mapy i logo Strażników Ziemi. Brak nagłówka, stacji dokującej, elementów sterujących i legend.",
         "controls": "Zastępuje tryb osadzania/braku sterowania, aby wymusić pokazanie wszystkich elementów sterujących. Przydatne, gdy chcesz pełnej interaktywności w osadzonym kontekście.",
-        "lang": "Ustawia język interfejsu (np. es, fr, pt)."
+        "lang": "Ustawia język interfejsu (np. es, fr, pt).",
+        "header": "header=0 ukrywa ujednolicony nagłówek (przełącznik widoku, nawigacja, motyw) bez ruszania kontrolek mapy.",
+        "panels": "panels=0 ukrywa panele filtrów, panel gatunków i widżet importu.",
+        "legend": "legend=0 ukrywa dymek legendy danych.",
+        "controlsOff": "controls=0 całkowicie ukrywa pasek kontrolek mapy i kontrolkę zoomu.",
+        "interactive": "interactive=click blokuje gesty za zasłoną aktywowaną dotknięciem, dzięki czemu strona goszcząca zachowuje przewijanie; interactive=none utrzymuje blokadę i linkuje do pełnej mapy.",
+        "theme": "theme=light|dark|auto ustawia motyw początkowy, region=<slug> początkowy filtr regionów ekip, zoom=0..1 początkowe powiększenie.",
+        "embedModeDoc": "Pełna dokumentacja trybu embed z przepisami: docs/embed-mode.md w repozytorium."
       },
       "autoHide": {
         "title": "Automatyczne ukrywanie zachowania",

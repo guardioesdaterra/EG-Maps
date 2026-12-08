@@ -886,6 +886,10 @@
     "initializingVisualization": "Inicializando visualização interativa...",
     "activeCrewsGlobe": "Carregando mapa 3D de equipes"
   },
+  "embed": {
+    "tapToInteract": "Toque para interagir",
+    "openFullMap": "Abrir mapa completo"
+  },
   "error": {
     "pageNotFound": "Página não encontrada",
     "somethingWrong": "Algo deu errado",
@@ -1605,7 +1609,14 @@
         "noControl": "Oculta o cabeçalho superior e os controles do mapa (pesquisa, filtros, tela cheia). A navegação do dock inferior permanece visível.",
         "hideAll": "Oculta tudo exceto o globo/mapa e o logotipo da Earth Guardians. Sem cabeçalho, dock, controles ou legendas.",
         "controls": "Substitui o modo embed/no-control para mostrar todos os controles. Útil quando deseja interatividade completa em um contexto incorporado.",
-        "lang": "Define o idioma da interface (ex., es, fr, pt)."
+        "lang": "Define o idioma da interface (ex., es, fr, pt).",
+        "header": "header=0 oculta o cabeçalho unificado (alternância de visão, navegação, tema) sem tocar nos controles do mapa.",
+        "panels": "panels=0 oculta os painéis de filtro, o painel de espécies e o widget de importação.",
+        "legend": "legend=0 oculta o balão de legenda de dados.",
+        "controlsOff": "controls=0 oculta totalmente a barra de controles e o controle de zoom.",
+        "interactive": "interactive=click bloqueia os gestos atrás de um véu de ativação para que a página anfitriã mantenha a rolagem; interactive=none mantém bloqueado e liga ao mapa completo.",
+        "theme": "theme=light|dark|auto define o tema inicial, region=<slug> define o filtro regional inicial do mapa, zoom=0..1 define o zoom inicial.",
+        "embedModeDoc": "Referência completa do modo embed com receitas: docs/embed-mode.md no repositório."
       },
       "autoHide": {
         "title": "Comportamento de auto-ocultar",

@@ -886,6 +886,10 @@
     "initializingVisualization": "Etkileşimli görselleştirme başlatılıyor...",
     "activeCrewsGlobe": "3D ekip haritası yükleniyor"
   },
+  "embed": {
+    "tapToInteract": "Etkileşmek için dokunun",
+    "openFullMap": "Tam haritayı aç"
+  },
   "error": {
     "pageNotFound": "Sayfa bulunamadı",
     "somethingWrong": "Bir şeyler yanlış gitti",
@@ -1605,7 +1609,14 @@
         "noControl": "Üst başlığı ve harita kontrollerini (arama, filtreler, tam ekran) gizler. Alt dock navigasyonu görünür durumda kalır.",
         "hideAll": "Küre/harita ve Dünya Muhafızları logosu dışındaki her şeyi gizler. Başlık, dock, kontrol veya gösterge yok.",
         "controls": "Tüm kontrolleri göstermeye zorlamak için yerleştirme/kontrol yok modunu geçersiz kılar. Gömülü bir bağlamda tam etkileşim istediğinizde kullanışlıdır.",
-        "lang": "Arayüz dilini ayarlar (ör. es, fr, pt)."
+        "lang": "Arayüz dilini ayarlar (ör. es, fr, pt).",
+        "header": "header=0 birleşik başlığı (görünüm değiştirme, gezinme, tema) harita kontrollerine dokunmadan gizler.",
+        "panels": "panels=0 filtre panellerini, tür panelini ve içe aktarma aracını gizler.",
+        "legend": "legend=0 veri gösterge balonunu gizler.",
+        "controlsOff": "controls=0 harita kontrol çubuğunu ve yakınlaştırma kontrolünü tamamen gizler.",
+        "interactive": "interactive=click, ana sayfanın kaydırmasını korumak için hareketleri dokunarak etkinleştirme perdesinin arkasına kilitler; interactive=none kilitli tutar ve tam haritaya bağlar.",
+        "theme": "theme=light|dark|auto başlangıç temasını, region=<slug> başlangıç ekip bölge filtresini, zoom=0..1 başlangıç yakınlaştırmasını ayarlar.",
+        "embedModeDoc": "Tam embed başvurusu ve tarifler: depodaki docs/embed-mode.md."
       },
       "autoHide": {
         "title": "Davranışı Otomatik Gizle",

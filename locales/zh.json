@@ -886,6 +886,10 @@
     "initializingVisualization": "正在初始化交互式可视化...",
     "activeCrewsGlobe": "正在加载团队 3D 地图"
   },
+  "embed": {
+    "tapToInteract": "点击以交互",
+    "openFullMap": "打开完整地图"
+  },
   "error": {
     "pageNotFound": "页面未找到",
     "somethingWrong": "出现问题",
@@ -1605,7 +1609,14 @@
         "noControl": "隐藏顶部标题栏和地图控件（搜索、筛选、全屏）。底部停靠导航保持可见。",
         "hideAll": "除地球/地图和 Earth Guardians 标志外隐藏所有内容。无标题、停靠栏、控件或图例。",
         "controls": "覆盖 embed/no-control 模式以显示所有控件。在嵌入式上下文中需要完全交互时使用。",
-        "lang": "设置界面语言（例如 es、fr、pt）。"
+        "lang": "设置界面语言（例如 es、fr、pt）。",
+        "header": "header=0 隐藏统一页眉（视图切换、导航、主题），不影响地图控件。",
+        "panels": "panels=0 隐藏筛选面板、物种面板和导入组件。",
+        "legend": "legend=0 隐藏数据图例气泡。",
+        "controlsOff": "controls=0 完全隐藏地图控制栏和缩放控件。",
+        "interactive": "interactive=click 将手势锁定在点击激活遮罩后，让宿主页面保持滚动；interactive=none 保持锁定并链接到完整地图。",
+        "theme": "theme=light|dark|auto 设置初始主题，region=<slug> 设置初始团队区域筛选，zoom=0..1 设置初始缩放。",
+        "embedModeDoc": "完整的嵌入模式参考和用法：仓库中的 docs/embed-mode.md。"
       },
       "autoHide": {
         "title": "自动隐藏行为",

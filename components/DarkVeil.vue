@@ -6,6 +6,7 @@
 import { onMounted, onUnmounted, watch, useTemplateRef } from 'vue';
 import { Renderer, Program, Mesh, Triangle, Vec2 } from 'ogl';
 import { useDarkMode } from '@/composables/useDarkMode';
+import { watchVisibility } from '@/lib/visibility-pause';
 
 interface DarkVeilProps {
   hueShift?: number;
@@ -118,6 +119,7 @@ let renderer: Renderer | null = null;
 let program: Program | null = null;
 let mesh: Mesh | null = null;
 let frame: number | null = null;
+let stopVisibilityWatch: (() => void) | null = null;
 let start: number = 0;
 let lastFrameTime: number = 0;
 // The CPPN fragment shader is extremely ALU-heavy per pixel; 30fps is
@@ -138,7 +140,8 @@ const cleanup = () => {
     frame = null;
   }
   window.removeEventListener('resize', resize);
-  document.removeEventListener('visibilitychange', onVisibilityChange);
+  stopVisibilityWatch?.();
+  stopVisibilityWatch = null;
 };
 
 const resize = () => {
@@ -199,9 +202,10 @@ const stopLoop = () => {
   }
 };
 
-const onVisibilityChange = () => {
-  if (document.hidden) {
-    // Fully stop GPU work while the tab is hidden.
+// Pause when the tab is hidden OR the canvas is off-screen (including an
+// off-screen embed iframe); resume only when visible and motion is allowed.
+const onVisibilityChange = (visible: boolean) => {
+  if (!visible) {
     stopLoop();
   } else if (!prefersReducedMotion()) {
     startLoop();
@@ -243,7 +247,7 @@ onMounted(() => {
   mesh = new Mesh(gl, { geometry, program });
 
   window.addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', onVisibilityChange);
+  stopVisibilityWatch = watchVisibility(canvas, onVisibilityChange);
   resize();
 
   start = performance.now();

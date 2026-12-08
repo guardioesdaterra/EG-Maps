@@ -64,6 +64,22 @@ export interface DeepAnalysis {
 export type LoadPhase = 'idle' | 'points' | 'overlaps' | 'polygons' | 'protected' | 'complete'
 export type DataRegion = 'pococaldas' | 'all'
 
+let activeBasinLevelRequester: ((_level: 5 | 6) => Promise<void>) | null = null
+const pendingBasinLevelRequests = new Set<5 | 6>()
+
+/**
+ * Called by the map controller (useRareEarthController) when the map zoom
+ * approaches a basin level's fade-in range (L5 ~10, L6 ~13). No-op before
+ * the first data load registers its fetcher; queued requests flush then.
+ */
+export function requestBasinLevel(level: 5 | 6): void {
+  if (activeBasinLevelRequester) {
+    void activeBasinLevelRequester(level)
+  } else {
+    pendingBasinLevelRequests.add(level)
+  }
+}
+
 export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'pococaldas') {
   const region = ref<DataRegion>(initialRegion)
   const pointsData = shallowRef<RareEarthFeatureCollection | undefined>(undefined)
@@ -120,7 +136,6 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     return new Promise(resolve => setTimeout(resolve, 0))
   }
   let loadToken = 0
-  let deepBasinsRequested = false
 
   // Keyed by points FeatureCollection identity: the same dataset is indexed
   // once for point normalization and again for polygon normalization (20.7k
@@ -262,7 +277,6 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     if (isLoading.value) return
     const token = ++loadToken
     const startingRegion = region.value
-    deepBasinsRequested = false
     isLoading.value = true
     loadPhase.value = 'points'
     loadProgress.value = 0
@@ -344,28 +358,6 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
   }
 
   /**
-   * Deep water-basin levels (L5/L6, ~7 MB combined) are NOT part of the eager
-   * load: they only render at zoom 10+, so they are fetched the first time the
-   * user zooms past the prefetch threshold. Same visible end state.
-   */
-  async function loadDeepBasins() {
-    if (deepBasinsRequested) return
-    deepBasinsRequested = true
-    const token = loadToken
-    const startingRegion = region.value
-    const alive = () => token === loadToken && region.value === startingRegion
-    if (!alive()) { deepBasinsRequested = false; return }
-    const base = normalizedBase()
-    const dir = startingRegion === 'pococaldas'
-      ? `${base}data/rare-earth/pococaldas/`
-      : `${base}data/rare-earth/`
-    await Promise.all([
-      loadResource('water_basins_l5', `${dir}bacias_nivel_5.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL5.value = data }),
-      loadResource('water_basins_l6', `${dir}bacias_nivel_6.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL6.value = data }),
-    ])
-  }
-
-  /**
    * Heavy secondary layers (polygons, protected areas, analysis, water,
    * cultural) load after first paint. Everything here is fail-soft
    * (recorded in resourceErrors) so one bad file can't blank the map.
@@ -423,6 +415,10 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
       loadResource('water_basins_l2', `${dir}bacias_nivel_2.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL2.value = data }),
       loadResource('water_basins_l3', `${dir}bacias_nivel_3.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL3.value = data }),
       loadResource('water_basins_l4', `${dir}bacias_nivel_4.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) basinsDataL4.value = data }),
+      // Basins L5 (7.3MB) and L6 (15MB) are NOT fetched here: they fade in
+      // only from zoom ~10 / ~13, far beyond the default viewport, so they
+      // load lazily via ensureBasinLevel() when the user zooms toward them.
+      // Layers merge them into the map source in place on arrival.
       loadResource('cultural', `${dir}cultural-features.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) culturalData.value = data }),
       loadResource('mogiana', `${dir}mogiana_combined.geojson`, (data: GeoJSON.FeatureCollection) => { if (alive()) mogianaData.value = data }),
     ])
@@ -441,6 +437,44 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     if (!alive()) return
     loadProgress.value = 100
     loadPhase.value = 'complete'
+  }
+
+  /**
+   * Lazy basin levels. L5/L6 are the heaviest observatory files yet
+   * invisible at the default viewport; the map controller calls
+   * requestBasinLevel() when the zoom approaches their fade-in range.
+   * Fail-soft like the eager layers (404s on the national dataset, which
+   * has no basin files, are recorded in resourceErrors, never thrown).
+   */
+  const basinLevelState: Record<5 | 6, { region: DataRegion | null; status: 'idle' | 'loading' | 'done' }> = {
+    5: { region: null, status: 'idle' },
+    6: { region: null, status: 'idle' },
+  }
+
+  async function ensureBasinLevel(level: 5 | 6): Promise<void> {
+    const state = basinLevelState[level]
+    const currentRegion = region.value
+    if (state.status === 'loading') return
+    if (state.status === 'done' && state.region === currentRegion) return
+    state.status = 'loading'
+    state.region = currentRegion
+    const token = loadToken
+    const base = normalizedBase()
+    const dir = currentRegion === 'pococaldas'
+      ? `${base}data/rare-earth/pococaldas/`
+      : `${base}data/rare-earth/`
+    await loadResource(`water_basins_l${level}`, `${dir}bacias_nivel_${level}.geojson`, (data: GeoJSON.FeatureCollection) => {
+      if (token !== loadToken || region.value !== currentRegion) return
+      if (level === 5) basinsDataL5.value = data
+      else basinsDataL6.value = data
+    })
+    // A region switch or reload mid-flight invalidates this load: reset to
+    // idle so the next request refetches for the live region.
+    if (token === loadToken && region.value === currentRegion) {
+      state.status = 'done'
+    } else {
+      state.status = 'idle'
+    }
   }
 
   /** Expand from regional to full Brazil dataset */
@@ -478,6 +512,16 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
   /** Named-water pressure rollup for the Waters defense section + dossier. */
   const waterSummary = computed<WaterThreatSummary>(() => summarizeWaterThreats(waterThreats.value))
 
+  // The single live instance registers its lazy-level fetcher here so the
+  // map controller (which owns the zoom listener) can trigger loads without
+  // prop threading through MapView2D/useMapBase. Requests fired before the
+  // first load() registration are queued and flushed on registration.
+  activeBasinLevelRequester = ensureBasinLevel
+  if (pendingBasinLevelRequests.size > 0) {
+    for (const level of pendingBasinLevelRequests) void ensureBasinLevel(level)
+    pendingBasinLevelRequests.clear()
+  }
+
   return {
     pointsData,
     polygonsData,
@@ -490,7 +534,6 @@ export function useRareEarthData(baseURL: string, initialRegion: DataRegion = 'p
     basinsDataL4,
     basinsDataL5,
     basinsDataL6,
-    loadDeepBasins,
     // Proposed Mogiana territory (proposed by Earth Guardians Brazil)
     mogianaData,
     features,

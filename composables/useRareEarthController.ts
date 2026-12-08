@@ -14,6 +14,7 @@ import {
   syncRareEarthLayerVisibility as syncRareEarthLayerVisibilityInternal,
 } from '@/composables/useRareEarthLayers'
 import { buildEnterpriseNetworkLines } from '@/lib/enterprise-data'
+import { requestBasinLevel } from '@/composables/useRareEarthData'
 
 export interface RareEarthControllerProps {
   rareEarthPoints?: GeoJSON.FeatureCollection
@@ -219,11 +220,41 @@ export function useRareEarthController(options: RareEarthControllerOptions) {
     },
   )
 
+  // Lazy basin levels: L5 fades in from zoom ~10 and L6 from ~13, and their
+  // files (7.3MB + 15MB regional) are the heaviest observatory data. They
+  // are fetched only when the zoom approaches their range, with a small
+  // prefetch margin so the layer is ready by the time it becomes visible.
+  const BASIN_L5_PREFETCH_ZOOM = 9.8
+  const BASIN_L6_PREFETCH_ZOOM = 12.5
+  let basinZoomMap: MapLibreMap | null = null
+  function onBasinZoomCheck() {
+    const m = basinZoomMap
+    if (!m) return
+    const z = m.getZoom()
+    if (z >= BASIN_L5_PREFETCH_ZOOM) requestBasinLevel(5)
+    if (z >= BASIN_L6_PREFETCH_ZOOM) requestBasinLevel(6)
+  }
+  function attachBasinZoomCheck(m: MapLibreMap) {
+    if (basinZoomMap === m) return
+    detachBasinZoomCheck()
+    basinZoomMap = m
+    m.on('zoom', onBasinZoomCheck)
+    m.on('zoomend', onBasinZoomCheck)
+    onBasinZoomCheck()
+  }
+  function detachBasinZoomCheck() {
+    if (!basinZoomMap) return
+    try { basinZoomMap.off('zoom', onBasinZoomCheck) } catch { /* ignore */ }
+    try { basinZoomMap.off('zoomend', onBasinZoomCheck) } catch { /* ignore */ }
+    basinZoomMap = null
+  }
+
   // Late map arrival (reactive mapRef now updates) — bootstrap layers.
   const stopMapWatch = watch(
     () => map.value,
     (m) => {
       if (!m || !isActiveGetter()) return
+      attachBasinZoomCheck(m)
       scheduleReconcile()
     },
   )
@@ -283,6 +314,7 @@ export function useRareEarthController(options: RareEarthControllerOptions) {
   })
 
   onScopeDispose(() => {
+    detachBasinZoomCheck()
     stopVisWatch()
     stopMapWatch()
     stopDataWatch()

@@ -12,6 +12,7 @@ import type { Feature, LineString } from 'geojson'
 import type { ProjectData, Species } from './types'
 import { getProjectMapColor } from './colors'
 import { MAP_GROUP_COLORS, generateCurvedPath, isValidCoordinate } from './map-utils'
+import { watchVisibility } from './visibility-pause'
 
 type SpeciesLike = { id: string; lat: number; lng: number; commonName: string; taxonomicGroup: string }
 
@@ -428,6 +429,11 @@ export function createMapParticleSystem({
   let particleCanvas: HTMLCanvasElement | null = null
   let particleAnimationFrame: number | null = null
   let cancelled = false
+  // Paused when the map is scrolled out of view or the tab hidden (embed
+  // iframes off-screen included); the loop resumes on visibility without a
+  // dt jump. Distinct from `cancelled`, which is the external stop().
+  let pausedByVisibility = false
+  let stopVisibilityWatch: (() => void) | null = null
 
   let quality = { ...initialQuality }
 
@@ -458,6 +464,8 @@ export function createMapParticleSystem({
 
   function stop() {
     cancelled = true
+    pausedByVisibility = false
+    if (stopVisibilityWatch) { stopVisibilityWatch(); stopVisibilityWatch = null }
     if (particleAnimationFrame) { cancelAnimationFrame(particleAnimationFrame); particleAnimationFrame = null }
     particleCount = 0
     if (particleCanvas?.parentNode) particleCanvas.parentNode.removeChild(particleCanvas)
@@ -638,7 +646,7 @@ export function createMapParticleSystem({
     let prevTs = 0
 
     const animate = (timestamp: number) => {
-      if (cancelled || !particleCanvas) return
+      if (cancelled || pausedByVisibility || !particleCanvas) return
       particleAnimationFrame = requestAnimationFrame(animate)
       if (timestamp - lastFrame < frameInterval) return
       const dt = prevTs ? Math.min(0.1, (timestamp - prevTs) / 1000) : frameInterval / 1000
@@ -738,6 +746,24 @@ export function createMapParticleSystem({
       ctx.shadowBlur = 0
       ctx.globalAlpha = 1
     }
+
+    // Pause the loop while the map cannot be seen (tab hidden or the
+    // container scrolled out of the viewport, incl. off-screen embed
+    // iframes). Resume restarts the clock so particles do not lurch.
+    stopVisibilityWatch = watchVisibility(container, (visible) => {
+      if (cancelled) return
+      if (!visible) {
+        pausedByVisibility = true
+        if (particleAnimationFrame) { cancelAnimationFrame(particleAnimationFrame); particleAnimationFrame = null }
+      } else if (pausedByVisibility) {
+        pausedByVisibility = false
+        if (!particleAnimationFrame && particleCanvas) {
+          prevTs = 0
+          lastFrame = 0
+          particleAnimationFrame = requestAnimationFrame(animate)
+        }
+      }
+    })
 
     particleAnimationFrame = requestAnimationFrame(animate)
   }

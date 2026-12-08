@@ -1615,7 +1615,7 @@
         "legend": "legend=0 隐藏数据图例气泡。",
         "controlsOff": "controls=0 完全隐藏地图控制栏和缩放控件。",
         "interactive": "interactive=click 将手势锁定在点击激活遮罩后，让宿主页面保持滚动；interactive=none 保持锁定并链接到完整地图。",
-        "theme": "theme=light|dark|auto 设置初始主题，region=<slug> 设置初始团队区域筛选，zoom=0..1 设置初始缩放。",
+        "theme": "theme=light|dark|auto 设置初始主题，region=slug 设置初始团队区域筛选，zoom=0..1 设置初始缩放。",
         "embedModeDoc": "完整的嵌入模式参考和用法：仓库中的 docs/embed-mode.md。"
       },
       "autoHide": {

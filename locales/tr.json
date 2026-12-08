@@ -1615,7 +1615,7 @@
         "legend": "legend=0 veri gösterge balonunu gizler.",
         "controlsOff": "controls=0 harita kontrol çubuğunu ve yakınlaştırma kontrolünü tamamen gizler.",
         "interactive": "interactive=click, ana sayfanın kaydırmasını korumak için hareketleri dokunarak etkinleştirme perdesinin arkasına kilitler; interactive=none kilitli tutar ve tam haritaya bağlar.",
-        "theme": "theme=light|dark|auto başlangıç temasını, region=<slug> başlangıç ekip bölge filtresini, zoom=0..1 başlangıç yakınlaştırmasını ayarlar.",
+        "theme": "theme=light|dark|auto başlangıç temasını, region=slug başlangıç ekip bölge filtresini, zoom=0..1 başlangıç yakınlaştırmasını ayarlar.",
         "embedModeDoc": "Tam embed başvurusu ve tarifler: depodaki docs/embed-mode.md."
       },
       "autoHide": {

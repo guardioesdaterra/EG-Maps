@@ -1615,7 +1615,7 @@
         "legend": "legend=0 döljer datalegends-bubblan.",
         "controlsOff": "controls=0 döljer kartans kontrollfält och zoomkontroll helt.",
         "interactive": "interactive=click låser gester bakom en tryck-för-att-aktivera-slöja så att värdsidan behåller sin scroll; interactive=none håller dem låsta och länkar till hela kartan.",
-        "theme": "theme=light|dark|auto ställer in starttema, region=<slug> ställer in initialt crewregionsfilter, zoom=0..1 ställer in initial zoom.",
+        "theme": "theme=light|dark|auto ställer in starttema, region=slug ställer in initialt crewregionsfilter, zoom=0..1 ställer in initial zoom.",
         "embedModeDoc": "Fullständig embed-referens med recept: docs/embed-mode.md i repot."
       },
       "autoHide": {

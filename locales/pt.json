@@ -1615,7 +1615,7 @@
         "legend": "legend=0 oculta o balão de legenda de dados.",
         "controlsOff": "controls=0 oculta totalmente a barra de controles e o controle de zoom.",
         "interactive": "interactive=click bloqueia os gestos atrás de um véu de ativação para que a página anfitriã mantenha a rolagem; interactive=none mantém bloqueado e liga ao mapa completo.",
-        "theme": "theme=light|dark|auto define o tema inicial, region=<slug> define o filtro regional inicial do mapa, zoom=0..1 define o zoom inicial.",
+        "theme": "theme=light|dark|auto define o tema inicial, region=slug define o filtro regional inicial do mapa, zoom=0..1 define o zoom inicial.",
         "embedModeDoc": "Referência completa do modo embed com receitas: docs/embed-mode.md no repositório."
       },
       "autoHide": {

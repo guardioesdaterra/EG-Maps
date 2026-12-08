@@ -1615,7 +1615,7 @@
         "legend": "legend=0 verbergt de gegevenslegenda-bubbel.",
         "controlsOff": "controls=0 verbergt de kaartbedieningsbalk en zoomknop volledig.",
         "interactive": "interactive=click vergrendelt gebaren achter een tik-om-te-activeren-laag zodat de hostpagina blijft scrollen; interactive=none houdt ze vergrendeld en linkt naar de volledige kaart.",
-        "theme": "theme=light|dark|auto stelt het startthema in, region=<slug> stelt het initiële crewregiofilter in, zoom=0..1 stelt de initiële zoom in.",
+        "theme": "theme=light|dark|auto stelt het startthema in, region=slug stelt het initiële crewregiofilter in, zoom=0..1 stelt de initiële zoom in.",
         "embedModeDoc": "Volledige embed-referentie met recepten: docs/embed-mode.md in de repository."
       },
       "autoHide": {

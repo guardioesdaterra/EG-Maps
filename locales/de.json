@@ -1615,7 +1615,7 @@
         "legend": "legend=0 blendet die Datenlegenden-Blase aus.",
         "controlsOff": "controls=0 blendet die Kartensteuerleiste und den Zoom-Regler vollständig aus.",
         "interactive": "interactive=click sperrt Gesten hinter einem Tippen-zum-Aktivieren-Schleier, damit die Host-Seite scrollbar bleibt; interactive=none hält sie gesperrt und verlinkt auf die Vollkarte.",
-        "theme": "theme=light|dark|auto setzt das Startthema, region=<slug> den initialen Crew-Regionsfilter, zoom=0..1 den initialen Zoom.",
+        "theme": "theme=light|dark|auto setzt das Startthema, region=slug den initialen Crew-Regionsfilter, zoom=0..1 den initialen Zoom.",
         "embedModeDoc": "Vollständige Embed-Referenz mit Beispielen: docs/embed-mode.md im Repository."
       },
       "autoHide": {

@@ -1615,7 +1615,7 @@
         "legend": "legend=0 يخفي فقاعة وسيلة إيضاح البيانات.",
         "controlsOff": "controls=0 يخفي شريط التحكم في الخريطة وعنصر التكبير بالكامل.",
         "interactive": "interactive=click يقفل الإيماءات خلف ستارة تنشيط بالنقر ليحتفظ الموقع المضيف بالتمرير؛ interactive=none يبقيها مقفلة ويربط بالخريطة الكاملة.",
-        "theme": "theme=light|dark|auto يضبط السمة الابتدائية، region=<slug> يضبط مرشح منطقة الطواقم، zoom=0..1 يضبط التكبير الابتدائي.",
+        "theme": "theme=light|dark|auto يضبط السمة الابتدائية، region=slug يضبط مرشح منطقة الطواقم، zoom=0..1 يضبط التكبير الابتدائي.",
         "embedModeDoc": "مرجع كامل لوضع التضمين مع أمثلة: docs/embed-mode.md في المستودع."
       },
       "autoHide": {

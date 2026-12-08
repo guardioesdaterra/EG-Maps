@@ -1615,7 +1615,7 @@
         "legend": "legend=0은 데이터 범례 버블을 숨깁니다.",
         "controlsOff": "controls=0은 지도 컨트롤 바와 줌 컨트롤을 완전히 숨깁니다.",
         "interactive": "interactive=click은 탭하여 활성화하는 베일 뒤에 제스처를 잠가 호스트 페이지의 스크롤을 유지합니다. interactive=none은 잠금을 유지하고 전체 지도 링크를 표시합니다.",
-        "theme": "theme=light|dark|auto는 초기 테마, region=<slug>는 크루 지역 필터, zoom=0..1은 초기 줌을 설정합니다.",
+        "theme": "theme=light|dark|auto는 초기 테마, region=slug는 크루 지역 필터, zoom=0..1은 초기 줌을 설정합니다.",
         "embedModeDoc": "임베드 모드 전체 레퍼런스와 레시피: 리포지토리의 docs/embed-mode.md."
       },
       "autoHide": {

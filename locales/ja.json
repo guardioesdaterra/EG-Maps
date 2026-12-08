@@ -1615,7 +1615,7 @@
         "legend": "legend=0 はデータ凡例バブルを隠します。",
         "controlsOff": "controls=0 はマップコントロールバーとズームコントロールを完全に隠します。",
         "interactive": "interactive=click はタップで有効化するベールの後ろにジェスチャーをロックし、ホストページのスクロールを維持します。interactive=none はロックを維持し、フルマップへのリンクを表示します。",
-        "theme": "theme=light|dark|auto は初期テーマ、region=<slug> はクルー地域フィルター、zoom=0..1 は初期ズームを設定します。",
+        "theme": "theme=light|dark|auto は初期テーマ、region=slug はクルー地域フィルター、zoom=0..1 は初期ズームを設定します。",
         "embedModeDoc": "埋め込みモードの完全なリファレンスとレシピ：リポジトリの docs/embed-mode.md。"
       },
       "autoHide": {

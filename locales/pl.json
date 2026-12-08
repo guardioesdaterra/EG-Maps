@@ -1615,7 +1615,7 @@
         "legend": "legend=0 ukrywa dymek legendy danych.",
         "controlsOff": "controls=0 całkowicie ukrywa pasek kontrolek mapy i kontrolkę zoomu.",
         "interactive": "interactive=click blokuje gesty za zasłoną aktywowaną dotknięciem, dzięki czemu strona goszcząca zachowuje przewijanie; interactive=none utrzymuje blokadę i linkuje do pełnej mapy.",
-        "theme": "theme=light|dark|auto ustawia motyw początkowy, region=<slug> początkowy filtr regionów ekip, zoom=0..1 początkowe powiększenie.",
+        "theme": "theme=light|dark|auto ustawia motyw początkowy, region=slug początkowy filtr regionów ekip, zoom=0..1 początkowe powiększenie.",
         "embedModeDoc": "Pełna dokumentacja trybu embed z przepisami: docs/embed-mode.md w repozytorium."
       },
       "autoHide": {

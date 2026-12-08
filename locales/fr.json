@@ -1615,7 +1615,7 @@
         "legend": "legend=0 masque la bulle de légende des données.",
         "controlsOff": "controls=0 masque entièrement la barre de contrôles et le contrôle de zoom.",
         "interactive": "interactive=click verrouille les gestes derrière un voile d'activation pour que la page hôte garde son défilement ; interactive=none les garde verrouillés et renvoie vers la carte complète.",
-        "theme": "theme=light|dark|auto définit le thème initial, region=<slug> définit le filtre régional initial de la carte, zoom=0..1 définit le zoom initial.",
+        "theme": "theme=light|dark|auto définit le thème initial, region=slug définit le filtre régional initial de la carte, zoom=0..1 définit le zoom initial.",
         "embedModeDoc": "Référence complète du mode embed avec recettes : docs/embed-mode.md dans le dépôt."
       },
       "autoHide": {

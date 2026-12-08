@@ -1810,7 +1810,7 @@
         "legend": "legend=0 hides the data legend bubble.",
         "controlsOff": "controls=0 hides the map control bar and zoom control entirely.",
         "interactive": "interactive=click locks gestures behind a tap-to-activate veil so the host page keeps its scroll; interactive=none keeps them locked and links to the full map.",
-        "theme": "theme=light|dark|auto sets the boot theme, region=<slug> sets the initial region filter, zoom=0..1 sets the initial zoom.",
+        "theme": "theme=light|dark|auto sets the boot theme, region=slug sets the initial region filter, zoom=0..1 sets the initial zoom.",
         "embedModeDoc": "Full embed reference with lean-embed recipes: docs/embed-mode.md in the repository."
       },
       "autoHide": {

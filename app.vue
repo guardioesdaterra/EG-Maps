@@ -7,7 +7,7 @@
 <template>
   <div>
     <ClientOnly>
-      <DarkVeil class="z-0 pointer-events-none" :resolution-scale="0.5" :opacity="veilOpacity" />
+      <DarkVeil class="z-0 pointer-events-none" :resolution-scale="0.5" :opacity="veilOpacity" :animate="!isMapRoute" />
     </ClientOnly>
     <a href="#main-content" class="skip-link">{{ skipLabel }}</a>
     <NuxtLayout>
@@ -29,10 +29,15 @@ import { computed, onMounted, watch } from 'vue'
 import { useI18n } from '@/composables/useI18n'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { useRoute } from 'vue-router'
+import { isMapLayoutRoute } from '@/lib/map-routes'
 
 const { t } = useI18n()
 const { isDark, init: initDarkMode } = useDarkMode()
 const skipLabel = computed(() => t('a11y.skipToContent'))
+
+// The veil sits behind a full-viewport opaque map on map routes, so animating
+// its heavy shader there only costs GPU/main-thread time.
+const isMapRoute = computed(() => isMapLayoutRoute(route.path))
 
 const veilOpacity = computed(() => {
   const p = route.path

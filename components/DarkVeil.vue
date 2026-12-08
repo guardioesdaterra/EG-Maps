@@ -16,6 +16,8 @@ interface DarkVeilProps {
   warpAmount?: number;
   resolutionScale?: number;
   opacity?: number;
+  /** false renders a single static frame (same path as reduced-motion). */
+  animate?: boolean;
 }
 
 const props = withDefaults(defineProps<DarkVeilProps>(), {
@@ -26,7 +28,8 @@ const props = withDefaults(defineProps<DarkVeilProps>(), {
   scanlineFrequency: 0.3,
   warpAmount: 5,
   resolutionScale: 1,
-  opacity: 1
+  opacity: 1,
+  animate: true
 });
 
 const { isDark } = useDarkMode();
@@ -121,10 +124,13 @@ let lastFrameTime: number = 0;
 // visually identical for a slow ambient background and halves GPU cost.
 const FRAME_INTERVAL_MS = 1000 / 30;
 
+// Static when the user prefers reduced motion or when the parent says the
+// veil is occluded (full-viewport map routes): one frame, no rAF loop.
 const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
+  !props.animate ||
+  (typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 const cleanup = () => {
   if (frame) {
@@ -276,6 +282,12 @@ watch(
     }
   }
 );
+
+watch(() => props.animate, (on) => {
+  if (!program) return;
+  if (on && !prefersReducedMotion() && !document.hidden) startLoop();
+  else { stopLoop(); renderOnce(); }
+});
 
 watch(isDark, () => {
   if (program) {

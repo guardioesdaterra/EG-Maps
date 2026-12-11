@@ -97,6 +97,7 @@
         :layer-visibility="layerVis"
         :rare-earth-filter-expr="controls.mapFilterExpression.value"
         :fly-to-target="flyToTarget"
+        :private-camera="framedLocation"
         :on-popup-show-all="openDataTable"
         @map-init="onMapInit"
       >
@@ -673,7 +674,7 @@
       <ClaimReportModal :visible="showClaimReport" :claim="reportClaim" @close="showClaimReport = false" />
       <ExportModal :visible="showExport" :map-container="mapContainerRef" :filter-summary="activeFilterSummary" @close="showExport = false" />
       <KeyboardShortcuts :visible="showShortcuts" @close="showShortcuts = false" />
-      <GeoLocateModal :visible="showGeoLocate" @close="showGeoLocate = false" @locate="onGeoLocateWithPin" />
+      <GeoLocateModal :visible="showGeoLocate" :auto-locate="framedLocation" @close="showGeoLocate = false" @locate="onGeoLocateWithPin" />
       <UserContributionModal :visible="showUserContribution" @close="showUserContribution = false" />
       <ClaimsDataTable
         :visible="showDataTable"
@@ -717,6 +718,8 @@ const ClaimsDataTable = defineAsyncComponent(() => import('@/components/observat
 const ClaimDetailModal = defineAsyncComponent(() => import('@/components/observatory/ClaimDetailModal.vue'))
 
 const { t } = useI18n()
+const framedLocation = ref(false)
+const route = useRoute()
 
 // Optional full ANM register layer (all substances) + rare-earth-only filter.
 const anmMeta = ref<AnmRegisterMeta | null>(null)
@@ -799,6 +802,12 @@ const {
   culturalError,
   loadCulturalAgents,
 } = useVulcanObservatoryPage('pococaldas')
+
+onMounted(() => {
+  const query = new URLSearchParams(document.documentElement.dataset.egInitialMapSearch || window.location.search)
+  framedLocation.value = query.get('locate') === '1' || route.query.locate === '1'
+  if (framedLocation.value) showGeoLocate.value = true
+})
 
 watch(
   () => [controls.mapRef.value, controls.layerVis.value['anm_all'], controls.layerVis.value['anm_ree']] as const,
@@ -951,6 +960,10 @@ function onUpdateSobDemanda(v: boolean) {
 }
 /** Geolocate + drop a watch pin so the Territory tab reports nearby claims. */
 function onGeoLocateWithPin(lat: number, lng: number, city: string) {
+  if (framedLocation.value) {
+    flyToTarget.value = { lng, lat, zoom: 15 }
+    return
+  }
   onGeoLocate(lat, lng, city)
   setUserPin({ lng, lat }, city || t('observatory.v2.myLocation'))
 }

@@ -675,6 +675,8 @@
       "failed": "Could not detect location. Please search by city.",
       "foundTitle": "We found you!",
       "foundDesc": "Is this correct? We'll show mining claims near this location.",
+      "cameraOnly": "Your browser location is used to center the map.",
+      "showMe": "Show me",
       "showNearby": "Show claims nearby",
       "wrongPlace": "Wrong place",
       "skip": "Skip for now"

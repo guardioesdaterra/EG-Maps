@@ -23,6 +23,7 @@ Parsing lives in `composables/useEmbedMode.ts`; the gesture gate lives in
 | `interactive` | `click` / `none` | `always` | `click`: gestures unlock after the first tap on the veil; `none`: gestures stay locked and the veil links to the full map. |
 | `lang` | `en`, `es`, `pt`, `fr`, `ja`, `zh`, `ar`, `hi`, `nl`, `de`, `it`, `ko`, `pl`, `ru`, `sv`, `tr` | stored/browser | Boot locale. |
 | `theme` | `light` / `dark` / `auto` | stored/system | Boot theme. |
+| `locate` | `1` | off | Vulcan Observatory 2D: starts the browser location dialog and uses a labeled street basemap. Confirming centers the camera; detected coordinates are not reverse geocoded, saved as a pin, or reflected in the URL. Set `allow="geolocation"` on the host iframe. |
 | `region` | region slug | none | Initial crew region filter (`south-america`, `europe`, …), crews map only. Applied without reload, same as the postMessage filter. |
 | `zoom` | `0`–`1` | auto | Initial zoom fraction of max zoom (crews map). |
 

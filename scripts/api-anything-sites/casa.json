@@ -1,0 +1,54 @@
+{
+  "name": "casa",
+  "baseUrl": "https://casa.org.br",
+  "operations": [
+    {
+      "name": "chamadas",
+      "description": "Chamadas do Fundo Casa Socioambiental (abertas e encerradas)",
+      "request": {
+        "method": "GET",
+        "url": "https://casa.org.br/chamadas/",
+        "headers": {
+          "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+          "accept-language": "en-US,en;q=0.9",
+          "sec-fetch-dest": "document",
+          "sec-fetch-mode": "navigate",
+          "sec-fetch-site": "none",
+          "sec-fetch-user": "?1",
+          "upgrade-insecure-requests": "1",
+          "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Linux\""
+        }
+      },
+      "slots": [],
+      "volatile": [],
+      "trigger": {
+        "url": "https://casa.org.br/chamadas/"
+      },
+      "match": {
+        "method": "GET",
+        "host": "casa.org.br",
+        "path": "/chamadas/"
+      },
+      "response": {
+        "format": "html",
+        "contentType": "text/html; charset=UTF-8",
+        "html": {
+          "items": "a.grid-item.chamada",
+          "fields": {
+            "titulo": "h2.listHeader",
+            "badge": "span.grid-note",
+            "url": "@href"
+          }
+        }
+      },
+      "params": [],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false,
+      "learnedAt": "2026-12-11T03:29:32.299Z"
+    }
+  ]
+}

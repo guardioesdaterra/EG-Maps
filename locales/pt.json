@@ -670,6 +670,8 @@
       "failed": "Não foi possível detectar a localização. Busque por cidade.",
       "foundTitle": "Você foi encontrado!",
       "foundDesc": "Está correto? Mostraremos as concessões mineras próximas a esta localização.",
+      "cameraOnly": "Usamos a localização do navegador para centralizar o mapa.",
+      "showMe": "Mostrar no mapa",
       "showNearby": "Mostrar concessões próximas",
       "wrongPlace": "Local incorreto",
       "skip": "Pular por agora"

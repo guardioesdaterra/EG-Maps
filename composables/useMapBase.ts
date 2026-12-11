@@ -147,6 +147,12 @@ export function useMapBase(config: MapBaseConfig) {
     if (liveValue !== null) return liveValue
     return new URLSearchParams(document.documentElement.dataset.egInitialMapSearch ?? '').get(name)
   }
+  function mapCameraMaxZoom(resolution: string) {
+    // Vector sources overzoom above their tile cap; low-quality mode must
+    // still reach the zoom where street POI symbols become visible.
+    if (resolution === 'low') return isVulcanLocationEmbed() ? 16 : 14
+    return resolution === 'medium' ? 17 : 22
+  }
   function isVulcanLocationEmbed() {
     return !isGlobe && props.defaultDataset === 'vulcan-observatory' && mapQueryValue('locate') === '1'
   }
@@ -408,7 +414,7 @@ export function useMapBase(config: MapBaseConfig) {
     let fallbackZoom = initialCameraState.zoom ?? (isRee ? (isGlobe ? 4.2 : 9.5) : isMobile.value ? (isGlobe ? 1 : 1.2) : (isGlobe ? 1.8 : 2))
     const urlZoom = mapQueryValue('zoom')
     if (initialCameraState.zoom === undefined && urlZoom != null) {
-      const tileMaxZoom = quality.settings.value.tileResolution === 'low' ? 14 : quality.settings.value.tileResolution === 'medium' ? 17 : 22
+      const tileMaxZoom = mapCameraMaxZoom(quality.settings.value.tileResolution)
       fallbackZoom = Math.max(0, Math.min(1, parseFloat(String(urlZoom)) || 0)) * tileMaxZoom
     }
     return {
@@ -1093,7 +1099,7 @@ export function useMapBase(config: MapBaseConfig) {
       const mapStyle = currentStyle()
       const isMapTilerStyle = typeof mapStyle === 'string' && mapStyle.includes('maptiler.com')
       tileProvider.noteStyleStart()
-      const tileMaxZoom = qs.tileResolution === 'low' ? 14 : qs.tileResolution === 'medium' ? 17 : 22
+      const tileMaxZoom = mapCameraMaxZoom(qs.tileResolution)
 
       // Read zoom param: 0..1 maps linearly to minZoom..maxZoom
       let initialZoom = isRee ? (isGlobe ? 4.2 : 9.5) : isMobile.value ? (isGlobe ? 1.0 : 1.2) : (isGlobe ? 1.8 : 2)

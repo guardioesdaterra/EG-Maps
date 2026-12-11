@@ -38,6 +38,7 @@ import aiofiles
 import json
 import csv
 import hashlib
+import unicodedata
 import os
 import re
 import time
@@ -1364,6 +1365,109 @@ YOUTH_KW = [
     "emerging leaders","leadership","liderança",
 ]
 
+# ── v2.13: EG mission theme gate ───────────────────────────────
+# The radar exists to feed the Earth Guardians mission (socio-environmental
+# art-activism). Until v2.12 any grant-like row with generic words ("culture",
+# "youth", "community") entered the final list, and municipal prize editais
+# (PNAB-style culture/sport calls) flooded it — a 2026-12-11 Prosas run kept
+# 41 rows of which only ~6 were on mission. Now a row needs at least one
+# mission-theme hit to survive; prize-pattern rows need a HARD environmental
+# term; rows scoped to the Vulcão region municipalities get flagged.
+EG_THEME_RE = re.compile(
+    r'(socioambiental|socio-environmental|meio ambiente|ambiental|environmental|'
+    r'clima|climátic|climate|justiça climática|sustentabilidade|sustainability|'
+    r'conservaç|conservation|biodivers|desmatamento|deforestation|amazônia|amazon|'
+    r'cerrado|caatinga|pantanal|mata atlântica|atlantic forest|floresta|forest|'
+    r'oceano|ocean|marine|marinho|\bágua(s)?\b|\bagua(s)?\b|\bwater\b|wetland|'
+    r'agroecolog|agricultura regenerativa|regenerative|permacultura|'
+    r'energia renov|renewable|resíduo|reciclag|recycl|bioeconom|'
+    r'indígena|indigenous|quilombola|comunidades? tradiciona|traditional communit|'
+    r'povos originários|território tradicional|land rights|direito territorial|'
+    r'extrativism|extractivism|mineraç|mining|'
+    r'educação ambiental|environmental education|'
+    r'artivism|artivismo|arte ativismo|art activism|cultural activism|'
+    r'comunicação comunitária|community media|'
+    r'environmental defenders|defensores ambientais|'
+    r'movimento social|social movement|grassroots|'
+    r'transição justa|just transition|mudanças climáticas|climate change|'
+    r'species conservation|endangered species|threatened species|protected area)',
+    re.I,
+)
+
+# Hard environmental terms — a prize-pattern row (see below) only survives
+# with one of these, so "bolsa de conservação fotográfica" doesn't sneak in
+# on the soft theme word "conservação".
+EG_HARD_ENV_RE = re.compile(
+    r'(meio ambiente|ambiental|environmental|clima|climátic|climate|'
+    r'biodivers|desmatamento|deforestation|amazônia|amazon|cerrado|caatinga|'
+    r'pantanal|mata atlântica|floresta|forest|oceano|ocean|marine|marinho|'
+    r'agroecolog|energia renov|renewable|resíduo|reciclag|saneamento|'
+    r'bioeconom|socioambiental|educação ambiental|mineraç|mining|'
+    r'endangered species|threatened species|species conservation|'
+    r'protected area|wildlife|ecossistema|ecosystem)',
+    re.I,
+)
+
+# Municipal cultural/sports prize calls: premiações, contests, festivals and
+# samba-school selections that match grant vocabulary but fund shows, not
+# projects. On-mission art calls still pass via EG_HARD_ENV_RE.
+MUNICIPAL_PRIZE_RE = re.compile(
+    r'(premiaç|prêmio|premio|concurso|espetáculo|espetaculo|escola de samba|'
+    r'salão de|mostra competitiva|festival de (música|musica|teatro|dança|danca)|'
+    r'torneio|campeonato|desfile|carnaval)',
+    re.I,
+)
+
+def eg_theme_ok(title: str, description: str = "", funder: str = "") -> bool:
+    """v2.13 gate: True only when the row is on the EG mission theme."""
+    blob = f"{title} {description} {funder}"
+    if MUNICIPAL_PRIZE_RE.search(blob):
+        return bool(EG_HARD_ENV_RE.search(blob))
+    return bool(EG_THEME_RE.search(blob))
+
+
+# ── v2.13: geographic scope + Vulcão region flag ───────────────
+# Brazilian editais are often restricted to one municipality/state and Prosas
+# funders arrive as "Município de Tapira/MG". Detect that scope so rows can
+# be filtered geographically, and flag the 13 municipalities of the Vulcão
+# region (Vulcan-Observatory coverage area) for a priority bump.
+VULCAO_MUNICIPIOS = frozenset({
+    "pocos de caldas", "caldas", "andradas", "santa rita de caldas",
+    "ibitiura de minas", "bandeira do sul", "botelhos",
+    "aguas da prata", "sao joao da boa vista", "divinolandia",
+    "santo antonio do jardim", "sao sebastiao da grama",
+    "vargem grande do sul",
+})
+
+BR_STATES = ("AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS",
+             "MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC",
+             "SP","SE","TO")
+
+GEO_MUNICIPIO_RE = re.compile(
+    r'(?:munic[ií]pio|prefeitura(?:\s+municipal)?|comarca)\s+d[aeo]s?\s+'
+    r'([A-ZÁÉÍÓÚÂÊÔÃÕÇ][\wÁ-ú\'.-]*(?:\s+(?:d[aeo]s?|e)\s+[\wÁ-ú\'.-]+)*)'
+    r'(?:\s*[/,-]\s*([A-Z]{2}))?',
+    re.I,
+)
+
+def _norm_geo(s: str) -> str:
+    return (unicodedata.normalize("NFKD", s).encode("ascii", "ignore")
+            .decode().lower().strip())
+
+def detect_geo_scope(text: str, funder: str = ""):
+    """Return (geo_scope, eg_region), e.g. ("Tapira/MG", False) or (None, False)."""
+    for blob in (funder, text):
+        if not blob:
+            continue
+        m = GEO_MUNICIPIO_RE.search(blob)
+        if m:
+            mun, uf = m.group(1).strip(), (m.group(2) or "").strip()
+            if _norm_geo(mun) in ("de", "do", "da", ""):
+                continue
+            scope = f"{mun}/{uf}" if uf in BR_STATES else mun
+            return scope, _norm_geo(mun) in VULCAO_MUNICIPIOS
+    return None, False
+
 
 def classify_grant(title, description, funder, categories, language):
     """Auto-classify a grant into a primary type and sub-categories. Uses keyword matching with confidence scoring."""
@@ -1721,6 +1825,9 @@ def make_grant(title, source_name, url, description="", funder="",
         base_relevance = min(base_relevance, 5)
     grant_type, type_list = classify_grant(title, description, funder, categories, language)
     highlights = compute_highlights(title, description, funder, amount_max, currency, deadline, status, categories, language)
+    geo_scope, eg_region = detect_geo_scope(f"{title} {description}", funder)
+    if eg_region:
+        highlights = highlights + ["EG REGION"]
     usd_val = parse_amount_value(amount_max, currency)
     if not usd_val:  # v2.11: min-only rows (e.g. "from $250,000") still rank by value
         usd_val = parse_amount_value(amount_min, currency)
@@ -1747,6 +1854,8 @@ def make_grant(title, source_name, url, description="", funder="",
                                " ".join(categories or []), str(country or ""),
                                " ".join(highlights or [])]),
     )
+    if eg_region:
+        priority = min(100, priority + 8)
     quality_score = compute_quality_score(
         base_relevance, grant_signals,
         has_deadline=has_dl,
@@ -1776,6 +1885,8 @@ def make_grant(title, source_name, url, description="", funder="",
         "currency":        currency,
         "country":         country,
         "region":          inferred_region,
+        "geo_scope":        geo_scope,         # v2.13: detected municipality/UF scope
+        "eg_region":        eg_region,         # v2.13: Vulcão region municipality
         "categories":      categories or [],
         "language":        language,
         "grant_type":      grant_type,
@@ -3143,6 +3254,11 @@ async def fetch_prosas(session):
             a = it.get("attributes", {})
             rel = (it.get("relationships") or {}).get("incentivador", {}).get("data") or {}
             funder = inc.get(rel.get("id"), {}).get("attributes", {}).get("nome_fantasia")
+            # "Central de Editais" is Prosas' own aggregator whitelabel, not
+            # the real funder — the promoter name sits in nome_empresa.
+            empresa = (a.get("nome_empresa") or "").strip()
+            if empresa and (not funder or funder.strip().lower() == "central de editais"):
+                funder = empresa
             title = a.get("nome", "")
             if len(title) < 10: continue
             if not is_scrape_hit(title, funder or a.get("nome_empresa") or ""): continue
@@ -5888,7 +6004,7 @@ def save_csv(grants, path):
     fields = ["id","title","grant_type","grant_types","highlights","priority_score","quality_score",
               "content_hash","funder","source","url","source_link","grant_link","url_status","url_status_code","description",
               "deadline","urgency","deadline_days","amount_max","amount_min","currency","amount_usd",
-              "country","region","categories","language","relevance","status","fetched_at"]
+              "country","region","geo_scope","eg_region","categories","language","relevance","status","fetched_at"]
     with open(path,"w",newline="",encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader(); w.writerows(grants)
@@ -6044,6 +6160,15 @@ async def run_radar(sources_filter, country_filter, keywords, category_filter,
                 gated.append(g)
         unique = gated
         console.print(f"[green]✓ Grant-terms gate:[/] {len(unique)} kept ({pre - len(unique)} dropped)")
+
+    # 3b. EG mission theme gate (v2.13): a row needs a mission-theme hit to
+    # ship; municipal prize editais need a hard environmental term. This kills
+    # the municipal culture-prize noise that generic keywords let through.
+    pre = len(unique)
+    unique = [g for g in unique
+              if eg_theme_ok(g.get("title", ""), g.get("description", ""),
+                             g.get("funder", "")) or is_preserved(g)]
+    console.print(f"[green]✓ EG theme gate:[/] {len(unique)} kept ({pre - len(unique)} dropped)")
 
     filtered  = filter_by_country(unique, country_filter)
     filtered  = filter_by_keywords(filtered, keywords)

@@ -1,0 +1,104 @@
+{
+  "name": "prosas",
+  "baseUrl": "https://prosas.com.br",
+  "operations": [
+    {
+      "name": "editais_abertos",
+      "description": "Editais com inscrições abertas no Prosas (20 por página, 502 no total em 11/12/2026)",
+      "request": {
+        "method": "GET",
+        "url": "https://prosas.com.br/selecao/api/v2/third_party/oportunidades/inscricoes_abertas?include=area_interesses%2Cincentivador&page%5Bpage%5D=1&page%5Bsize%5D=20&&sort=",
+        "headers": {
+          "accept": "*/*",
+          "accept-language": "en-US,en;q=0.9",
+          "authorization": "",
+          "origin": "https://produtos.prosas.com.br",
+          "priority": "u=1, i",
+          "referer": "https://produtos.prosas.com.br/",
+          "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Google Chrome\";v=\"157\", \"Chromium\";v=\"157\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Linux\"",
+          "sec-fetch-dest": "empty",
+          "sec-fetch-mode": "cors",
+          "sec-fetch-site": "same-site",
+          "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+        }
+      },
+      "slots": [
+        {
+          "ref": "session:editais_abertos/authorization",
+          "at": [
+            "header:authorization"
+          ]
+        }
+      ],
+      "volatile": [],
+      "trigger": {
+        "url": "https://prosas.com.br/editais"
+      },
+      "match": {
+        "method": "GET",
+        "host": "prosas.com.br",
+        "path": "/selecao/api/v2/third_party/oportunidades/inscricoes_abertas"
+      },
+      "response": {
+        "format": "json",
+        "contentType": "application/vnd.api+json; charset=utf-8",
+        "extract": "data[*]",
+        "pick": [
+          "id",
+          "nome=attributes.nome",
+          "prazo=attributes.encerramento_das_inscricoes",
+          "inicio=attributes.inicio_inscricoes",
+          "subdominio=attributes.subdominio"
+        ],
+        "shape": {
+          "data": "array",
+          "data[]": "object",
+          "data[].id": "string",
+          "data[].type": "string",
+          "data[].attributes": "object",
+          "data[].attributes.id": "number",
+          "data[].attributes.encerramento_das_inscricoes": "string",
+          "data[].attributes.inicio_inscricoes": "string",
+          "data[].attributes.prazo": "string",
+          "data[].attributes.data_limite_inscricao_sem_rascunho": "string",
+          "data[].attributes.whitelabel": "boolean",
+          "data[].attributes.subdominio": "string",
+          "data[].attributes.logo": "string",
+          "data[].attributes.nome": "string",
+          "data[].attributes.nome_empresa": "null",
+          "data[].attributes.subdominio_widget": "null",
+          "data[].attributes.e_central?": "boolean",
+          "data[].relationships": "object",
+          "data[].relationships.incentivador": "object",
+          "data[].relationships.incentivador.data": "object",
+          "data[].relationships.incentivador.data.id": "string",
+          "data[].relationships.incentivador.data.type": "string",
+          "data[].relationships.area_interesses": "object",
+          "data[].relationships.area_interesses.data": "array",
+          "included": "array",
+          "included[]": "object",
+          "included[].id": "string",
+          "included[].type": "string",
+          "included[].attributes": "object",
+          "included[].attributes.id": "number",
+          "included[].attributes.nome_fantasia": "null",
+          "included[].relationships": "null",
+          "links": "object",
+          "links.first": "number",
+          "links.last": "number",
+          "links.prev": "null",
+          "links.next": "number",
+          "links.self": "number",
+          "links.total": "number"
+        }
+      },
+      "params": [],
+      "readOnly": true,
+      "minTier": 1,
+      "learnedLoggedIn": false,
+      "learnedAt": "2026-12-11T03:29:12.999Z"
+    }
+  ]
+}

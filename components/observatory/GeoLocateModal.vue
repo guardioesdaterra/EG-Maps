@@ -16,7 +16,7 @@
           <template v-if="step === 'prompt'">
             <Icon name="tabler:cube-2" class="obs-geo-modal__icon w-9 h-9" />
             <h2 id="geo-locate-modal-title" class="obs-geo-modal__title">{{ t('observatory.geoLocate.title') }}</h2>
-            <p class="obs-geo-modal__desc">{{ t(autoLocate ? 'observatory.geoLocate.cameraOnly' : 'observatory.geoLocate.description') }}</p>
+            <p class="obs-geo-modal__desc">{{ autoLocate ? cameraOnlyCopy : t('observatory.geoLocate.description') }}</p>
 
             <button
               type="button"
@@ -90,11 +90,11 @@
               <div class="obs-geo-modal__location-city">{{ detectedCity }}</div>
               <div v-if="detectedDetail" class="obs-geo-modal__location-detail">{{ detectedDetail }}</div>
             </div>
-            <p class="obs-geo-modal__desc">{{ t(autoLocate ? 'observatory.geoLocate.cameraOnly' : 'observatory.geoLocate.foundDesc') }}</p>
+            <p class="obs-geo-modal__desc">{{ autoLocate ? cameraOnlyCopy : t('observatory.geoLocate.foundDesc') }}</p>
 
             <div class="obs-geo-modal__actions">
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--primary" @click="onConfirm">
-                {{ t(autoLocate ? 'observatory.geoLocate.showMe' : 'observatory.geoLocate.showNearby') }}
+                {{ autoLocate ? 'Show me' : t('observatory.geoLocate.showNearby') }}
               </button>
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--secondary" @click="step = 'prompt'">
                 {{ t('observatory.geoLocate.wrongPlace') }}
@@ -118,6 +118,7 @@ import { getBrowserLocation, useGeoLocate, type CitySuggestion } from '@/composa
 import { useFocusTrap } from '@/composables/useFocusTrap'
 
 const { t } = useI18n()
+const cameraOnlyCopy = 'Your browser location is used to center the map.'
 
 const props = defineProps<{
   visible: boolean

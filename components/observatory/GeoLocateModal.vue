@@ -5,7 +5,7 @@
  * @props visible: boolean
  * @emits 'close': []
   'locate': [lat: number, lng: number, city: string]
- * @deps vue (ref, nextTick); @/composables/useGeoLocate (useGeoLocate, type CitySuggestion)
+ * @deps vue (ref, nextTick); @/composables/useGeoLocate (getBrowserLocation, useGeoLocate, type CitySuggestion)
  */
 <template>
   <Teleport to="body">
@@ -16,7 +16,7 @@
           <template v-if="step === 'prompt'">
             <Icon name="tabler:cube-2" class="obs-geo-modal__icon w-9 h-9" />
             <h2 id="geo-locate-modal-title" class="obs-geo-modal__title">{{ t('observatory.geoLocate.title') }}</h2>
-            <p class="obs-geo-modal__desc">{{ t('observatory.geoLocate.description') }}</p>
+            <p class="obs-geo-modal__desc">{{ autoLocate ? cameraOnlyCopy : t('observatory.geoLocate.description') }}</p>
 
             <button
               type="button"
@@ -88,13 +88,13 @@
             <h2 id="geo-locate-modal-title" class="obs-geo-modal__title">{{ t('observatory.geoLocate.foundTitle') }}</h2>
             <div class="obs-geo-modal__location-card">
               <div class="obs-geo-modal__location-city">{{ detectedCity }}</div>
-              <div class="obs-geo-modal__location-detail">{{ detectedDetail }}</div>
+              <div v-if="detectedDetail" class="obs-geo-modal__location-detail">{{ detectedDetail }}</div>
             </div>
-            <p class="obs-geo-modal__desc">{{ t('observatory.geoLocate.foundDesc') }}</p>
+            <p class="obs-geo-modal__desc">{{ autoLocate ? cameraOnlyCopy : t('observatory.geoLocate.foundDesc') }}</p>
 
             <div class="obs-geo-modal__actions">
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--primary" @click="onConfirm">
-                {{ t('observatory.geoLocate.showNearby') }}
+                {{ autoLocate ? 'Show me' : t('observatory.geoLocate.showNearby') }}
               </button>
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--secondary" @click="step = 'prompt'">
                 {{ t('observatory.geoLocate.wrongPlace') }}
@@ -113,14 +113,16 @@
 
 <script setup lang="ts">
 
-import { ref, computed, nextTick, onUnmounted } from 'vue'
-import { useGeoLocate, type CitySuggestion } from '@/composables/useGeoLocate'
+import { ref, computed, nextTick, onUnmounted, watch } from 'vue'
+import { getBrowserLocation, useGeoLocate, type CitySuggestion } from '@/composables/useGeoLocate'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 
 const { t } = useI18n()
+const cameraOnlyCopy = 'Your browser location is used to center the map.'
 
 const props = defineProps<{
   visible: boolean
+  autoLocate?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -147,6 +149,12 @@ const geoError = ref<string | null>(null)
 const suggestions = ref<CitySuggestion[]>([])
 
 nextTick(() => { cityInput.value?.focus() })
+
+let requestId = 0
+watch(() => props.visible, (visible) => {
+  if (!visible) { requestId++; isLocating.value = false; return }
+  if (props.autoLocate) { step.value = 'prompt'; void onLocate() }
+}, { immediate: true })
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
 onUnmounted(() => { if (searchTimer) clearTimeout(searchTimer) })
@@ -178,6 +186,8 @@ async function onCitySearch() {
 }
 
 function onSelectCity(city: CitySuggestion) {
+  requestId++
+  isLocating.value = false
   const loc = geo.selectCity(city)
   detectedLat.value = loc.lat
   detectedLng.value = loc.lng
@@ -189,23 +199,27 @@ function onSelectCity(city: CitySuggestion) {
 }
 
 async function onLocate() {
+  if (isLocating.value) return
+  const id = ++requestId
   isLocating.value = true
   geoError.value = null
   try {
-    const loc = await geo.locate()
+    // The auto-detected location stays in the device; do not reverse-geocode it.
+    const loc = await (props.autoLocate ? getBrowserLocation() : geo.locate())
+    if (id !== requestId) return
     if (!loc) {
       geoError.value = t('observatory.geoLocate.denied')
       return
     }
     detectedLat.value = loc.lat
     detectedLng.value = loc.lng
-    detectedCity.value = geo.address.value?.city || t('observatory.geoLocate.yourArea')
-    detectedDetail.value = [geo.address.value?.state, geo.address.value?.country].filter(Boolean).join(', ')
+    detectedCity.value = (props.autoLocate ? null : geo.address.value?.city) || t('observatory.geoLocate.yourArea')
+    detectedDetail.value = props.autoLocate ? '' : [geo.address.value?.state, geo.address.value?.country].filter(Boolean).join(', ')
     step.value = 'confirm'
   } catch {
-    geoError.value = t('observatory.geoLocate.failed')
+    if (id === requestId) geoError.value = t('observatory.geoLocate.failed')
   } finally {
-    isLocating.value = false
+    if (id === requestId) isLocating.value = false
   }
 }
 

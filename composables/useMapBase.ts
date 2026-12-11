@@ -6,6 +6,7 @@
  * @deps vue (ref, computed, nextTick, onMounted, onUnmounted, watch, type Ref); @/composables/useMediaQuery (useMediaQuery); @/composables/useI18n (useI18n); @/composables/useFocusTrap (useFocusTrap); @/composables/useMapHexGrid (useMapHexGrid); @/composables/useMapPopup (useSpeciesPopup, useProjectPopup, useCrewPopup, usePreviewCard); @/composables/useMapConnections (useMapConnections); @/composables/useMapMarker (useMapMarker); @/composables/useRareEarthController (useRareEarthController); @/composables/useCulturalLayers (getPopupContent); @/composables/useVulcanCircles (VULCAN_CENTER); @/composables/useSpeciesPanel (useSpeciesPanel); @/composables/useAdaptiveQuality (useAdaptiveQuality); @/lib/project-data (allProjectsData); @/lib/map-utils (openRareEarthOverlayPopup); @/composables/useMapLibre (detectWebGLSupport, getMapStyle); @/lib/constants (HEX_GRID)
  * @connections components/MapView2D.vue, components/MapView3D.vue
  */
+import { getNamedObservatoryPoint } from '@/lib/observatory-points'
 import { ref, shallowRef, computed, nextTick, onMounted, onUnmounted, watch, type Ref } from 'vue'
 import maplibregl from 'maplibre-gl'
 import { useRoute, useRouter } from 'vue-router'
@@ -109,6 +110,8 @@ export interface MapBaseProps {
   rareEarthFilterExpr?: unknown[] | null
   /** Stacked-popup "+N more" action (opens the data table). */
   onPopupShowAll?: () => void
+  /** Do not reflect the camera in the address bar on a location-enabled embed. */
+  privateCamera?: boolean
   flyToTarget?: { lng: number; lat: number; zoom?: number } | null
   // Water basins (nivel 2-6) for zoom-based rendering
   rareEarthBasinsL2?: GeoJSON.FeatureCollection | null
@@ -143,6 +146,15 @@ export function useMapBase(config: MapBaseConfig) {
     const liveValue = new URLSearchParams(window.location.search).get(name)
     if (liveValue !== null) return liveValue
     return new URLSearchParams(document.documentElement.dataset.egInitialMapSearch ?? '').get(name)
+  }
+  function mapCameraMaxZoom(resolution: string) {
+    // Vector sources overzoom above their tile cap; low-quality mode must
+    // still reach the zoom where street POI symbols become visible.
+    if (resolution === 'low') return isVulcanLocationEmbed() ? 16 : 14
+    return resolution === 'medium' ? 17 : 22
+  }
+  function isVulcanLocationEmbed() {
+    return !isGlobe && props.defaultDataset === 'vulcan-observatory' && mapQueryValue('locate') === '1'
   }
   const initialUrlQuery: Record<string, string> = {}
   if (import.meta.client === true) {
@@ -366,6 +378,19 @@ export function useMapBase(config: MapBaseConfig) {
   // mirror, and its initial (immediate) pass runs while this line executes.
   const geoHex = useGeoHexGrid(() => mapRef.value, hexGridPoints, hexGridMode)
 
+  function flyToTargetOnMap(instance: maplibregl.Map, target: { lng: number; lat: number; zoom?: number }) {
+    if (props.privateCamera && !isGlobe && activeDataset.value === 'vulcan-observatory') {
+      const bounds = instance.getMaxBounds()
+      if (bounds && !bounds.contains([target.lng, target.lat])) instance.setMaxBounds(null)
+    }
+    instance.flyTo({
+      center: [target.lng, target.lat],
+      zoom: target.zoom ?? 5,
+      duration: runtime.reducedMotion.value ? 0 : 1500,
+      essential: true,
+    })
+  }
+
   function setMapInstance(next: maplibregl.Map | null) {
     map = next
     mapRef.value = next
@@ -378,12 +403,7 @@ export function useMapBase(config: MapBaseConfig) {
     if (next && pendingFlyToTarget) {
       const target = pendingFlyToTarget
       pendingFlyToTarget = null
-      next.flyTo({
-        center: [target.lng, target.lat],
-        zoom: target.zoom ?? 5,
-        duration: runtime.reducedMotion.value ? 0 : 1500,
-        essential: true,
-      })
+      flyToTargetOnMap(next, target)
     }
   }
 
@@ -394,7 +414,7 @@ export function useMapBase(config: MapBaseConfig) {
     let fallbackZoom = initialCameraState.zoom ?? (isRee ? (isGlobe ? 4.2 : 9.5) : isMobile.value ? (isGlobe ? 1 : 1.2) : (isGlobe ? 1.8 : 2))
     const urlZoom = mapQueryValue('zoom')
     if (initialCameraState.zoom === undefined && urlZoom != null) {
-      const tileMaxZoom = quality.settings.value.tileResolution === 'low' ? 14 : quality.settings.value.tileResolution === 'medium' ? 17 : 22
+      const tileMaxZoom = mapCameraMaxZoom(quality.settings.value.tileResolution)
       fallbackZoom = Math.max(0, Math.min(1, parseFloat(String(urlZoom)) || 0)) * tileMaxZoom
     }
     return {
@@ -422,7 +442,7 @@ export function useMapBase(config: MapBaseConfig) {
   }
 
   function syncMapCameraToUrl() {
-    if (!map || !isMounted || !map.loaded()) return
+    if (!map || !isMounted || !map.loaded() || props.privateCamera) return
     const queryState = serializeMapShareState({
       ...getCurrentMapCamera(),
       showHexGrid: showHexGrid.value,
@@ -877,7 +897,9 @@ export function useMapBase(config: MapBaseConfig) {
       if (MAPTILER_API_KEY) return offlineSatelliteStyle(MAPTILER_API_KEY)
       return getMapStyle('', undefined, baseURL)
     }
-    return getMapStyle(MAPTILER_API_KEY, qs.tileResolution, baseURL, tileStyleDef(tileStyle.styleId.value).maptilerStyle)
+    // The standard satellite hybrid style has no health or amenity labels.
+    const styleId = isVulcanLocationEmbed() ? 'streets' : tileStyle.styleId.value
+    return getMapStyle(MAPTILER_API_KEY, qs.tileResolution, baseURL, tileStyleDef(styleId).maptilerStyle)
   }
 
   function applyProviderStyle(expected?: string) {
@@ -1077,7 +1099,7 @@ export function useMapBase(config: MapBaseConfig) {
       const mapStyle = currentStyle()
       const isMapTilerStyle = typeof mapStyle === 'string' && mapStyle.includes('maptiler.com')
       tileProvider.noteStyleStart()
-      const tileMaxZoom = qs.tileResolution === 'low' ? 14 : qs.tileResolution === 'medium' ? 17 : 22
+      const tileMaxZoom = mapCameraMaxZoom(qs.tileResolution)
 
       // Read zoom param: 0..1 maps linearly to minZoom..maxZoom
       let initialZoom = isRee ? (isGlobe ? 4.2 : 9.5) : isMobile.value ? (isGlobe ? 1.0 : 1.2) : (isGlobe ? 1.8 : 2)
@@ -1118,6 +1140,19 @@ export function useMapBase(config: MapBaseConfig) {
         maxPitch: qs.antialiasing ? 60 : 45,
       } as maplibregl.MapOptions & { antialias?: boolean; pixelRatio?: number; preferCanvas?: boolean; crossSourceCollisions?: boolean; maxPitch?: number })
       setMapInstance(created)
+      if (!isGlobe && isRee) {
+        // Only named point labels trigger a camera jump. Leave polygons,
+        // roads, clusters and normal background clicks to existing handlers.
+        created.on('click', (event) => {
+          if (!props.privateCamera) return
+          const layers = (created.getStyle()?.layers ?? []).filter(layer => layer.type === 'symbol' && layer.layout?.['text-field']).map(layer => layer.id)
+          if (!layers.length) return
+          const target = getNamedObservatoryPoint(created.queryRenderedFeatures(event.point, { layers }))
+          if (!target) return
+          const [lng, lat] = target
+          flyToTargetOnMap(created, { lng, lat, zoom: Math.min(created.getMaxZoom(), Math.max(created.getZoom(), 15)) })
+        })
+      }
       created.on('moveend', () => {
         publishMapBounds()
         syncMapCameraToUrl()
@@ -1463,14 +1498,7 @@ export function useMapBase(config: MapBaseConfig) {
       pendingFlyToTarget = target
       return
     }
-    map.flyTo({
-      center: [target.lng, target.lat],
-      zoom: target.zoom ?? 5,
-      // Same reduced-motion respect as navigateToLocation — the observatory
-      // sidebar/search jumps previously always animated 1.5s.
-      duration: runtime.reducedMotion.value ? 0 : 1500,
-      essential: true,
-    })
+    flyToTargetOnMap(map, target)
   })
 
   watch([showSpeciesOverlay, showProjectOverlay, showCrewOverlay], ([speciesOpen, projectOpen, crewOpen]) => {

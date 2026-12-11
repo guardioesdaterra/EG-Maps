@@ -1144,8 +1144,8 @@ export function useMapBase(config: MapBaseConfig) {
         // Only named point labels trigger a camera jump. Leave polygons,
         // roads, clusters and normal background clicks to existing handlers.
         created.on('click', (event) => {
-          if (!props.privateCamera || !created.isStyleLoaded()) return
-          const layers = created.getStyle().layers.filter(layer => layer.type === 'symbol' && layer.layout?.['text-field']).map(layer => layer.id)
+          if (!props.privateCamera) return
+          const layers = (created.getStyle()?.layers ?? []).filter(layer => layer.type === 'symbol' && layer.layout?.['text-field']).map(layer => layer.id)
           if (!layers.length) return
           const target = getNamedObservatoryPoint(created.queryRenderedFeatures(event.point, { layers }))
           if (!target) return

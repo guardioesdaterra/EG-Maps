@@ -14960,9 +14960,9 @@
         "source": "mapa_cultura",
         "source_id": "90692",
         "single_url": "https://mapa.cultura.gov.br/agente/90692/",
-        "photo": "photos/mapa_cultura-90692.png",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/90692/blob.png",
-        "photo_credit": "Mapa Cultura BR (perfil público)",
+        "photo": null,
+        "photo_source_url": null,
+        "photo_credit": null,
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
       },

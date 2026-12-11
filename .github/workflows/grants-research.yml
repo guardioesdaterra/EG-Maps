@@ -11,6 +11,11 @@
 # print mode. `opencode run "<message>"` is already non-interactive (unless
 # -i/--interactive is passed), so no extra flag is needed for CI.
 #
+# api-anything is pinned at exactly 0.7.0: the learned site ops committed
+# under scripts/api-anything-sites/ were captured and tested with that
+# version, and the scout step uses the CLI to probe candidate sources for
+# real JSON APIs instead of scraping HTML.
+#
 # Requirements:
 #   • None — opencode's default model is free, so no provider API key is
 #     needed. (If the default model ever changes to one requiring a key,
@@ -67,6 +72,11 @@ jobs:
           opencode --version
           opencode models 2>/dev/null | head -20 || true
 
+      - name: 🧰 Install api-anything (pinned 0.7.0)
+        run: |
+          npm install -g api-anything@0.7.0
+          npm ls -g api-anything
+
       - name: 🔭 Research new sources + open grants (default model)
         id: scout
         run: |
@@ -90,6 +100,7 @@ jobs:
           2. Web-research NEW grant sources worldwide that are NOT yet covered, prioritizing funders with live open calls or rolling windows relevant to the mission above.
           3. Find specific currently-open grants (deadline in the future, or rolling with 2026 activity): title, funder, deadline, amount, eligibility, URL.
           4. Verify EVERY URL by fetching it (WebFetch). Never guess or invent URLs — drop anything unverifiable.
+          5. For promising sources, check whether the site has a real JSON API: the api-anything 0.7.0 CLI is installed (learned ops for existing sources live in scripts/api-anything-sites/), so prefer an API recipe over HTML scraping when one exists.
 
           OUTPUT — print a markdown report to stdout with exactly these sections:
           ## Summary (counts: new sources, open grants, per region)

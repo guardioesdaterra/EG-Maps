@@ -3112,49 +3112,70 @@ async def fetch_capta(session):
 
 
 async def fetch_prosas(session):
-    """Prosas.com.br — largest Brazilian CSO grants aggregator."""
+    """Prosas.com.br — largest Brazilian CSO grants aggregator.
+
+    Reads the public JSON API the Prosas SPA itself uses instead of scraping
+    the listing HTML: an anonymous client_credentials token (scope public)
+    authorizes the open-editais index, and each edital's detail endpoint
+    enriches the row with the full description and the total amount, which
+    keeps the signal gate fed with real deadline+amount evidence."""
     grants = []
     SOURCE = "prosas.com.br"
-    urls = [
-        "https://prosas.com.br/editais",
-        "https://prosas.com.br/editais?abertos=1",
-        "https://prosas.com.br/",
-    ]
-    for url in urls:
-        html = await fetch(session, url, use_cache=False)
-        if not html: continue
-        soup = BeautifulSoup(html, "lxml")
-        found = 0
-        for selector in ["[class*='edital']", "[class*='card']", "article", "[class*='oportunidade']", "[class*='chamada']", "[class*='item']"]:
-            for card in soup.select(selector):
-                a = card.find("a", href=True)
-                t = card.find(["h2","h3","h4","h5"])
-                if not t: continue
-                title = t.get_text(strip=True)
-                if len(title) < 10: continue
-                # Relevance filter
-                if not is_scrape_hit(title, text):
-                    continue
-                link = urljoin("https://prosas.com.br", a["href"]) if a else ""
-                text = card.get_text(" ")
-                # Detect open/closed from card text and URL
-                card_lower = text.lower()
-                url_has_abertos = "abertos=1" in url
-                status = detect_status_from_text(text)
-                if not status:
-                    if url_has_abertos:
-                        status = "open"
-                    else:
-                        status = "open"  # Default when no signal
-                grants.append(make_grant(title=title, source_name=SOURCE, url=link,
-                    description=text[:MAX_DESCRIPTION_LEN], country="BR", language="pt",
-                    deadline=extract_deadline(text), amount_max=extract_amount(text),
-                    status=status))
-                found += 1
-            if found: break
-        if found: break
-    console.print(f"  [cyan]prosas.com.br[/] → {len(grants)} ({sum(1 for g in grants if g['status']=='open')} open)")
-    return grants
+    CLIENT_ID = "lsf6jeu7-Wk04P2iSYMdcMhPZUNZqabK8CG6mAfRQ6M"
+    tok = await fetch_json(session, "https://prosas.com.br/auth/oauth2/token",
+        method="POST", json_body={"grant_type": "client_credentials",
+        "client_id": CLIENT_ID, "scope": "public"}, use_cache=False)
+    if not tok or "access_token" not in tok:
+        console.print("  [red]prosas: token failed[/]"); return grants
+    bearer = tok["access_token"]
+    page = 1
+    while True:
+        url = ("https://prosas.com.br/selecao/api/v2/third_party/oportunidades/"
+               f"inscricoes_abertas?include=incentivador&page%5Bpage%5D={page}&page%5Bsize%5D=20")
+        text = await fetch(session, url, use_cache=False,
+            extra_headers={"Accept": "application/vnd.api+json",
+                           "Authorization": f"Bearer {bearer}"})
+        if not text: break
+        try: d = json.loads(text)
+        except ValueError: break
+        inc = {i["id"]: i for i in d.get("included", [])}
+        for it in d.get("data", []):
+            a = it.get("attributes", {})
+            rel = (it.get("relationships") or {}).get("incentivador", {}).get("data") or {}
+            funder = inc.get(rel.get("id"), {}).get("attributes", {}).get("nome_fantasia")
+            title = a.get("nome", "")
+            if len(title) < 10: continue
+            if not is_scrape_hit(title, funder or a.get("nome_empresa") or ""): continue
+            grants.append((str(it.get("id")), make_grant(title=title, source_name=SOURCE,
+                url=f"https://prosas.com.br/editais/{a.get('id')}",
+                description=(funder or a.get("nome_empresa") or "")[:MAX_DESCRIPTION_LEN],
+                country="BR", language="pt",
+                deadline=(a.get("encerramento_das_inscricoes") or "")[:10] or None,
+                status="open", funder=funder)))
+        try: last = int(d.get("links", {}).get("last", page))
+        except (TypeError, ValueError): last = page
+        if page >= last: break
+        page += 1
+    enriched = []
+    for oid, g in grants:
+        text = await fetch(session,
+            f"https://prosas.com.br/selecao/api/v2/third_party/oportunidades/{oid}",
+            use_cache=True, extra_headers={"Accept": "application/vnd.api+json",
+                                           "Authorization": f"Bearer {bearer}"})
+        if text:
+            try: det = json.loads(text).get("data", {}).get("attributes", {})
+            except ValueError: det = {}
+            desc = clean_html(det.get("descricao") or "")
+            if desc:
+                g["description"] = f"{g['description']} — {desc}"[:MAX_DESCRIPTION_LEN]
+            val = det.get("valor_total_disponivel") or det.get("valor_limite")
+            if val:
+                try: g["amount_max"] = f"R$ {float(val):,.0f}".replace(",", ".")
+                except (TypeError, ValueError): pass
+                g["currency"] = det.get("tipo_moeda") or "BRL"
+        enriched.append(g)
+    console.print(f"  [cyan]prosas.com.br[/] -> {len(enriched)}")
+    return enriched
 
 
 async def fetch_casa(session):

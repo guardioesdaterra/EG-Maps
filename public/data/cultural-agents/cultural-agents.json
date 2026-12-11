@@ -14960,9 +14960,9 @@
         "source": "mapa_cultura",
         "source_id": "90692",
         "single_url": "https://mapa.cultura.gov.br/agente/90692/",
-        "photo": "photos/mapa_cultura-90692.png",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/90692/blob.png",
-        "photo_credit": "Mapa Cultura BR (perfil público)",
+        "photo": null,
+        "photo_source_url": null,
+        "photo_credit": null,
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
       },
@@ -46435,6 +46435,52 @@
         "coordinates": [
           -46.5547861,
           -23.1177393
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Erica Andrade",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "392223",
+        "single_url": "https://rede.florestaativista.org/agente/392223/",
+        "photo": "photos/floresta_ativista-392223.jpg",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/392223/inbound5391908023689008068.jpg",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -47.6669579,
+          -22.7316334
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "RUBENS DE AVILLA CORREA",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "392295",
+        "single_url": "https://rede.florestaativista.org/agente/392295/",
+        "photo": "photos/floresta_ativista-392295.jpg",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/392295/101268.jpg",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -47.631081,
+          -22.7217638
         ]
       }
     },

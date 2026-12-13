@@ -36006,7 +36006,7 @@
         "source_id": "1004932",
         "single_url": "https://mapa.cultura.gov.br/agente/1004932/",
         "photo": "photos/mapa_cultura-1004932.jpg",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/1004932/5dae1f576a1a65eb5b4e00192b97a2cf.jpg",
+        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/1004932/8f84b7409b63e1c26f7c110acb603d7a.jpg",
         "photo_credit": "Mapa Cultura BR (perfil público)",
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
@@ -42745,7 +42745,7 @@
         "source_id": "23671081",
         "single_url": "https://mapa.cultura.gov.br/agente/23671081/",
         "photo": "photos/mapa_cultura-23671081.jpg",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/23671081/b2f520b42ecdb5a417e7901d28df511f.jpg",
+        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/23671081/65a8afba54f3922a3e2a71c0c1b41dfc.jpg",
         "photo_credit": "Mapa Cultura BR (perfil público)",
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
@@ -46412,6 +46412,29 @@
         "coordinates": [
           -46.641053,
           -21.7862264
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Maria Silvia Ferreira Alves de Oliveira",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "390446",
+        "single_url": "https://rede.florestaativista.org/agente/390446/",
+        "photo": "photos/floresta_ativista-390446.png",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/390446/75c38f1c-a5fc-45c9-bd2a-df15dba135a3.png",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -46.8428124,
+          -22.4294032
         ]
       }
     },

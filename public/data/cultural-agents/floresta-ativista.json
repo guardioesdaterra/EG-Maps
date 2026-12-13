@@ -2143,6 +2143,29 @@
     {
       "type": "Feature",
       "properties": {
+        "name": "Maria Silvia Ferreira Alves de Oliveira",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "390446",
+        "single_url": "https://rede.florestaativista.org/agente/390446/",
+        "photo": "photos/floresta_ativista-390446.png",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/390446/75c38f1c-a5fc-45c9-bd2a-df15dba135a3.png",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -46.8428124,
+          -22.4294032
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "name": "Cíntia Zaca",
         "type": "cultural",
         "subtype": "rural",

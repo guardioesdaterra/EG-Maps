@@ -32601,8 +32601,8 @@
         "source": "mapa_cultura",
         "source_id": "287326",
         "single_url": "https://mapa.cultura.gov.br/agente/287326/",
-        "photo": "photos/mapa_cultura-287326.png",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/287326/blob.png",
+        "photo": "photos/mapa_cultura-287326.jpg",
+        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/287326/42a43f36e91cbae0da1ce31cee454489.jpg",
         "photo_credit": "Mapa Cultura BR (perfil público)",
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
@@ -42745,7 +42745,7 @@
         "source_id": "23671081",
         "single_url": "https://mapa.cultura.gov.br/agente/23671081/",
         "photo": "photos/mapa_cultura-23671081.jpg",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/23671081/84834a9ee86f24e5dc861cc901c8cf6e.jpg",
+        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/23671081/df48837eb372ecf109e6e498a35ddd42.jpg",
         "photo_credit": "Mapa Cultura BR (perfil público)",
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
@@ -46504,6 +46504,29 @@
         "coordinates": [
           -47.631081,
           -22.7217638
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "VELHAS VIRGENS",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "394368",
+        "single_url": "https://rede.florestaativista.org/agente/394368/",
+        "photo": "photos/floresta_ativista-394368.png",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/394368/vv-classicos-preta.png",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -46.8944301,
+          -23.191549
         ]
       }
     },

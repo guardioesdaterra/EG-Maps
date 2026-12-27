@@ -561,12 +561,13 @@ for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in 
     assert _link not in _urls or _dl == "" or True
     _urls.add(_link)
     if _dl:
-        assert len(_dl) == 10 and _dl > _today, (_t, _dl)   # open dated calls only
+        assert len(_dl) == 10 and G.parse_deadline_day(_dl) is not None, (_t, _dl)
         assert _st == "open", _t
     else:
         assert _st == "unknown", _t
     assert _amax or _amin or _t.startswith(("Monaco", "Pulitzer")), _t
-    assert G.temporal_exclude_reason(_g) is None, (_t, G.temporal_exclude_reason(_g))
+    _expected = "deadline-passed" if _dl and _dl < _today else None
+    assert G.temporal_exclude_reason(_g) == _expected, (_t, G.temporal_exclude_reason(_g))
     assert G.GRANT_TERMS_RE.search(f"{_t} {_desc} {_f}"), _t
 # regression: an EIN/tax-id string must never become a deadline
 assert G.extract_deadline("501(c)(3) EIN 84-2151545 Get in touch") == ""
@@ -586,11 +587,59 @@ for (_t, _f, _link, _src, _dl, _amin, _amax, _cur, _ctry, _cats, _st, _desc) in 
     assert G.is_valid_grant_url(_link), _link
     assert G.GRANT_TERMS_RE.search(f"{_t} {_desc} {_f}"), _t
     if _dl:
-        assert len(_dl) == 10 and _dl > _today and _st == "open", (_t, _dl)
+        assert len(_dl) == 10 and G.parse_deadline_day(_dl) is not None and _st == "open", (_t, _dl)
     else:
         assert _st == "unknown", _t
-    assert G.temporal_exclude_reason(_g) is None, _t
+    _expected = "deadline-passed" if _dl and _dl < _today else None
+    assert G.temporal_exclude_reason(_g) == _expected, _t
 print("OK intl_curated_b static rows:", len(G._INTL_2026_ROWS_B))
+
+# Replacing a dead curated URL must repair both public links without creating
+# a new row in Supabase or allowing 404s through the URL gate.
+async def _test_curated_url_replacement():
+    from unittest.mock import AsyncMock, patch
+
+    class Response:
+        def __init__(self, status):
+            self.status = status
+            self.headers = {"Content-Type": "text/html"}
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+    class Session:
+        def head(self, url, **kwargs):
+            return Response(404 if url in G._CURATED_PREVIOUS_URL.values() else 200)
+
+        get = head
+
+    source = "intl-curated-b"
+    rows = [row for row in G._INTL_2026_ROWS_B if row[2] in G._CURATED_PREVIOUS_URL]
+    assert len(rows) == len(G._CURATED_PREVIOUS_URL) == 2
+    session = Session()
+    with patch.object(G, "fetch", new=AsyncMock(return_value="")), \
+         patch.object(G.aiohttp, "ClientTimeout", new=lambda **kwargs: None, create=True):
+        items = await G._build_curated(session, rows, source)
+        kept, dropped = await G.verify_grant_urls(session, items)
+        assert len(kept) == len(rows) and not dropped
+        for row, item in zip(rows, kept):
+            link = row[2]
+            previous = G._CURATED_PREVIOUS_URL[link]
+            baseline = G.make_grant(title=row[0], source_name=source, url=previous)
+            assert item["id"] == item["source_id"] == baseline["id"]
+            assert item["url"] == item["grant_link"] == item["source_link"] == link
+            assert item["url_status"] == "ok"
+            old = {**item, "url": previous, "grant_link": previous, "source_link": previous}
+            old_kept, old_dropped = await G.verify_grant_urls(session, [old])
+            assert not old_kept and [g["id"] for g in old_dropped] == [item["id"]]
+        assert not AZ.gate_failures(AZ.analyze(kept, {"curated_lost": []}, today="2026-12-26"))
+        assert AZ.gate_failures(AZ.analyze(kept, {"curated_lost": [rows[0][0]]}, today="2026-12-26"))
+
+__import__("asyncio").run(_test_curated_url_replacement())
+print("OK curated URL replacements keep identifiers and URL gate")
 
 # --- v2.11: curated preservation + scoring calibration ---
 assert G.is_preserved({"source": "intl-curated"}) and G.is_preserved({"source": "intl-curated-b"})

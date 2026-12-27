@@ -8,6 +8,18 @@ permissions:
   contents: read
 
 jobs:
+  grants:
+    name: Grants gates (offline)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check grants producer and validation rules
+        run: python scripts/grants_gates_test.py
+
   quality:
     name: PR quality checks
     runs-on: ubuntu-latest

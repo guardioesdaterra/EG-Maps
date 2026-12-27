@@ -1755,6 +1755,10 @@ def infer_funder(title: str, description: str = "",
     return ""
 
 
+def grant_identity(source_name, url):
+    return hashlib.md5(f"{source_name}::{url}".encode()).hexdigest()[:12]
+
+
 def make_grant(title, source_name, url, description="", funder="",
                deadline="", amount_max="", amount_min="", currency="",
                country="", region="", categories=None, language="en",
@@ -1778,7 +1782,7 @@ def make_grant(title, source_name, url, description="", funder="",
         grant_link = ""
     primary_url = grant_link or source_link
     url = primary_url  # primary action URL, used below for uid/hash/quality
-    uid = hashlib.md5(f"{source_name}::{url}".encode()).hexdigest()[:12]
+    uid = grant_identity(source_name, url)
     # v2.2: fill funder + currency when the scraper didn't provide them.
     # Explicit values always win; inference only fills blanks.
     if not (funder or "").strip():
@@ -5166,7 +5170,7 @@ _INTL_2026_ROWS_B = [
   "Free, year-round Talent Platform that is now the only route into the Echoing Green Fellowship for leaders solving major social and environmental problems worldwide. Submit by 31 Mar 2027 for the first intake window (April 2027), later windows quarterly. Fellowship amount was not stated on the page."),
  ("FutureFoodS Third Joint Call 2027 — Sustainable Food Systems Research (about €39 million)",
   "FutureFoodS partnership (Horizon Europe co-funded)",
-  "https://transition-pathways.europa.eu/agri-food/funding-calls/futurefoods-announces-third-joint-call-sustainable-food-systems", "",
+  "https://www.futurefoodspartnership.eu/new-page-2", "",
   "2027-01-13", "", "", "EUR", "EU", ["food systems", "research", "innovation", "sustainability"], "open",
   "Third joint transnational call for proposals (research grant funding) on sustainable food systems: trusted food value chains, consumer agency and innovative processing for climate and sustainability goals. Indicative budget about EUR 39 million for research institutes, enterprises and public bodies. Pre-proposals due 13 Jan 2027, 13:00 CET; full proposals 30 Jun 2027. Per-project size not stated."),
  ("The Amplifier 26/27 — Mentorship and Catalytic Funding from S$100,000 for Impact Companies in Asia",
@@ -5232,11 +5236,20 @@ _INTL_2026_ROWS_B = [
   "Save Our Seas Foundation Small Grants support marine conservation, research and education projects worldwide. Applications are currently closed and reopen mid-May 2027; Keystone Grants reopen mid-March 2028. Applications via the SOSF grant portal."),
  ("FAU-LAC Apoyos de Respuesta Rapida - Women, Trans and Intersex Defenders (Latin America and Caribbean)",
   "Fondo de Accion Urgente para America Latina y el Caribe (FAU-LAC)",
-  "https://es.faulac.org/26-apoyos/", "",
+  "https://es.faulac.org/apoyos/", "",
   "", "", "", "USD", "LATAM",
   ["women human rights defenders", "rapid response", "land and territory", "latin america"], "unknown",
-  "FAU-LAC rapid-response grants (Apoyos de Respuesta Rapida) are open 365 days a year through the SIGUEME online system for organizations, movements and collectives of women, trans and intersex defenders in Latin America and the Caribbean, including defenders of land and territory."),
+  "FAU-LAC rapid-response grants (Apoyos de Respuesta Rápida) take rolling applications 24/7 through SÍGUEME for women- or gender-diverse-led organizations, movements and collectives in Latin America and the Caribbean. The standard cap is USD 8,000; up to USD 10,000 when the proposal includes collective care."),
 ]
+
+
+# Preserve the existing Supabase natural key when only a curated notice's
+# address moved. The old URL is used for identity only, never as a link.
+_CURATED_PREVIOUS_URL = {
+    "https://www.futurefoodspartnership.eu/new-page-2":
+        "https://transition-pathways.europa.eu/agri-food/funding-calls/futurefoods-announces-third-joint-call-sustainable-food-systems",
+    "https://es.faulac.org/apoyos/": "https://es.faulac.org/26-apoyos/",
+}
 
 
 async def _build_curated(session, rows, source_name):
@@ -5253,12 +5266,16 @@ async def _build_curated(session, rows, source_name):
             elif live_dl and dl and live_dl != dl:
                 logging.warning(f"{source_name}: {title[:50]} deadline "
                                 f"static={dl} live={live_dl}")
-        grants.append(make_grant(
+        record = make_grant(
             title=title, source_name=source_name, url=link,
             description=desc, funder=funder, deadline=dl,
             amount_min=amin, amount_max=amax, currency=cur,
             country=country, language="en", status=status,
-            categories=cats, grant_link=link, source_link=src or link))
+            categories=cats, grant_link=link, source_link=src or link)
+        previous_url = _CURATED_PREVIOUS_URL.get(link)
+        if previous_url:
+            record["id"] = record["source_id"] = grant_identity(source_name, previous_url)
+        grants.append(record)
     return grants
 
 

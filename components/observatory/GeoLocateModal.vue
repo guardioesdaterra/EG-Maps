@@ -94,7 +94,7 @@
 
             <div class="obs-geo-modal__actions">
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--primary" @click="onConfirm">
-                {{ autoLocate ? 'Show me' : t('observatory.geoLocate.showNearby') }}
+                {{ autoLocate ? t('observatory.geoLocate.cameraShow') : t('observatory.geoLocate.showNearby') }}
               </button>
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--secondary" @click="step = 'prompt'">
                 {{ t('observatory.geoLocate.wrongPlace') }}
@@ -118,7 +118,7 @@ import { getBrowserLocation, useGeoLocate, type CitySuggestion } from '@/composa
 import { useFocusTrap } from '@/composables/useFocusTrap'
 
 const { t } = useI18n()
-const cameraOnlyCopy = 'Your browser location is used to center the map.'
+const cameraOnlyCopy = computed(() => t('observatory.geoLocate.cameraOnly'))
 
 const props = defineProps<{
   visible: boolean

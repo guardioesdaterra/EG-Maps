@@ -537,7 +537,9 @@
       "foundDesc": "맞나요? 이 위치 근처의 광업 권리를 표시합니다.",
       "showNearby": "근처 광업 권리를 표시",
       "wrongPlace": "위치가 잘못되었습니다",
-      "skip": "건너뛰기"
+      "skip": "건너뛰기",
+      "cameraOnly": "브라우저 위치는 지도를 가운데로 맞추는 데 사용됩니다.",
+      "cameraShow": "표시"
     },
     "search": "기업, 물질, 주 검색...",
     "legend": {

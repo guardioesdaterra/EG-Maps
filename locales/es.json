@@ -719,7 +719,9 @@
       "foundDesc": "¿Es correcto? Mostraremos las concesiones mineras cercanas a esta ubicación.",
       "showNearby": "Mostrar concesiones cercanas",
       "wrongPlace": "Lugar incorrecto",
-      "skip": "Omitir por ahora"
+      "skip": "Omitir por ahora",
+      "cameraOnly": "La ubicación de tu navegador se usa para centrar el mapa.",
+      "cameraShow": "Mostrar"
     },
     "sync": {
       "lastSync": "Última sincronización ANM",

@@ -583,7 +583,9 @@
       "foundDesc": "Est-ce correct ? Nous afficherons les concessions minières proches de cette position.",
       "showNearby": "Voir les concessions à proximité",
       "wrongPlace": "Endroit incorrect",
-      "skip": "Passer pour l'instant"
+      "skip": "Passer pour l'instant",
+      "cameraOnly": "La position de votre navigateur sert à centrer la carte.",
+      "cameraShow": "Afficher"
     },
     "yearSlider": {
       "title": "Année de dépôt",

@@ -630,7 +630,9 @@
       "foundDesc": "正しいですか？この位置近くの鉱業権を表示します。",
       "showNearby": "付近の鉱業権を表示",
       "wrongPlace": "場所が違います",
-      "skip": "スキップ"
+      "skip": "スキップ",
+      "cameraOnly": "ブラウザの位置情報は地図の中心表示に使用されます。",
+      "cameraShow": "表示する"
     },
     "sync": {
       "lastSync": "最終ANM同期",

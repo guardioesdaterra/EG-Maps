@@ -677,7 +677,9 @@
       "foundDesc": "Is this correct? We'll show mining claims near this location.",
       "showNearby": "Show claims nearby",
       "wrongPlace": "Wrong place",
-      "skip": "Skip for now"
+      "skip": "Skip for now",
+      "cameraOnly": "Your browser location is used to center the map.",
+      "cameraShow": "Show me"
     },
     "search": "Search enterprise, substance, UF...",
     "legend": {

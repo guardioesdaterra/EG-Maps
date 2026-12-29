@@ -635,6 +635,15 @@ async function main() {
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
+  // vulcan_observatory vive no projeto dedicado do Vulcan (ljhlimqjhfmaooivsjvl). Enquanto
+  // VULCAN_SUPABASE_URL/VULCAN_SUPABASE_SERVICE_ROLE_KEY nao existirem, cai no cliente atual,
+  // que e o mesmo banco de hoje: comportamento identico ao de antes.
+  const vulcanUrl = process.env.VULCAN_SUPABASE_URL || supabaseUrl;
+  const vulcanKey = process.env.VULCAN_SUPABASE_SERVICE_ROLE_KEY || serviceRoleKey;
+  const vulcan = (vulcanUrl === supabaseUrl && vulcanKey === serviceRoleKey)
+    ? supabase
+    : createClient(vulcanUrl, vulcanKey, { auth: { persistSession: false } });
+
   try {
     if (mode === "close-expired") {
       await closeExpired(supabase, { dryRun });
@@ -649,7 +658,9 @@ async function main() {
     } else {
       const path = filePath || findLatest("cultural_agents_export_");
       if (!path) { console.error("No cultural agents export file found"); process.exit(1); }
-      await syncAgents(supabase, path);
+      // vulcan_observatory: vai para o projeto do Vulcan quando as VULCAN_* estiverem setadas.
+      console.warn(`Cultural agents -> ${new URL(vulcanUrl).host}`);
+      await syncAgents(vulcan, path);
     }
   } catch (err) {
     console.error("Fatal error:", err instanceof Error ? err.message : String(err));

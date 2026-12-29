@@ -208,7 +208,9 @@ async function onLocate() {
     const loc = await (props.autoLocate ? getBrowserLocation() : geo.locate())
     if (id !== requestId) return
     if (!loc) {
-      geoError.value = t('observatory.geoLocate.denied')
+      // Com autoLocate o pedido parte do proprio app, nao do usuario: um "negado"
+      // aqui nao e resposta a nenhuma acao dele, entao nao vira erro na tela.
+      if (!props.autoLocate) geoError.value = t('observatory.geoLocate.denied')
       return
     }
     detectedLat.value = loc.lat
@@ -217,7 +219,7 @@ async function onLocate() {
     detectedDetail.value = props.autoLocate ? '' : [geo.address.value?.state, geo.address.value?.country].filter(Boolean).join(', ')
     step.value = 'confirm'
   } catch {
-    if (id === requestId) geoError.value = t('observatory.geoLocate.failed')
+    if (id === requestId && !props.autoLocate) geoError.value = t('observatory.geoLocate.failed')
   } finally {
     if (id === requestId) isLocating.value = false
   }

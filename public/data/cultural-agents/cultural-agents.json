@@ -34350,7 +34350,7 @@
         "source_id": "307581",
         "single_url": "https://mapa.cultura.gov.br/agente/307581/",
         "photo": "photos/mapa_cultura-307581.jpg",
-        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/307581/b3c802370a722eb7cf3d4688fffe6f2e.jpg",
+        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/307581/0d802b9932bd18844e1260c137e637fa.jpg",
         "photo_credit": "Mapa Cultura BR (perfil público)",
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
@@ -46550,6 +46550,29 @@
         "coordinates": [
           -47.1972086,
           -22.6437398
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ronaldo Donato da Silva Dias",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "399866",
+        "single_url": "https://rede.florestaativista.org/agente/399866/",
+        "photo": "photos/floresta_ativista-399866.png",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/399866/disco-ioruba-capa-verso-disco.png",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -45.2518903,
+          -21.691654
         ]
       }
     },

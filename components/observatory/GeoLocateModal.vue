@@ -94,7 +94,7 @@
 
             <div class="obs-geo-modal__actions">
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--primary" @click="onConfirm">
-                {{ autoLocate ? 'Show me' : t('observatory.geoLocate.showNearby') }}
+                {{ autoLocate ? t('observatory.geoLocate.cameraShow') : t('observatory.geoLocate.showNearby') }}
               </button>
               <button type="button" class="obs-geo-modal__btn obs-geo-modal__btn--secondary" @click="step = 'prompt'">
                 {{ t('observatory.geoLocate.wrongPlace') }}
@@ -118,7 +118,7 @@ import { getBrowserLocation, useGeoLocate, type CitySuggestion } from '@/composa
 import { useFocusTrap } from '@/composables/useFocusTrap'
 
 const { t } = useI18n()
-const cameraOnlyCopy = 'Your browser location is used to center the map.'
+const cameraOnlyCopy = computed(() => t('observatory.geoLocate.cameraOnly'))
 
 const props = defineProps<{
   visible: boolean
@@ -208,7 +208,9 @@ async function onLocate() {
     const loc = await (props.autoLocate ? getBrowserLocation() : geo.locate())
     if (id !== requestId) return
     if (!loc) {
-      geoError.value = t('observatory.geoLocate.denied')
+      // Com autoLocate o pedido parte do proprio app, nao do usuario: um "negado"
+      // aqui nao e resposta a nenhuma acao dele, entao nao vira erro na tela.
+      if (!props.autoLocate) geoError.value = t('observatory.geoLocate.denied')
       return
     }
     detectedLat.value = loc.lat
@@ -217,7 +219,7 @@ async function onLocate() {
     detectedDetail.value = props.autoLocate ? '' : [geo.address.value?.state, geo.address.value?.country].filter(Boolean).join(', ')
     step.value = 'confirm'
   } catch {
-    if (id === requestId) geoError.value = t('observatory.geoLocate.failed')
+    if (id === requestId && !props.autoLocate) geoError.value = t('observatory.geoLocate.failed')
   } finally {
     if (id === requestId) isLocating.value = false
   }

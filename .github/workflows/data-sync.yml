@@ -329,6 +329,10 @@ jobs:
           SYNC_CULTURE_RESULT: ${{ needs.sync-culture.result }}
           SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # vulcan_observatory mora no projeto dedicado do Vulcan. Sem estes secrets o script
+          # cai no SUPABASE_URL acima (banco de hoje), sem mudar nada.
+          VULCAN_SUPABASE_URL: ${{ secrets.VULCAN_SUPABASE_URL }}
+          VULCAN_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.VULCAN_SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: 📝 Summary
         if: always()

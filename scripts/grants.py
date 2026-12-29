@@ -5176,12 +5176,11 @@ _INTL_2026_ROWS_B = [
   "Third edition call for applications in climate-adaptive water systems and two other tracks. Up to nine companies get a 12-month mentorship programme, and qualifying mentees receive catalytic funding starting from SGD 100,000 each. The closing date was not stated on the press release."),
 # Curated international calls verified 4 Dec 2026 on the funder's own page;
 # each checked against public.grants (SELECT-only) and the repo sources to be genuinely new.
- ("Conservation, Food & Health Foundation Grants - Conservation, Food and Health Projects in the Global South",
-  "Conservation, Food & Health Foundation",
-  "https://cfhfoundation.grantsmanagement08.com/?page_id=6", "",
-  "2026-12-22", "", "", "USD", "GLOBAL",
-  ["conservation", "food security", "health", "global south"], "open",
-  "Concept applications are open for the current Conservation, Food & Health Foundation cycle (window 15 Oct to 22 Dec 2026). Two-phase grant program funding conservation, food and health projects in low- and middle-income countries."),
+ ("IDEA WILD Equipment Grants for Conservation Field Work (all countries)",
+  "IDEA WILD", "https://www.ideawild.org/apply/", "",
+  "", "", "", "USD", "GLOBAL",
+  ["conservation", "field equipment", "biodiversity", "research"], "unknown",
+  "IDEA WILD accepts applications on a rolling basis, with no deadline, from conservationists in any country for equipment that supports field work: binoculars, camera traps, GPS units, sound recorders, nets and measuring gear. The funder page checked on 29 Dec 2026 states it is currently accepting applications from all countries; equipment is supplied through partner suppliers rather than as a cash grant."),
  ("Urgent Action Fund-Africa - Rapid Response Grants for Women Human Rights Defenders",
   "Urgent Action Fund-Africa",
   "https://www.uaf-africa.org/apply-for-a-grant/", "",

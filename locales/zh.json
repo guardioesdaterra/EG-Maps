@@ -583,7 +583,9 @@
       "foundDesc": "正确吗？我们将显示此位置附近的采矿权。",
       "showNearby": "显示附近的采矿权",
       "wrongPlace": "位置不正确",
-      "skip": "暂时跳过"
+      "skip": "暂时跳过",
+      "cameraOnly": "浏览器定位用于将地图居中。",
+      "cameraShow": "显示"
     },
     "yearSlider": {
       "title": "申请年份",

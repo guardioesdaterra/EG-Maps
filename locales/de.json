@@ -537,7 +537,9 @@
       "foundDesc": "Ist das korrekt? Wir zeigen Bergbaukonzessionen in der Nähe dieses Standorts.",
       "showNearby": "Konzessionen in der Nähe anzeigen",
       "wrongPlace": "Falscher Ort",
-      "skip": "Überspringen"
+      "skip": "Überspringen",
+      "cameraOnly": "Der Standort deines Browsers wird verwendet, um die Karte zu zentrieren.",
+      "cameraShow": "Anzeigen"
     },
     "yearSlider": {
       "title": "Antragsjahr",

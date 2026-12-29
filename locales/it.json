@@ -537,7 +537,9 @@
       "foundDesc": "È corretto? Mostreremo le concessioni minerarie vicine a questa posizione.",
       "showNearby": "Mostra concessioni vicine",
       "wrongPlace": "Luogo sbagliato",
-      "skip": "Salta per ora"
+      "skip": "Salta per ora",
+      "cameraOnly": "La posizione del browser viene usata per centrare la mappa.",
+      "cameraShow": "Mostra"
     },
     "search": "Cerca impresa, sostanza, stato...",
     "legend": {

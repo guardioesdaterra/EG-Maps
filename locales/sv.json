@@ -537,7 +537,9 @@
       "foundDesc": "Är det korrekt? Vi visar gruvkoncessioner nära denna plats.",
       "showNearby": "Visa närliggande koncessioner",
       "wrongPlace": "Fel plats",
-      "skip": "Hoppa över"
+      "skip": "Hoppa över",
+      "cameraOnly": "Webbläsarens plats används för att centrera kartan.",
+      "cameraShow": "Visa"
     },
     "search": "Sök företag, substans, delstat...",
     "legend": {

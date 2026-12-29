@@ -537,7 +537,9 @@
       "foundDesc": "Czy to poprawne? Pokażemy koncesje górnicze w pobliżu tej lokalizacji.",
       "showNearby": "Pokaż pobliskie koncesje",
       "wrongPlace": "Błędne miejsce",
-      "skip": "Pomiń na razie"
+      "skip": "Pomiń na razie",
+      "cameraOnly": "Lokalizacja przeglądarki służy do wyśrodkowania mapy.",
+      "cameraShow": "Pokaż"
     },
     "search": "Szukaj firmy, substancji, stanu...",
     "legend": {

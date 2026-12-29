@@ -537,7 +537,9 @@
       "foundDesc": "Is dit correct? We tonen mijnbouwconcessies in de buurt van deze locatie.",
       "showNearby": "Toon concessies in de buurt",
       "wrongPlace": "Verkeerde plaats",
-      "skip": "Nu overslaan"
+      "skip": "Nu overslaan",
+      "cameraOnly": "De locatie van je browser wordt gebruikt om de kaart te centreren.",
+      "cameraShow": "Toon"
     },
     "search": "Zoek bedrijf, stof, UF...",
     "legend": {

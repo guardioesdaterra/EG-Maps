@@ -537,7 +537,9 @@
       "foundDesc": "Bu doğru mu? Bu konuya yakın maden ruhsatlarını göstereceğiz.",
       "showNearby": "Yakın ruhsatları göster",
       "wrongPlace": "Yanlış yer",
-      "skip": "Şimdige atla"
+      "skip": "Şimdige atla",
+      "cameraOnly": "Tarayıcı konumunuz haritanın ortalanması için kullanılır.",
+      "cameraShow": "Göster"
     },
     "search": "İşletme, madde, eyalet ara...",
     "legend": {

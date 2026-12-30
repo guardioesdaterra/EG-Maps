@@ -44555,7 +44555,7 @@
     {
       "type": "Feature",
       "properties": {
-        "name": "Dru e a Luz Azul",
+        "name": "EDUARDO AUGUSTO MOREIRA DA SILVA",
         "type": "cultural",
         "subtype": "rural",
         "source": "floresta_ativista",
@@ -44570,8 +44570,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -45.9651189,
-          -21.784335
+          -45.9262443,
+          -21.3634885
         ]
       }
     },
@@ -45573,9 +45573,9 @@
         "source": "floresta_ativista",
         "source_id": "205323",
         "single_url": "https://rede.florestaativista.org/agente/205323/",
-        "photo": "photos/floresta_ativista-205323.jpg",
-        "photo_source_url": "https://rede.florestaativista.org/files/agent/205323/inbound8147203712044704264-2.jpg",
-        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "photo": null,
+        "photo_source_url": null,
+        "photo_credit": null,
         "status": "active",
         "description": "Cultural agent from Floresta Ativista"
       },

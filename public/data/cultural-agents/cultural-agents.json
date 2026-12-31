@@ -46579,6 +46579,29 @@
     {
       "type": "Feature",
       "properties": {
+        "name": "Rodrigo da Cunha Longo",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "400859",
+        "single_url": "https://rede.florestaativista.org/agente/400859/",
+        "photo": "photos/floresta_ativista-400859.jpg",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/400859/img-1885-2.jpeg",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -47.4518215,
+          -22.5449479
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "name": "Pepe Bueno & Os Estranhos",
         "type": "cultural",
         "subtype": "rural",

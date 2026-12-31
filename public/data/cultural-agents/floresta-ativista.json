@@ -2327,6 +2327,29 @@
     {
       "type": "Feature",
       "properties": {
+        "name": "Nohau",
+        "type": "cultural",
+        "subtype": "rural",
+        "source": "floresta_ativista",
+        "source_id": "401634",
+        "single_url": "https://rede.florestaativista.org/agente/401634/",
+        "photo": "photos/floresta_ativista-401634.png",
+        "photo_source_url": "https://rede.florestaativista.org/files/agent/401634/a58f1c7d-21df-4de3-a166-0cfeced241d8-2.png",
+        "photo_credit": "Rede Floresta Ativista (perfil público)",
+        "status": "active",
+        "description": "Cultural agent from Floresta Ativista"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -45.9348736,
+          -22.2739342
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
         "name": "Pepe Bueno & Os Estranhos",
         "type": "cultural",
         "subtype": "rural",

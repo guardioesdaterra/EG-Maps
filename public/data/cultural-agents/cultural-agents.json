@@ -32026,9 +32026,9 @@
         "source": "mapa_cultura",
         "source_id": "283396",
         "single_url": "https://mapa.cultura.gov.br/agente/283396/",
-        "photo": null,
-        "photo_source_url": null,
-        "photo_credit": null,
+        "photo": "photos/mapa_cultura-283396.jpg",
+        "photo_source_url": "https://mapa.cultura.gov.br/files/agent/283396/img-7418.jpeg",
+        "photo_credit": "Mapa Cultura BR (perfil público)",
         "status": "active",
         "description": "Cultural agent from Mapa Cultura"
       },
